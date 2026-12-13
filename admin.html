@@ -2,33 +2,95 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="GSS Kugiji school administrator dashboard interface">
-<title>Administrator Dashboard | GSS Kugiji</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="theme-color" content="#123b72"><title>School Administration | UBE Kugiji</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#123b72;--blue:#1856a0;--green:#17834b;--ink:#172b43;--muted:#68798e;--line:#e5ebf2}*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:'DM Sans',Arial,sans-serif}a{color:inherit;text-decoration:none}.layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}aside{background:#0d2e59;color:white;padding:25px 17px}.brand{display:flex;gap:11px;align-items:center;padding:0 7px 25px;border-bottom:1px solid #ffffff24}.crest{width:44px;height:44px;border-radius:9px;background:#1b4b80;display:grid;place-items:center;font-weight:800;border-bottom:3px solid #36a568}.brand strong{display:block;font:800 12px Manrope}.brand small{color:#a9d9bc;font-size:9px;letter-spacing:.1em}.label{margin:25px 10px 10px;color:#9eb5cd;font-size:9px;font-weight:800;letter-spacing:.15em}.nav{display:grid;gap:5px}.nav a{padding:10px 12px;border-radius:6px;color:#d4e1ef;font-size:12px;font-weight:600}.nav a:hover,.nav a.active{background:#ffffff18;color:white}.nav a span{display:inline-block;width:25px;color:#9ed9b3}.sidefoot{margin:30px 8px 0;padding-top:17px;border-top:1px solid #ffffff24;color:#a9bdd1;font-size:10px;line-height:1.7}main{min-width:0}.top{height:74px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}.top strong{font:800 14px Manrope}.top small{color:var(--muted);font-size:11px}.tag{padding:8px 12px;border-radius:20px;background:#e9f5ed;color:#176b3d;font-size:10px;font-weight:800}.content{max-width:1300px;margin:auto;padding:30px 32px 45px}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:20px}.eyebrow{color:var(--green);font-size:10px;font-weight:800;letter-spacing:.15em}h1{margin:6px 0;font:800 clamp(25px,3vw,34px) Manrope;letter-spacing:-.04em}.heading p{margin:0;color:var(--muted);font-size:12px}.back{padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:white;font-size:11px;font-weight:700;white-space:nowrap}.notice{display:flex;gap:12px;padding:15px 17px;margin:20px 0;border:1px solid #f1d69a;border-radius:7px;background:#fff9e9;color:#72551d;font-size:11px;line-height:1.6}.notice b{display:block}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat,.module,.panel{background:white;border:1px solid var(--line);border-radius:8px}.stat{padding:17px}.stat small{display:block;color:var(--muted);font-size:10px;font-weight:700}.stat strong{display:block;margin:7px 0;font:800 25px Manrope;color:var(--navy)}.stat em{font-style:normal;color:#8291a2;font-size:10px}.section-title{margin:27px 0 13px;font:800 16px Manrope}.modules{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.module{padding:16px;display:flex;gap:12px;align-items:flex-start;scroll-margin-top:15px}.ico{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:8px;background:#edf4fb;color:var(--blue);font-size:17px}.module h3{margin:1px 0 4px;font-size:12px}.module p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}.pending{display:inline-block;margin-top:8px;padding:4px 7px;border-radius:3px;background:#f1f3f6;color:#6b7888;font-size:8px;font-weight:800;letter-spacing:.05em}.lower{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:19px}.panel{padding:18px}.panel h2{margin:0 0 12px;font:800 14px Manrope}.empty{padding:22px;border:1px dashed #d8e1eb;border-radius:6px;text-align:center;color:var(--muted);font-size:11px}.checklist{margin:0;padding:0;list-style:none;display:grid;gap:11px}.checklist li{display:flex;gap:9px;color:#53657a;font-size:11px}.checklist span{color:var(--green);font-weight:800}footer{padding:18px 32px;border-top:1px solid var(--line);color:#8795a5;font-size:10px}
-@media(max-width:1000px){.layout{grid-template-columns:205px 1fr}.modules{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.layout{grid-template-columns:1fr}aside{padding:14px}.brand{padding-bottom:12px}.label,.sidefoot{display:none}.nav{grid-template-columns:repeat(2,1fr)}.top{height:62px;padding:0 17px}.content{padding:22px 16px}.heading{flex-direction:column}.modules,.lower{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}}
+:root{--navy:#123b72;--green:#17834b;--ink:#172b43;--muted:#68798e;--line:#e2e9f0}*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:"DM Sans",Arial,sans-serif}.top{background:#0b2b52;color:white;padding:12px 22px}.topin,main{max-width:1180px;margin:auto}.topin{display:flex;justify-content:space-between;gap:12px;font-size:11px}.topin b{letter-spacing:.04em}main{padding:25px 18px 55px}.head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:10px;color:var(--navy)}.crest{background:var(--navy);color:white;border-bottom:4px solid var(--green);border-radius:8px;padding:12px;font-weight:800}.brand strong{display:block;font:800 13px Manrope}.brand small{color:var(--green);font-size:10px;font-weight:800}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #19395c08}.panel h1,.panel h2{font-family:Manrope;color:var(--navy);margin:0 0 6px}.panel h1{font-size:25px}.panel h2{font-size:17px}.muted{color:var(--muted);font-size:12px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field label{display:block;font-size:11px;font-weight:700;margin:0 0 5px;color:#40556d}.field input,.field select{width:100%;height:41px;border:1px solid #d7e0e9;border-radius:6px;padding:0 10px;background:#fbfcfe;font:12px "DM Sans";color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #b7d7c3;border-color:var(--green)}.span2{grid-column:span 2}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:6px;background:var(--green);color:white;padding:11px 16px;font-weight:800;font-size:11px;cursor:pointer}button.secondary{background:#edf2f7;color:var(--navy)}button:disabled{opacity:.6;cursor:wait}.notice{padding:11px 13px;border-radius:6px;background:#eef6ff;color:#244e79;font-size:12px;margin-top:12px}.error{background:#fff0f0;color:#992b2b}.success{background:#edf8f0;color:#176b3d}.hidden{display:none!important}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}.toolbar input{max-width:360px;width:100%;height:39px;border:1px solid var(--line);border-radius:6px;padding:0 10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:11px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f4f7fb;color:var(--navy)}.tag{font-size:10px;font-weight:800;color:var(--green);background:#edf8f0;padding:7px 10px;border-radius:20px}footer{text-align:center;color:#8795a5;font-size:10px;padding:20px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 2}.head{align-items:flex-start;flex-direction:column}}@media(max-width:480px){.grid{grid-template-columns:1fr}.span2{grid-column:auto}.panel{padding:15px}main{padding:18px 12px 40px}}
 </style></head>
-<body><div class="layout"><aside>
-<div class="brand"><div class="crest">GSS</div><div><strong>GSS KUGIJI</strong><small>SCHOOL ADMINISTRATION</small></div></div>
-<div class="label">MAIN MENU</div><nav class="nav" aria-label="Administrator menu">
-<a class="active" href="#overview"><span>▦</span>Dashboard overview</a><a href="#students"><span>♙</span>Student records</a><a href="#classes"><span>▤</span>Classes & subjects</a><a href="#attendance"><span>✓</span>Attendance</a><a href="#results"><span>▧</span>Exams & results</a><a href="#fees"><span>₦</span>Fees & payments</a><a href="#staff"><span>♧</span>Staff records</a><a href="#timetable"><span>◷</span>Timetable & calendar</a><a href="#announcements"><span>▱</span>Announcements</a><a href="#reports"><span>▥</span>Reports & exports</a><a href="#settings"><span>⚙</span>School settings</a></nav>
-<div class="sidefoot">Motto: Self Help Is The Best<br>Administrator workspace interface</div></aside>
-<main><header class="top"><div><strong>Administrator workspace</strong><br><small>Government Secondary School Kugiji</small></div><span class="tag">SETUP PREVIEW</span></header>
-<div class="content" id="overview"><div class="heading"><div><span class="eyebrow">SCHOOL MANAGEMENT SYSTEM</span><h1>Dashboard overview</h1><p>Manage the key areas of school administration from one place.</p></div><a class="back" href="index.html">← Back to school website</a></div>
-<div class="notice"><span>⚠</span><div><b>This is the dashboard interface, not a live records system yet.</b> Secure staff login, database storage, permissions and backups must be connected before real student information is entered. This page does not store student records or passwords.</div></div>
-<div class="stats"><div class="stat"><small>TOTAL STUDENTS</small><strong>—</strong><em>Student database not connected</em></div><div class="stat"><small>STAFF MEMBERS</small><strong>—</strong><em>Staff records not connected</em></div><div class="stat"><small>ATTENDANCE TODAY</small><strong>—</strong><em>Attendance not connected</em></div><div class="stat"><small>FEES OUTSTANDING</small><strong>—</strong><em>Finance records not connected</em></div></div>
-<h2 class="section-title">School management modules</h2><div class="modules">
-<article class="module" id="students"><div class="ico">♙</div><div><h3>Student registration & records</h3><p>Admission number, student ID, biodata, guardian details, class placement and student profiles.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="classes"><div class="ico">▤</div><div><h3>Classes, arms & subjects</h3><p>JSS1–JSS3, class arms, subject allocation, class lists and teacher assignments.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="attendance"><div class="ico">✓</div><div><h3>Attendance management</h3><p>Daily present and absent lists, lateness and attendance summaries.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="results"><div class="ico">▧</div><div><h3>Examinations & report cards</h3><p>CA, examination scores, grades, totals, averages and term report cards.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="fees"><div class="ico">₦</div><div><h3>Fees & payment records</h3><p>Approved charges, payments, balances, receipts and payment verification.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="staff"><div class="ico">♧</div><div><h3>Staff & teacher records</h3><p>Staff profiles, roles, assigned subjects, classes and access permissions.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="timetable"><div class="ico">◷</div><div><h3>Timetable & school calendar</h3><p>Lesson periods, exam timetable, term dates, holidays and school events.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="announcements"><div class="ico">▱</div><div><h3>Announcements & communication</h3><p>Publish school notices and send class updates to the student portal.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="reports"><div class="ico">▥</div><div><h3>Reports & data export</h3><p>Class lists, attendance reports, performance summaries and controlled exports.</p><span class="pending">DATABASE CONNECTION REQUIRED</span></div></article>
-<article class="module" id="settings"><div class="ico">⚙</div><div><h3>School settings & security</h3><p>Academic sessions, terms, grading scale, user accounts, audit logs and backups.</p><span class="pending">SECURE SETUP REQUIRED</span></div></article></div>
-<div class="lower"><section class="panel"><h2>Recent school activity</h2><div class="empty">Activity will appear here after the secure database and audit log are connected.</div></section><section class="panel"><h2>Implementation checklist</h2><ul class="checklist"><li><span>✓</span>Website and student portal interface</li><li><span>✓</span>Administrator module structure</li><li><span>○</span>Secure administrator authentication</li><li><span>○</span>Student and staff database</li><li><span>○</span>Results, attendance and fee workflows</li><li><span>○</span>Connect portal to approved student records</li></ul></section></div></div>
-<footer>© 2026 Government Secondary School Kugiji · Self Help Is The Best</footer></main></div></body></html>
+<body><div class="top"><div class="topin"><b>UBE KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
+<main>
+<div class="head"><div class="brand"><span class="crest">UBE</span><span><strong>UBE KUGIJI</strong><small>ADMINISTRATOR WORKSPACE</small></span></div><span id="signedBadge" class="tag hidden">ADMINISTRATOR</span></div>
+<section id="loginPanel" class="panel" style="max-width:520px;margin:35px auto"><h1>Administrator sign in</h1><p class="muted">Sign in with the administrator email and password you created in Supabase Authentication.</p>
+<form id="loginForm"><div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required></div><div class="field" style="margin-top:12px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div><div class="actions"><button id="loginBtn">Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
+<div id="workspace" class="hidden">
+<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1>Student registration</h1><p class="muted">Register learners, assign classes and manage student biodata securely.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
+<div class="notice">Student records are stored in your school's Supabase database. Use accurate school admission details. Do not enter real NIN information until you have confirmed the system's access controls and privacy arrangements.</div></section>
+<section class="panel"><h2 id="formTitle">Register a new student</h2><p class="muted">Fields marked * are required. Student ID is generated automatically.</p>
+<form id="studentForm"><div class="grid">
+<div class="field"><label for="studentId">Student ID (automatic)</label><input id="studentId" readonly placeholder="Generated on save"></div>
+<div class="field"><label for="admission">Admission number *</label><input id="admission" required maxlength="40" placeholder="e.g. UBE/2026/001"></div>
+<div class="field"><label for="classId">Class *</label><select id="classId" required><option value="">Loading classes…</option></select></div>
+<div class="field"><label for="firstName">First name *</label><input id="firstName" required maxlength="80"></div>
+<div class="field"><label for="middleName">Middle name</label><input id="middleName" maxlength="80"></div>
+<div class="field"><label for="surname">Surname *</label><input id="surname" required maxlength="80"></div>
+<div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div class="field"><label for="dob">Date of birth</label><input id="dob" type="date"></div>
+<div class="field"><label for="pathway">SSS pathway</label><select id="pathway"><option value="">Not applicable / choose class first</option><option>Science</option><option>Arts</option><option>Commercial</option></select></div>
+<div class="field"><label for="email">Student email</label><input id="email" type="email"></div>
+<div class="field"><label for="phone">Student phone</label><input id="phone" type="tel" maxlength="30"></div>
+<div class="field"><label for="nationality">Nationality</label><input id="nationality" value="Nigerian" maxlength="60"></div>
+<div class="field"><label for="guardian">Parent / guardian name</label><input id="guardian" maxlength="120"></div>
+<div class="field"><label for="guardianPhone">Guardian phone</label><input id="guardianPhone" type="tel" maxlength="30"></div>
+<div class="field"><label for="status">Student status</label><select id="status"><option value="active">Active</option><option value="transferred">Transferred</option><option value="graduated">Graduated</option><option value="withdrawn">Withdrawn</option></select></div>
+<div class="field span2"><label for="address">Home address</label><input id="address" maxlength="250"></div>
+</div><div class="actions"><button id="saveBtn" type="submit">Save student record</button><button id="resetBtn" class="secondary" type="button">Clear form</button></div></form><div id="formMsg" class="notice hidden" role="status"></div></section>
+<section class="panel"><h2>Registered students</h2><p class="muted">Search by student name, ID, admission number or class.</p><div class="toolbar"><input id="search" type="search" placeholder="Search student records…"><button id="refreshBtn" class="secondary" type="button">Refresh list</button></div><div id="listMsg" class="muted">Loading student records…</div><div class="tablewrap"><table><thead><tr><th>Student ID</th><th>Admission No.</th><th>Student name</th><th>Class</th><th>Pathway</th><th>Status</th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
+</div></main><footer>© 2026 UBE Kugiji · Self Help Is The Best</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);let classes=[],students=[];
+function note(el,msg,type="success"){el.textContent=msg;el.className="notice "+type;}
+function clean(v){return v==null?"":String(v);}
+function selectedClass(){return classes.find(c=>c.id===$("classId").value);}
+function updatePathway(){const c=selectedClass(),senior=c&&c.class_name.startsWith("SSS");$("pathway").disabled=!senior;if(!senior)$("pathway").value="";}
+$("classId").addEventListener("change",updatePathway);
+async function verifyAdmin(){
+ const {data:{user},error}=await db.auth.getUser();if(error||!user)return false;
+ const {data:p,error:pe}=await db.from("profiles").select("role").eq("id",user.id).single();
+ if(pe||p.role!=="admin"){await db.auth.signOut();throw new Error("This account does not have administrator permission. Ask the system administrator to check its profile role.");}
+ return true;
+}
+async function loadClasses(){
+ const {data,error}=await db.from("classes").select("id,class_name,arm,academic_year").order("class_name");
+ if(error)throw error;classes=data||[];$("classId").innerHTML='<option value="">Choose class</option>';
+ classes.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.class_name+" "+c.arm+" · "+c.academic_year;$("classId").append(o);});
+ updatePathway();
+}
+async function loadStudents(){
+ $("listMsg").textContent="Loading student records…";
+ const {data,error}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,status,pathway,classes(class_name,arm)").order("created_at",{ascending:false}).limit(500);
+ if(error)throw error;students=data||[];renderStudents();
+}
+function renderStudents(){
+ const q=$("search").value.trim().toLowerCase(),body=$("studentRows");body.replaceChildren();
+ const rows=students.filter(s=>[s.student_id,s.admission_number,s.first_name,s.middle_name,s.surname,s.classes?.class_name,s.pathway].some(v=>clean(v).toLowerCase().includes(q)));
+ rows.forEach(s=>{const tr=document.createElement("tr");const name=[s.first_name,s.middle_name,s.surname].filter(Boolean).join(" ");[s.student_id,s.admission_number,name,(s.classes?.class_name||"Unassigned")+" "+(s.classes?.arm||""),s.pathway||"—",s.status].forEach(v=>{const td=document.createElement("td");td.textContent=clean(v);tr.append(td);});body.append(tr);});
+ $("listMsg").textContent=rows.length+" student record(s) shown"+(students.length>=500?" · Showing latest 500":"")+".";
+}
+$("search").addEventListener("input",renderStudents);
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
+async function startWorkspace(){
+ await verifyAdmin();await loadClasses();await loadStudents();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");
+}
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");});
+$("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
+$("resetBtn").addEventListener("click",()=>{$("studentForm").reset();$("studentId").value="";$("nationality").value="Nigerian";updatePathway();$("formMsg").classList.add("hidden");});
+$("studentForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("saveBtn").disabled=true;
+ try{
+  const cls=selectedClass();if(!cls)throw new Error("Please select a class.");
+  const senior=cls.class_name.startsWith("SSS"),pathway=senior?$("pathway").value:null;
+  if(senior&&!pathway)throw new Error("Please select Science, Arts or Commercial for this SSS student.");
+  const id="UBE-"+new Date().getFullYear()+"-"+crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().slice(0,6);
+  const record={student_id:id,admission_number:$("admission").value.trim(),first_name:$("firstName").value.trim(),middle_name:$("middleName").value.trim()||null,surname:$("surname").value.trim(),gender:$("gender").value||null,date_of_birth:$("dob").value||null,class_id:cls.id,email:$("email").value.trim()||null,phone:$("phone").value.trim()||null,nationality:$("nationality").value.trim()||null,guardian_name:$("guardian").value.trim()||null,guardian_phone:$("guardianPhone").value.trim()||null,address:$("address").value.trim()||null,status:$("status").value,pathway};
+  const {error}=await db.from("students").insert(record);if(error)throw error;
+  $("studentId").value=id;note($("formMsg"),"Student record saved successfully. Student ID: "+id);$("studentForm").reset();$("nationality").value="Nigerian";$("studentId").value="";updatePathway();await loadStudents();
+ }catch(err){note($("formMsg"),err.message||"Could not save the student record.","error");}
+ finally{$("saveBtn").disabled=false;}
+});
+db.auth.getSession().then(async({data})=>{if(data.session){try{await startWorkspace();}catch(e){note($("loginMsg"),e.message,"error");}}});
+</script></body></html>
