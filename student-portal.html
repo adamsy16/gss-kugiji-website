@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student portal for Government Secondary School Kugiji.">
+  <meta name="theme-color" content="#123b72">
+  <title>Student Portal | GSS Kugiji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#123b72;--blue:#1856a0;--green:#17834b;--ink:#172b43;--muted:#65758a;--pale:#f3f7fb}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#eef4fa,#f8fbfd 55%,#e9f4ed);color:var(--ink);font-family:"DM Sans",Arial,sans-serif;line-height:1.6}
+    .top{background:#0d2e59;color:#dce8f6;padding:12px 22px;font-size:12px}.top-inner{max-width:1100px;margin:auto;display:flex;justify-content:space-between;gap:12px}
+    header{background:#fff;box-shadow:0 5px 22px #0f2a4b12}.head{max-width:1100px;margin:auto;min-height:78px;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px;color:var(--navy);text-decoration:none}.mark{width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--navy);border-bottom:4px solid var(--green);color:white;font-weight:800}.brand strong{display:block;font-size:12px;letter-spacing:.04em}.brand small{display:block;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.12em}
+    .back{color:var(--green);font-weight:700;font-size:13px;text-decoration:none}
+    main{max-width:1100px;margin:55px auto;padding:0 22px}.intro{text-align:center;margin-bottom:28px}.kicker{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.16em}.intro h1{font:800 clamp(30px,5vw,43px)/1.2 "Manrope",Arial,sans-serif;margin:10px 0;color:var(--navy);letter-spacing:-.04em}.intro p{max-width:600px;margin:0 auto;color:var(--muted);font-size:14px}
+    .layout{display:grid;grid-template-columns:1fr .82fr;gap:22px;align-items:stretch}.panel{background:white;border:1px solid #e3ebf3;border-radius:12px;padding:30px;box-shadow:0 15px 40px #17385c0b}.panel h2{margin:0 0 6px;font:700 22px "Manrope",Arial,sans-serif;color:var(--navy)}.sub{margin:0 0 24px;color:var(--muted);font-size:13px}
+    label{display:block;margin:16px 0 6px;font-size:12px;font-weight:700;color:#344b65}input,select{width:100%;height:48px;padding:0 13px;border:1px solid #d8e2ec;border-radius:6px;background:#fbfdff;color:var(--ink);font:14px "DM Sans",Arial,sans-serif}input:focus,select:focus{outline:2px solid #17834b44;border-color:var(--green)}
+    button{width:100%;height:49px;margin-top:21px;border:0;border-radius:6px;background:var(--green);color:white;font-weight:800;font-size:13px;cursor:pointer}button:disabled{background:#aab8c5;cursor:not-allowed}
+    .notice{margin-top:18px;padding:13px 14px;border-left:4px solid #d99a28;background:#fff8e9;color:#6b501e;border-radius:4px;font-size:12px}.side{background:var(--navy);color:white;overflow:hidden;position:relative}.side:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff20;border-radius:50%;right:-100px;top:-95px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}.side h2{color:white}.side p{color:#d0ddec;font-size:13px}.side ul{padding:0;list-style:none;margin:24px 0 0}.side li{padding:12px 0;border-bottom:1px solid #ffffff20;font-size:13px}.side li:before{content:"✓";color:#9be0b4;font-weight:800;margin-right:10px}
+    footer{text-align:center;padding:24px;color:#73849a;font-size:11px}
+    @media(max-width:760px){main{margin:35px auto}.layout{grid-template-columns:1fr}.panel{padding:23px}.top-inner{font-size:10px}.back{font-size:12px}}
+  </style>
+</head>
+<body>
+  <div class="top"><div class="top-inner"><span>Kugiji, Kaiama LGA, Kwara State</span><span>Self Help Is The Best</span></div></div>
+  <header><div class="head"><a class="brand" href="index.html"><span class="mark">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><a class="back" href="index.html">← Back to website</a></div></header>
+  <main>
+    <div class="intro"><span class="kicker">GSS KUGIJI ONLINE SERVICES</span><h1>Student Portal</h1><p>A secure place for students to access school information and, when enabled, view their academic results.</p></div>
+    <div class="layout">
+      <section class="panel">
+        <h2>Student sign in</h2><p class="sub">The secure sign-in service is being prepared.</p>
+        <label for="studentId">Student admission number</label><input id="studentId" type="text" placeholder="e.g. GSSK/2026/001" disabled>
+        <label for="password">Password</label><input id="password" type="password" placeholder="Your password" disabled>
+        <button type="button" disabled>Sign in — coming soon</button>
+        <div class="notice"><strong>Portal setup in progress:</strong> Please do not enter or send any student password yet. Login and result checking will only be activated after the school's secure database and user accounts are configured.</div>
+      </section>
+      <aside class="panel side">
+        <h2>What will be available?</h2><p>The portal is being developed in stages to protect student information and make school services easier to access.</p>
+        <ul><li>Student profile and biodata</li><li>Class and subject information</li><li>Termly examination results</li><li>Report card access</li><li>Secure student account</li></ul>
+      </aside>
+    </div>
+  </main>
+  <footer>© 2026 Government Secondary School Kugiji · Knowledge · Discipline · Excellence</footer>
+</body>
+</html>
