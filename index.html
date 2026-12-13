@@ -1,62 +1,135 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Government Secondary School Kugiji</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Official website of Government Secondary School Kugiji, Kaiama LGA, Kwara State, Nigeria.">
+  <meta name="theme-color" content="#123b72">
+  <title>Government Secondary School Kugiji | GSS Kugiji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>Kugiji, Kaiama LGA, Kwara State, Nigeria</span>
+      <span class="topbar-motto">Self Help Is The Best</span>
+    </div>
+  </div>
 
-    <header>
-        <h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1>
-        <p>Knowledge • Discipline • Excellence</p>
-        <p>Self Help Is The Best</p>
-    </header>
-
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#about">About Us</a>
-        <a href="#admission">Admissions</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="GSS Kugiji home">
+        <span class="brand-mark">GSS</span>
+        <span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a class="active" href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#academics">Academics</a>
+        <a href="#admissions">Admissions</a>
         <a href="#news">News</a>
         <a href="#contact">Contact</a>
-    </nav>
+      </nav>
+    </div>
+  </header>
 
+  <main>
     <section class="hero" id="home">
-        <h2>Welcome to GSS Kugiji</h2>
-        <p>Building Future Leaders Through Quality Education</p>
-        <a href="#admission" class="btn">Apply for Admission</a>
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <span class="eyebrow"><span class="eyebrow-line"></span> WELCOME TO GSS KUGIJI</span>
+        <h1>Learning Today.<br><span>Leading Tomorrow.</span></h1>
+        <p>Building knowledge, character and confidence through quality secondary education.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#admissions">Admission Information <span aria-hidden="true">→</span></a>
+          <a class="btn btn-outline" href="#about">Discover Our School</a>
+        </div>
+        <div class="hero-note"><span class="note-dot"></span> Knowledge · Discipline · Excellence</div>
+      </div>
+      <div class="hero-bottom"><div class="container"><span>GOVERNMENT SECONDARY SCHOOL KUGIJI</span><span>SELF HELP IS THE BEST</span></div></div>
     </section>
 
-    <section id="about">
-        <h2>About Our School</h2>
-        <p>
-            Government Secondary School Kugiji is committed to
-            providing quality education, discipline and academic
-            excellence for every student.
-        </p>
+    <section class="welcome section-pad" id="about">
+      <div class="container welcome-grid">
+        <div class="section-intro">
+          <span class="section-kicker">ABOUT OUR SCHOOL</span>
+          <h2>A place to learn,<br><span>grow and succeed.</span></h2>
+          <div class="accent-rule"></div>
+        </div>
+        <div class="welcome-copy">
+          <p class="lead">Welcome to Government Secondary School Kugiji, located in Kaiama Local Government Area of Kwara State, Nigeria.</p>
+          <p>We are committed to supporting students as they develop their knowledge, skills, confidence and sense of responsibility. Our school community values learning, discipline, respect and the pursuit of excellence.</p>
+          <a class="text-link" href="#contact">Get in touch with the school <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
     </section>
 
-    <section id="admission">
-        <h2>Admissions</h2>
-        <p>Admission into JSS1 is available. Contact the school for details.</p>
+    <section class="values-section section-pad">
+      <div class="container">
+        <div class="center-heading">
+          <span class="section-kicker">WHAT GUIDES US</span>
+          <h2>Our school values</h2>
+          <p>The principles that shape our learning community.</p>
+        </div>
+        <div class="value-grid">
+          <article class="value-card"><div class="value-icon">01</div><h3>Knowledge</h3><p>Encouraging curiosity, learning and the development of useful skills.</p></article>
+          <article class="value-card featured"><div class="value-icon">02</div><h3>Discipline</h3><p>Promoting responsibility, respect, good conduct and positive habits.</p></article>
+          <article class="value-card"><div class="value-icon">03</div><h3>Excellence</h3><p>Inspiring every learner to work hard and reach their potential.</p></article>
+        </div>
+      </div>
     </section>
 
-    <section id="news">
-        <h2>School News and Announcements</h2>
-        <p>Welcome to our school website. Stay connected for updates.</p>
+    <section class="academics-section section-pad" id="academics">
+      <div class="container academics-grid">
+        <div>
+          <span class="section-kicker light-kicker">LEARNING AT GSS KUGIJI</span>
+          <h2>Education that prepares students for the future.</h2>
+          <p>We aim to provide a supportive environment where learners can build strong foundations, discover their abilities and prepare for the next stage of life.</p>
+          <a class="btn btn-light" href="#contact">Contact the School <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="academic-points">
+          <div><span>✓</span><p><strong>Learning and teaching</strong><small>Supporting meaningful classroom learning.</small></p></div>
+          <div><span>✓</span><p><strong>Personal development</strong><small>Building confidence, character and responsibility.</small></p></div>
+          <div><span>✓</span><p><strong>School community</strong><small>Encouraging cooperation among students, staff and families.</small></p></div>
+        </div>
+      </div>
     </section>
 
-    <section id="contact">
-        <h2>Contact Us</h2>
-        <p>Government Secondary School Kugiji, Kaiama LGA, Kwara State.</p>
+    <section class="admissions-section section-pad" id="admissions">
+      <div class="container admission-panel">
+        <div><span class="section-kicker">JOIN OUR SCHOOL COMMUNITY</span><h2>Admissions information</h2><p>Interested in admission into Government Secondary School Kugiji? Please contact the school directly for current requirements, availability and application procedures.</p></div>
+        <a class="btn btn-primary" href="#contact">Enquire About Admission <span aria-hidden="true">→</span></a>
+      </div>
     </section>
 
-    <footer>
-        <p>&copy; 2026 Government Secondary School Kugiji. All Rights Reserved.</p>
-    </footer>
+    <section class="news-section section-pad" id="news">
+      <div class="container">
+        <div class="news-heading"><div><span class="section-kicker">LATEST UPDATES</span><h2>News & announcements</h2></div><span class="coming-label">SCHOOL UPDATES</span></div>
+        <article class="news-card"><div class="news-date"><span>GSS</span><strong>NEWS</strong></div><div><span class="news-category">WELCOME</span><h3>Welcome to the GSS Kugiji website</h3><p>Our website is being developed to make school information and announcements easier to access. Please check back for updates.</p></div></article>
+      </div>
+    </section>
 
-    <script src="script.js"></script>
+    <section class="contact-section section-pad" id="contact">
+      <div class="container contact-grid">
+        <div><span class="section-kicker light-kicker">WE ARE HERE TO HELP</span><h2>Contact<br>GSS Kugiji.</h2><p>For enquiries about the school, admissions or general information, please visit or contact the school office.</p></div>
+        <div class="contact-details">
+          <div class="contact-item"><span class="contact-symbol">⌖</span><div><small>SCHOOL LOCATION</small><strong>Government Secondary School Kugiji</strong><p>Kugiji, Kaiama LGA, Kwara State, Nigeria.</p></div></div>
+          <div class="contact-item"><span class="contact-symbol">✉</span><div><small>ENQUIRIES</small><strong>School Administration</strong><p>Please visit the school office for official enquiries.</p></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main"><a class="brand footer-brand" href="#home"><span class="brand-mark">GSS</span><span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><p>Self Help Is The Best</p></div>
+    <div class="container footer-bottom"><span>© <span id="currentYear">2026</span> Government Secondary School Kugiji. All rights reserved.</span><a href="#home">Back to top ↑</a></div>
+  </footer>
+  <script src="script.js"></script>
 </body>
 </html>
