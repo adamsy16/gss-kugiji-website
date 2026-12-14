@@ -7,7 +7,7 @@ This repository uses Supabase for student accounts and school records.
 2. Choose a strong, unique database password and keep it private.
 3. Open the project's **SQL Editor**.
 4. Run `supabase/schema.sql` first. This creates the core school tables and Row Level Security (RLS) policies.
-5. Run `supabase/student-portal-migration.sql` second. This adds student-to-account linking, class subjects, and student-only read access for their own biodata and examination results.
+5. Run `supabase/student-portal-migration.sql` second. This adds student-to-account linking, class subjects, and student-only read access for their own biodata and examination results.\n6. Run `supabase/parent-portal-migration.sql` third. This adds parent accounts, links parents to their children, and grants parent access only to linked students' profiles, results and attendance.
 
 ## 2. Create the first administrator
 1. In **Authentication → Users**, create the first administrator using an email address you control.
@@ -50,8 +50,8 @@ where id = (select id from auth.users where email = 'student@example.com');
 - Link each subject to a class using `public.class_subjects`.
 - Enter each student's CA (out of 40) and examination score (out of 60) in `public.results`, with the correct academic year and term.
 
-## What students can access
-After the database is configured and their account is linked, students can securely view their own profile/biodata, class and allocated subjects, termly CA and examination results, printable report summaries, and change their password. Students cannot read another student's profile or results under the supplied RLS policies.
+## 6. Create a parent account and link a child\n1. Create the parent's email/password account in **Authentication → Users**.\n2. Run the parent profile and `parent_student_links` examples at the bottom of `supabase/parent-portal-migration.sql`, replacing the sample name, email and Student ID.\n3. Give the parent their login details privately. The parent signs in at `parent-portal.html`.\n4. Repeat the link insert for each child belonging to that parent.\n\n## What students and parents can access
+After the database is configured and their account is linked, students can securely view their own profile/biodata, class and allocated subjects, termly CA and examination results, printable/downloadable term report cards (use the browser print dialog and choose **Save as PDF**), and change their password. Students cannot read another student's profile or results under the supplied RLS policies.
 
 ## Important launch checks
 - Test with one administrator account and two separate student accounts.
