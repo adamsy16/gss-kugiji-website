@@ -102,8 +102,18 @@ drop policy if exists "announcements_read_published" on public.announcements;
 create policy "announcements_read_published"
 on public.announcements for select to authenticated
 using (
-  (published = true and audience in ('all','students','parents'))
-  or public.is_school_admin()
+  public.is_school_admin()
+  or (
+    published = true and exists (
+      select 1 from public.profiles p
+      where p.id = (select auth.uid())
+        and (
+          (p.role = 'parent' and audience in ('all','parents'))
+          or (p.role = 'student' and audience in ('all','students'))
+          or (p.role = 'teacher' and audience in ('all','staff'))
+        )
+    )
+  )
 );
 
 -- Add this profile after creating the parent's Auth user in Supabase Authentication:
