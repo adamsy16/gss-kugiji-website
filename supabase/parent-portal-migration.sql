@@ -61,6 +61,19 @@ using (
   )
 );
 
+drop policy if exists "parents_read_linked_class_subjects" on public.class_subjects;
+create policy "parents_read_linked_class_subjects"
+on public.class_subjects for select to authenticated
+using (
+  exists (
+    select 1
+    from public.parent_student_links l
+    join public.students s on s.id = l.student_record_id
+    where l.parent_profile_id = (select auth.uid())
+      and s.class_id = class_subjects.class_id
+  )
+);
+
 -- Parents can read results only for children linked to their account.
 drop policy if exists "parents_read_linked_results" on public.results;
 create policy "parents_read_linked_results"
