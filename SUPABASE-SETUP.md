@@ -7,7 +7,7 @@ This repository uses Supabase for student accounts and school records.
 2. Choose a strong, unique database password and keep it private.
 3. Open the project's **SQL Editor**.
 4. Run `supabase/schema.sql` first. This creates the core school tables and Row Level Security (RLS) policies.
-5. Run `supabase/student-portal-migration.sql` second. This adds student-to-account linking, class subjects, and student-only read access for their own biodata and examination results.\n6. Run `supabase/parent-portal-migration.sql` third. This adds parent accounts, links parents to their children, and grants parent access only to linked students' profiles, results and attendance.
+5. Run `supabase/student-portal-migration.sql` second. This adds student-to-account linking, class subjects, and student-only read access for their own biodata, examination results, attendance and student-facing announcements.\n6. Run `supabase/parent-portal-migration.sql` third. This adds parent accounts, links parents to their children, and grants parent access only to linked students' profiles, results and attendance.
 
 ## 2. Create the first administrator
 1. In **Authentication → Users**, create the first administrator using an email address you control.
