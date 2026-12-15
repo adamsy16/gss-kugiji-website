@@ -34,6 +34,7 @@
 <div class="field"><label for="status">Student status</label><select id="status"><option value="active">Active</option><option value="transferred">Transferred</option><option value="graduated">Graduated</option><option value="withdrawn">Withdrawn</option></select></div>
 <div class="field span2"><label for="address">Home address</label><input id="address" maxlength="250"></div>
 </div><div class="actions"><button id="saveBtn" type="submit">Save student record</button><button id="resetBtn" class="secondary" type="button">Clear form</button></div></form><div id="formMsg" class="notice hidden" role="status"></div></section>
+<section class="panel" id="accountRequestsPanel"><h2>Student account requests</h2><p class="muted">Review first-time student sign-up requests. Approve only when the admission number belongs to the correct active student.</p><div class="toolbar"><button id="refreshRequestsBtn" class="secondary" type="button">Refresh requests</button></div><div id="requestsMsg" class="muted">Loading pending requests…</div><div class="tablewrap"><table style="min-width:650px"><thead><tr><th>Admission No.</th><th>Student</th><th>Student ID</th><th>Class</th><th>Requested</th><th>Decision</th></tr></thead><tbody id="requestRows"></tbody></table></div></section>
 <section class="panel"><h2>Registered students</h2><p class="muted">Search by student name, ID, admission number or class.</p><div class="toolbar"><input id="search" type="search" placeholder="Search student records…"><button id="refreshBtn" class="secondary" type="button">Refresh list</button></div><div id="listMsg" class="muted">Loading student records…</div><div class="tablewrap"><table><thead><tr><th>Student ID</th><th>Admission No.</th><th>Student name</th><th>Class</th><th>Pathway</th><th>Status</th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
 </div></main><footer>© 2026 GSS Kugiji · Self Help Is The Best</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -60,6 +61,36 @@ async function loadClasses(){
  classes.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.class_name+" "+c.arm+" · "+c.academic_year;$("classId").append(o);});
  updatePathway();
 }
+async function loadAccountRequests(){
+ $("requestsMsg").textContent="Loading pending requests…";$("requestRows").replaceChildren();
+ const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("Please sign in again.");
+ const {data,error}=await db.functions.invoke("student-account-review",{body:{action:"list"}});
+ if(error)throw new Error(data?.error||error.message||"Could not load account requests.");
+ const rows=data?.requests||[];
+ if(!rows.length){$("requestsMsg").textContent="There are no pending student account requests.";return;}
+ $("requestsMsg").textContent=rows.length+" pending request(s).";
+ rows.forEach(r=>{
+  const tr=document.createElement("tr");
+  const name=[r.first_name,r.middle_name,r.surname].filter(Boolean).join(" ");
+  [r.admission_number,name,r.student_id,(r.class_name||"Unassigned")+" "+(r.arm||""),r.requested_at?new Date(r.requested_at).toLocaleString():"—"].forEach(v=>{const td=document.createElement("td");td.textContent=clean(v);tr.append(td);});
+  const td=document.createElement("td");
+  const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";
+  const reject=document.createElement("button");reject.type="button";reject.textContent="Reject";reject.className="secondary";reject.style.marginLeft="6px";
+  approve.addEventListener("click",()=>reviewAccountRequest(r.id,"approve",approve,reject));
+  reject.addEventListener("click",()=>reviewAccountRequest(r.id,"reject",approve,reject));
+  td.append(approve,reject);tr.append(td);$("requestRows").append(tr);
+ });
+}
+async function reviewAccountRequest(requestId,action,approveBtn,rejectBtn){
+ approveBtn.disabled=true;rejectBtn.disabled=true;
+ try{
+  const {data,error}=await db.functions.invoke("student-account-review",{body:{action,request_id:requestId}});
+  if(error)throw new Error(data?.error||error.message||"The review action failed.");
+  note($("requestsMsg"),data?.message||(action==="approve"?"Student account approved.":"Student account rejected."));
+  await loadAccountRequests();
+ }catch(e){note($("requestsMsg"),e.message,"error");approveBtn.disabled=false;rejectBtn.disabled=false;}
+}
+$("refreshRequestsBtn").addEventListener("click",async()=>{try{await loadAccountRequests();}catch(e){note($("requestsMsg"),e.message,"error");}});
 async function loadStudents(){
  $("listMsg").textContent="Loading student records…";
  const {data,error}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,status,pathway,classes(class_name,arm)").order("created_at",{ascending:false}).limit(500);
@@ -74,7 +105,7 @@ function renderStudents(){
 $("search").addEventListener("input",renderStudents);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
 async function startWorkspace(){
- await verifyAdmin();await loadClasses();await loadStudents();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");
+ await verifyAdmin();await loadClasses();await loadStudents();await loadAccountRequests();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");
 }
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
