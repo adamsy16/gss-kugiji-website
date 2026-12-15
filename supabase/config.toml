@@ -1,0 +1,10 @@
+project_id = "xbdhfrxfylqaxukgjvew"
+
+[functions.student-signup]
+verify_jwt = false
+
+[functions.student-login]
+verify_jwt = false
+
+[functions.student-account-review]
+verify_jwt = true
