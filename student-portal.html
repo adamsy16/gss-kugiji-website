@@ -35,12 +35,21 @@ footer{text-align:center;color:#8291a3;font-size:10px;padding:25px 15px}
 <div class="intro"><div><span class="eyebrow">GSS KUGIJI · ONLINE STUDENT SERVICES</span><h1>Student Portal</h1><p>Sign in to view your personal details and academic records.</p></div></div>
 <div id="setupNotice" class="notice">Secure sign-in is not configured yet. The school administrator must connect the Supabase Project URL and publishable key in this page before students can log in. Do not enter a password until the setup notice disappears.</div>
 <section id="loginPanel" class="panel login">
-<h2>Student sign in</h2><p class="sub">Use the email address and password issued by the school. Your Student ID will appear in your profile after sign-in.</p>
+<div class="actions" style="margin-top:0;margin-bottom:18px"><button id="showSignIn" type="button" class="secondary">Student Sign In</button><button id="showSignUp" type="button" class="secondary">Student Sign Up</button></div>
+<div id="signInArea"><h2>Student sign in</h2><p class="sub">Returning students: use your admission number and password.</p>
 <form id="loginForm">
-<label for="email">Student email address</label><input id="email" type="email" autocomplete="username" required placeholder="student@example.com">
+<label for="admissionLogin">Admission number</label><input id="admissionLogin" type="text" autocomplete="username" required placeholder="Enter your admission number">
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
-<div class="actions"><button id="loginButton" type="submit" disabled>Sign in securely</button></div>
-</form><div id="loginMessage" class="notice hidden" role="status"></div>
+<div class="actions"><button id="loginButton" type="submit" disabled>Sign in</button></div>
+</form></div>
+<div id="signUpArea" class="hidden"><h2>First-time student sign up</h2><p class="sub">Enter the admission number issued by GSS Kugiji and create your password. Your account must be approved by the school before you can sign in.</p>
+<form id="signupForm">
+<label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" required placeholder="Enter your admission number">
+<label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+<label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password">
+<div class="actions"><button id="signupButton" type="submit" disabled>Create student account</button></div>
+</form></div>
+<div id="loginMessage" class="notice hidden" role="status"></div>
 </section>
 <section id="dashboard" class="hidden">
 <div class="dash">
@@ -76,6 +85,7 @@ if (configured && window.supabase) {
   });
   setupNotice.classList.add("hidden");
   loginButton.disabled = false;
+  document.getElementById("signupButton").disabled = false;
 } else {
   loginButton.disabled = true;
 }
@@ -161,16 +171,37 @@ async function loadDashboard() {
   }
 
 }
+document.getElementById("showSignIn").addEventListener("click",()=>{document.getElementById("signInArea").classList.remove("hidden");document.getElementById("signUpArea").classList.add("hidden");loginMessage.classList.add("hidden");});
+document.getElementById("showSignUp").addEventListener("click",()=>{document.getElementById("signUpArea").classList.remove("hidden");document.getElementById("signInArea").classList.add("hidden");loginMessage.classList.add("hidden");});
+document.getElementById("signupButton").disabled=!supabaseClient;
+document.getElementById("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();if(!supabaseClient)return;
+  const btn=document.getElementById("signupButton");btn.disabled=true;btn.textContent="Submitting…";
+  try{
+    const admission_number=document.getElementById("admissionSignup").value.trim();
+    const password=document.getElementById("signupPassword").value;
+    const confirm_password=document.getElementById("confirmPassword").value;
+    const {data,error}=await supabaseClient.functions.invoke("student-signup",{body:{admission_number,password,confirm_password}});
+    if(error)throw new Error(data?.error||error.message||"Could not submit your account request.");
+    message(loginMessage,data?.message||"Your account request has been submitted. Wait for administrator approval.");
+    e.target.reset();
+  }catch(err){message(loginMessage,err.message||"Sign-up failed. Please check your admission number.",true);}
+  finally{btn.disabled=false;btn.textContent="Create student account";}
+});
 document.getElementById("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault(); if(!supabaseClient)return;
+  e.preventDefault();if(!supabaseClient)return;
   loginButton.disabled=true;loginButton.textContent="Signing in…";
   try{
-    const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
-    const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-    if(error) throw error;
+    const admission_number=document.getElementById("admissionLogin").value.trim();
+    const password=document.getElementById("password").value;
+    const {data,error}=await supabaseClient.functions.invoke("student-login",{body:{admission_number,password}});
+    if(error)throw new Error(data?.error||error.message||"Sign-in failed. Please check your details.");
+    if(!data?.access_token||!data?.refresh_token)throw new Error(data?.error||"The sign-in service did not return a valid session.");
+    const {error:sessionError}=await supabaseClient.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+    if(sessionError)throw sessionError;
     await showDashboard();
-  }catch(err){message(loginMessage,err.message||"Sign-in failed. Check your details or contact the school.",true);}
-  finally{loginButton.disabled=false;loginButton.textContent="Sign in securely";}
+  }catch(err){message(loginMessage,err.message||"Sign-in failed. Check your admission number and password.",true);}
+  finally{loginButton.disabled=false;loginButton.textContent="Sign in";}
 });
 async function showDashboard(){
   try{await loadDashboard();loginPanel.classList.add("hidden");dashboard.classList.remove("hidden");}
