@@ -71,8 +71,10 @@ async function loadAccountRequests(){
  $("requestsMsg").textContent=rows.length+" pending request(s).";
  rows.forEach(r=>{
   const tr=document.createElement("tr");
-  const name=[r.first_name,r.middle_name,r.surname].filter(Boolean).join(" ");
-  [r.admission_number,name,r.student_id,(r.class_name||"Unassigned")+" "+(r.arm||""),r.requested_at?new Date(r.requested_at).toLocaleString():"—"].forEach(v=>{const td=document.createElement("td");td.textContent=clean(v);tr.append(td);});
+  const st=Array.isArray(r.students)?r.students[0]:r.students;
+  const cls=Array.isArray(st?.classes)?st.classes[0]:st?.classes;
+  const name=[st?.first_name,st?.middle_name,st?.surname].filter(Boolean).join(" ");
+  [st?.admission_number,name,st?.student_id,(cls?.class_name||"Unassigned")+" "+(cls?.arm||""),r.requested_at?new Date(r.requested_at).toLocaleString():"—"].forEach(v=>{const td=document.createElement("td");td.textContent=clean(v);tr.append(td);});
   const td=document.createElement("td");
   const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";
   const reject=document.createElement("button");reject.type="button";reject.textContent="Reject";reject.className="secondary";reject.style.marginLeft="6px";
