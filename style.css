@@ -160,3 +160,14 @@ a { color: inherit; text-decoration: none; }
 .school-crest { display: block; width: 58px; height: 58px; object-fit: contain; flex: 0 0 auto; }
 .footer-brand .school-crest { width: 52px; height: 52px; }
 @media (max-width: 520px) { .school-crest { width: 46px; height: 46px; } .brand { gap: 9px; } .brand-copy strong { font-size: 10px; } }
+
+
+/* Academics timetable and co-curricular activity cards */
+.academic-activities { display: grid; gap: 12px; }
+.academic-activity { display: flex; align-items: flex-start; gap: 15px; padding: 17px 18px; border: 1px solid rgba(255,255,255,.16); border-radius: 7px; background: rgba(255,255,255,.055); }
+.activity-number { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 6px; background: rgba(105,205,145,.16); color: #9be0b4; font-family: var(--heading); font-size: 11px; font-weight: 800; }
+.academic-activity h3 { margin: 0 0 3px; color: white; font-family: var(--heading); font-size: 14px; }
+.academic-activity p { margin: 0; color: #c5d5e6; font-size: 11px; line-height: 1.6; }
+.activity-note { display: inline-block; margin-top: 7px; color: #9be0b4; font-size: 9px; font-weight: 800; letter-spacing: .04em; }
+.academic-activity.interhouse { border-color: rgba(155,224,180,.38); }
+@media (max-width: 720px) { .academic-activity { padding: 15px; } }
