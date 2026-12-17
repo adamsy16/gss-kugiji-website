@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Secure student portal for Government Secondary School Kugiji.">
 <meta name="theme-color" content="#123b72">
 <title>Student Portal | GSS Kugiji</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#123b72;--blue:#1b5aa0;--green:#17834b;--ink:#172b43;--muted:#68798d;--pale:#f3f7fb;--line:#e4ebf2}
@@ -17,7 +19,7 @@ header{background:white;border-bottom:1px solid var(--line)}.headin{min-height:7
 .panel{background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 22px #19395c08;padding:22px;margin-bottom:17px}.login{max-width:600px;margin:25px auto}.login h2,.panel h2{margin:0 0 5px;color:var(--navy);font:800 18px Manrope}.sub{margin:0 0 18px;color:var(--muted);font-size:12px}
 label{display:block;margin:12px 0 5px;font-size:11px;font-weight:700;color:#40556d}input{width:100%;height:43px;border:1px solid #d9e2eb;border-radius:6px;padding:0 11px;font:13px "DM Sans";background:#fbfcfe}button,.button{min-height:41px;padding:0 16px;border:0;border-radius:6px;background:var(--green);color:white;font-weight:800;font-size:11px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.secondary{background:#edf3f8;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
 .notice{padding:12px 14px;border-radius:7px;background:#fff8e9;border:1px solid #f1dfb8;color:#75551b;font-size:11px;margin:14px 0}.error{background:#fff0f0;border-color:#f0cccc;color:#9a2929}.success{background:#edf8f0;border-color:#cce8d4;color:#176b3d}
-.hidden{display:none!important}.dash{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}.side{position:sticky;top:15px}.nav{display:grid;gap:5px}.nav a{padding:10px 12px;border-radius:6px;color:#41556d;text-decoration:none;font-size:12px;font-weight:700}.nav a:hover{background:#edf6f0;color:var(--green)}.nav a{background:#f3f5f7;border:1px solid #edf0f3;min-height:48px;display:flex;align-items:center}
+.hidden{display:none!important}.dash{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}.side{position:sticky;top:15px}.nav{display:grid;gap:5px}.nav a{padding:10px 12px;border-radius:6px;color:#41556d;text-decoration:none;font-size:12px;font-weight:700;background:#f3f5f7;border:1px solid #edf0f3;min-height:45px;display:flex;align-items:center}.nav a:hover{background:#edf6f0;color:var(--green)}
 .content{min-width:0}.student-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.student-head p{margin:2px 0;color:var(--muted);font-size:12px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.tile{background:white;border:1px solid var(--line);border-radius:9px;padding:16px}.tile small{color:var(--muted);font-size:10px;font-weight:700}.tile strong{display:block;margin-top:5px;color:var(--navy);font:800 19px Manrope}
 .data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{padding:11px;background:#f7f9fc;border-radius:6px;min-width:0}.field small{display:block;color:var(--muted);font-size:10px}.field strong{display:block;overflow-wrap:anywhere;font-size:12px}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;min-width:520px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--navy);background:#f5f8fb}td{color:#43566c}
@@ -30,191 +32,170 @@ footer{text-align:center;color:#8291a3;font-size:10px;padding:25px 15px}
 </head>
 <body>
 <div class="top"><div class="topin"><span>Kugiji, Kaiama LGA, Kwara State</span><span>SELF HELP IS THE BEST</span></div></div>
-<header><div class="headin"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a class="back" href="parent-portal.html">Parent Portal</a><a class="back" href="index.html">← School website</a></div></div></header>
+<header><div class="headin"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
 <main class="wrap">
 <div class="intro"><div><span class="eyebrow">GSS KUGIJI · ONLINE STUDENT SERVICES</span><h1>Student Portal</h1><p>Sign in to view your personal details and academic records.</p></div></div>
-<div id="setupNotice" class="notice">Secure sign-in is not configured yet. The school administrator must connect the Supabase Project URL and publishable key in this page before students can log in. Do not enter a password until the setup notice disappears.</div>
+<div id="setupNotice" class="notice">Secure sign-in is not configured. Please contact the school administrator. Do not enter your password until this notice disappears.</div>
 <section id="loginPanel" class="panel login">
 <div class="actions" style="margin-top:0;margin-bottom:18px"><button id="showSignIn" type="button" class="secondary">Student Sign In</button><button id="showSignUp" type="button" class="secondary">Student Sign Up</button></div>
 <div id="signInArea"><h2>Student sign in</h2><p class="sub">Returning students: use your admission number and password.</p>
-<form id="loginForm">
-<label for="admissionLogin">Admission number</label><input id="admissionLogin" type="text" autocomplete="username" required placeholder="Enter your admission number">
-<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
-<div class="actions"><button id="loginButton" type="submit" disabled>Sign in</button></div>
-</form></div>
+<form id="loginForm"><label for="admissionLogin">Admission number</label><input id="admissionLogin" type="text" autocomplete="username" required placeholder="Enter your admission number"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><div class="actions"><button id="loginButton" type="submit" disabled>Sign in</button></div></form></div>
 <div id="signUpArea" class="hidden"><h2>First-time student sign up</h2><p class="sub">Enter the admission number issued by GSS Kugiji and create your password. Your account must be approved by the school before you can sign in.</p>
-<form id="signupForm">
-<label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" required placeholder="Enter your admission number">
-<label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
-<label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password">
-<div class="actions"><button id="signupButton" type="submit" disabled>Create student account</button></div>
-</form></div>
+<form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" required placeholder="Enter your admission number"><label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password"><div class="actions"><button id="signupButton" type="submit" disabled>Create student account</button></div></form></div>
 <div id="loginMessage" class="notice hidden" role="status"></div>
 </section>
-<section id="dashboard" class="hidden">
-<div class="dash">
-<aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">▦ &nbsp; Dashboard</a><a href="#profile">♙ &nbsp; My Profile</a><a href="#classes">▤ &nbsp; My Subjects</a><a href="#results">▧ &nbsp; My Results</a><a href="#reports">⇩ &nbsp; Report Card</a><a href="#admission">▱ &nbsp; Admission Letter</a><a href="#security">⚙ &nbsp; Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
+<section id="dashboard" class="hidden"><div class="dash">
+<aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
 <div class="content">
 <div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
 <div class="tiles"><div class="tile"><small>STUDENT ID</small><strong id="studentId">—</strong></div><div class="tile"><small>CLASS</small><strong id="studentClass">—</strong></div><div class="tile"><small>SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
-<section id="profile" class="panel section"><h2>My profile & biodata</h2><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
+<section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
 <section id="classes" class="panel section"><h2>My Subjects</h2><div id="classData" class="empty">Loading class information…</div><div id="subjectData" style="margin-top:12px"></div></section>
 <section id="results" class="panel section"><h2>My Results</h2><div id="resultsData" class="empty">Loading your results…</div></section>
-<section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">View your official GSS Kugiji admission letter when it has been issued and linked to your student record.</p><div class="field"><strong>Official admission letter</strong><small>Your admission letter will appear here after the school uploads and links it to your student account.</small><div class="actions"><span class="notice" style="margin:0">No admission letter uploaded yet</span></div></div></section>\n<section id="reports" class="panel section"><h2>Report Card</h2><p class="sub">Choose a term's published results and print or save the report as PDF.</p><div id="reportData" class="empty">Your available report cards will appear here when results have been entered by the school.</div><div class="actions no-print"><button id="printReport" class="secondary" type="button">Print / Save report card</button></div></section>
-<section id="security" class="panel section"><h2>Account Settings</h2><p class="sub">Your session is protected by Supabase Authentication. Never share your password with another person.</p><form id="passwordForm"><label for="newPassword">Change password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="New password (at least 8 characters)"><div class="actions"><button type="submit">Update password</button></div></form><div id="securityMessage" class="notice hidden" role="status"></div></section>
+<section id="reports" class="panel section"><h2>Report Card</h2><p class="sub">Choose a term's published results and print or save the report as PDF.</p><div id="reportData" class="empty">Your available report cards will appear here when results are published.</div><div class="actions no-print"><button id="printReport" class="secondary" type="button">Print / Save report card</button></div></section>
+<section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">Your official admission letter will appear here after the school uploads and links it to your student account.</p><div class="empty">No admission letter has been uploaded yet.</div></section>
+<section id="security" class="panel section"><h2>Account Settings</h2><p class="sub">Never share your password with another person.</p><form id="passwordForm"><label for="newPassword">Change password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="New password (at least 8 characters)"><div class="actions"><button type="submit">Update password</button></div></form><div id="securityMessage" class="notice hidden" role="status"></div></section>
 </div></div></section>
 </main>
 <footer>© 2026 Government Secondary School Kugiji · Self Help Is The Best</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-// Replace these two placeholders with the project's Supabase URL and publishable/anon key.
-// Never put a service_role or secret key in this public website.
 const SUPABASE_URL = "https://xbdhfrxfylqaxukgjvew.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
-const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes("YOUR_");
-const setupNotice = document.getElementById("setupNotice");
-const loginButton = document.getElementById("loginButton");
-const loginPanel = document.getElementById("loginPanel");
-const dashboard = document.getElementById("dashboard");
-const loginMessage = document.getElementById("loginMessage");
-let supabaseClient = null;
-if (configured && window.supabase) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
-  setupNotice.classList.add("hidden");
-  loginButton.disabled = false;
-  document.getElementById("signupButton").disabled = false;
-} else {
-  loginButton.disabled = true;
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJ4YmRoZnJ4ZnlscWF4dWtnanZldyIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk3MTkyNDM0LCJleHAiOjIxMTI3Njg0MzR9.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
+const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 30 && window.supabase;
+const $ = id => document.getElementById(id);
+let db = null;
+if (configured) {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  $("setupNotice").classList.add("hidden");
+  $("loginButton").disabled = false;
+  $("signupButton").disabled = false;
 }
-function message(el, text, error=false) {
+function showMessage(el, text, kind="success") {
   el.textContent = text;
   el.classList.remove("hidden","error","success");
-  if(error) el.classList.add("error");
-  else el.classList.add("success");
+  el.classList.add(kind === "error" ? "error" : "success");
 }
-function value(v) { return v === null || v === undefined || v === "" ? "Not provided" : String(v); }
-function field(label, val) {
+function safeValue(v) { return v === null || v === undefined || v === "" ? "Not provided" : String(v); }
+function addField(parent, label, val) {
   const box=document.createElement("div"); box.className="field";
   const small=document.createElement("small"); small.textContent=label;
-  const strong=document.createElement("strong"); strong.textContent=value(val);
-  box.append(small,strong); return box;
+  const strong=document.createElement("strong"); strong.textContent=safeValue(val);
+  box.append(small,strong); parent.append(box);
 }
-function escapeReportText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function openStudentReport(student,className,period,rows){
-  const name=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
-  const [year,term]=period.split(" · ");
-  const total=rows.reduce((sum,r)=>sum+(Number(r.ca_score)||0)+(Number(r.exam_score)||0),0);
-  const body=rows.map(r=>"<tr><td>"+escapeReportText(r.subject)+"</td><td>"+(Number(r.ca_score)||0).toFixed(1)+"</td><td>"+(Number(r.exam_score)||0).toFixed(1)+"</td><td>"+((Number(r.ca_score)||0)+(Number(r.exam_score)||0)).toFixed(1)+"</td><td>"+escapeReportText(r.teacher_comment||"—")+"</td></tr>").join("");
-  const html="<!doctype html><html><head><meta charset='utf-8'><title>GSS Kugiji Report Card</title><style>body{font:14px Arial;color:#172b43;padding:25px}h1,h2{text-align:center;color:#123b72}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #bbb;padding:9px;text-align:left}th{background:#edf3f8}.summary{font-weight:bold;margin-top:18px}@media print{button{display:none}}</style></head><body><h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1><h2>STUDENT REPORT CARD</h2><p style='text-align:center'>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</p><div class='meta'><div><b>Student:</b> "+escapeReportText(name)+"</div><div><b>Student ID:</b> "+escapeReportText(student.student_id)+"</div><div><b>Admission No.:</b> "+escapeReportText(student.admission_number)+"</div><div><b>Class:</b> "+escapeReportText(className)+"</div><div><b>Academic year:</b> "+escapeReportText(year)+"</div><div><b>Term:</b> "+escapeReportText(term)+"</div></div><table><thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead><tbody>"+body+"</tbody></table><p class='summary'>Subjects: "+rows.length+" · Total: "+total.toFixed(1)+" · Average: "+(rows.length?total/rows.length:0).toFixed(1)+"%</p><p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p><script>window.onload=()=>window.print()<\/script></body></html>";
-  const w=window.open("","_blank");if(!w){alert("Allow pop-ups to download or save the report card as PDF.");return;}w.document.open();w.document.write(html);w.document.close();
+function escapeHTML(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function printTermReport(student,className,period,rows) {
+  const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
+  const parts=period.split(" · ");
+  const total=rows.reduce((n,r)=>n+(Number(r.ca_score)||0)+(Number(r.exam_score)||0),0);
+  const body=rows.map(r=>"<tr><td>"+escapeHTML(r.subject)+"</td><td>"+(Number(r.ca_score)||0).toFixed(1)+"</td><td>"+(Number(r.exam_score)||0).toFixed(1)+"</td><td>"+((Number(r.ca_score)||0)+(Number(r.exam_score)||0)).toFixed(1)+"</td><td>"+escapeHTML(r.teacher_comment||"—")+"</td></tr>").join("");
+  const html="<!doctype html><html><head><meta charset='utf-8'><title>GSS Kugiji Report Card</title><style>body{font:14px Arial;color:#172b43;padding:25px}h1,h2{text-align:center;color:#123b72}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #bbb;padding:9px;text-align:left}th{background:#edf3f8}.summary{font-weight:bold;margin-top:18px}</style></head><body><h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1><h2>STUDENT REPORT CARD</h2><p style='text-align:center'>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</p><div class='meta'><div><b>Student:</b> "+escapeHTML(fullName)+"</div><div><b>Student ID:</b> "+escapeHTML(student.student_id)+"</div><div><b>Admission No.:</b> "+escapeHTML(student.admission_number)+"</div><div><b>Class:</b> "+escapeHTML(className)+"</div><div><b>Academic year:</b> "+escapeHTML(parts[0])+"</div><div><b>Term:</b> "+escapeHTML(parts[1])+"</div></div><table><thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead><tbody>"+body+"</tbody></table><p class='summary'>Subjects: "+rows.length+" · Total: "+total.toFixed(1)+" · Average: "+(rows.length?total/rows.length:0).toFixed(1)+"%</p><p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p><script>window.onload=function(){window.print()}<\/script></body></html>";
+  const popup=window.open("","_blank");
+  if(!popup){alert("Please allow pop-ups to print or save your report card.");return;}
+  popup.document.open(); popup.document.write(html); popup.document.close();
 }
 async function loadDashboard() {
-  const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+  const {data:{user},error:userError}=await db.auth.getUser();
   if(userError || !user) throw new Error("Your session has expired. Please sign in again.");
-  const {data:profile,error:profileError}=await supabaseClient.from("profiles")
-    .select("full_name,role,student_record_id").eq("id",user.id).single();
-  if(profileError) throw new Error("Your student account is not linked to a school record. Contact the school administrator.");
-  if(profile.role!=="student" || !profile.student_record_id) throw new Error("This account is not linked to an active student profile. Contact the school.");
-  const {data:student,error:studentError}=await supabaseClient.from("students")
-    .select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id")
-    .eq("id",profile.student_record_id).single();
-  if(studentError) throw new Error("Your student biodata could not be loaded. Please contact the school.");
+  const {data:profile,error:profileError}=await db.from("profiles").select("full_name,role,student_record_id").eq("id",user.id).single();
+  if(profileError || !profile || profile.role!=="student" || !profile.student_record_id) throw new Error("Your student account is not linked to an approved school record. Contact the school administrator.");
+  const {data:student,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id").eq("id",profile.student_record_id).single();
+  if(studentError || !student) throw new Error("Your student biodata could not be loaded. Please contact the school.");
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
-  document.getElementById("studentName").textContent=fullName || profile.full_name;
-  document.getElementById("studentMeta").textContent="Admission number: "+value(student.admission_number);
-  document.getElementById("studentId").textContent=value(student.student_id);
-  const profileData=document.getElementById("profileData"); profileData.replaceChildren();
-  [["Full name",fullName],["Student ID",student.student_id],["Admission number",student.admission_number],["Gender",student.gender],["Date of birth",student.date_of_birth],["Email",student.email || user.email],["Phone",student.phone],["Nationality",student.nationality],["NIN",student.nin],["Guardian name",student.guardian_name],["Guardian phone",student.guardian_phone],["Home address",student.address],["Student status",student.status]].forEach(x=>profileData.append(field(x[0],x[1])));
-  let className="Not assigned", arm="", year="";
-  if(student.class_id){
-    const {data:cls}=await supabaseClient.from("classes").select("class_name,arm,academic_year").eq("id",student.class_id).single();
-    if(cls){className=cls.class_name;arm=cls.arm;year=cls.academic_year;}
+  $("studentName").textContent=fullName || profile.full_name || "Student";
+  $("studentMeta").textContent="Admission number: "+safeValue(student.admission_number);
+  $("studentId").textContent=safeValue(student.student_id);
+  $("profileData").replaceChildren();
+  [["Full name",fullName],["Student ID",student.student_id],["Admission number",student.admission_number],["Gender",student.gender],["Date of birth",student.date_of_birth],["Email",student.email||user.email],["Phone",student.phone],["Nationality",student.nationality],["NIN",student.nin],["Guardian name",student.guardian_name],["Guardian phone",student.guardian_phone],["Home address",student.address],["Student status",student.status]].forEach(x=>addField($("profileData"),x[0],x[1]));
+  let className="Not assigned",arm="",academicYear="";
+  if(student.class_id) {
+    const {data:cls}=await db.from("classes").select("class_name,arm,academic_year").eq("id",student.class_id).maybeSingle();
+    if(cls){className=cls.class_name||className;arm=cls.arm||"";academicYear=cls.academic_year||"";}
   }
-  document.getElementById("studentClass").textContent=className+(arm?" "+arm:"");
-  document.getElementById("classData").textContent=student.class_id ? className+" · Arm "+value(arm)+" · Academic year "+value(year) : "Your class placement has not yet been entered by the school.";
-  const {data:allocations,error:allocError}=student.class_id ? await supabaseClient.from("class_subjects").select("subjects(subject_name)").eq("class_id",student.class_id) : {data:[],error:null};
-  const subjectData=document.getElementById("subjectData"); subjectData.replaceChildren();
+  $("studentClass").textContent=className+(arm?" "+arm:"");
+  $("classData").textContent=student.class_id ? className+(arm?" · Arm "+arm:"")+(academicYear?" · Academic year "+academicYear:"") : "Your class placement has not yet been entered by the school.";
+  const {data:allocations,error:allocError}=student.class_id ? await db.from("class_subjects").select("subjects(subject_name)").eq("class_id",student.class_id) : {data:[],error:null};
+  $("subjectData").replaceChildren();
   const subjects=(allocations||[]).map(a=>a.subjects?.subject_name).filter(Boolean);
-  document.getElementById("subjectCount").textContent=String(subjects.length);
-  if(allocError) subjectData.textContent="Subject information is not available yet.";
-  else if(!subjects.length) subjectData.textContent="No subjects have been assigned to this class yet.";
-  else { const list=document.createElement("div");list.className="data-grid";subjects.forEach(s=>list.append(field("SUBJECT",s)));subjectData.append(list); }
-  const {data:results,error:resultsError}=await supabaseClient.from("results")
-    .select("academic_year,term,subject,ca_score,exam_score,teacher_comment")
-    .eq("student_id",student.id).order("academic_year",{ascending:false}).order("term");
-  const resultsData=document.getElementById("resultsData"), reportData=document.getElementById("reportData");
-  resultsData.replaceChildren(); reportData.replaceChildren();
-  if(resultsError){resultsData.textContent="Results are not available. Please contact the school.";reportData.textContent="Report cards are not available.";}
-  else if(!results || !results.length){resultsData.textContent="No examination results have been published to your account yet.";reportData.textContent="No report card is available yet. Check again after the school publishes your results.";}
-  else {
+  $("subjectCount").textContent=String(subjects.length);
+  if(allocError) $("subjectData").textContent="Subject information is not available yet.";
+  else if(!subjects.length) $("subjectData").textContent="No subjects have been assigned to this class yet.";
+  else {const list=document.createElement("div");list.className="data-grid";subjects.forEach(s=>addField(list,"SUBJECT",s));$("subjectData").append(list);}
+  const {data:results,error:resultsError}=await db.from("results").select("academic_year,term,subject,ca_score,exam_score,teacher_comment").eq("student_id",student.id).order("academic_year",{ascending:false}).order("term");
+  const resultsBox=$("resultsData"),reportsBox=$("reportData");
+  resultsBox.replaceChildren();reportsBox.replaceChildren();
+  if(resultsError){resultsBox.textContent="Your results are not available at the moment. Contact the school administrator.";reportsBox.textContent="Report cards are not available at the moment.";return;}
+  if(!results || !results.length){resultsBox.textContent="No examination results have been published to your account yet.";reportsBox.textContent="No report card is available yet. Check again after the school publishes your results.";return;}
   const groups={};
-  results.forEach(r=>{const key=r.academic_year+" · "+r.term;(groups[key] ||= []).push(r);});
-  Object.entries(groups).forEach(([key,rows])=>{
-    const heading=document.createElement("h3");heading.textContent=key;heading.style.cssText="font:700 13px Manrope;color:#123b72;margin:14px 0 7px";
-    const tableWrap=document.createElement("div");tableWrap.className="table-wrap";
+  results.forEach(row=>{const key=String(row.academic_year||"Academic year not set")+" · "+String(row.term||"Term not set");(groups[key] ||= []).push(row);});
+  Object.entries(groups).forEach(([period,rows])=>{
+    const heading=document.createElement("h3");heading.textContent=period;heading.style.cssText="font:700 13px Manrope;color:#123b72;margin:14px 0 7px";
+    const wrap=document.createElement("div");wrap.className="table-wrap";
     const table=document.createElement("table");
     table.innerHTML="<thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead>";
     const tbody=document.createElement("tbody");let total=0;
-    rows.forEach(r=>{const ca=Number(r.ca_score)||0,ex=Number(r.exam_score)||0,sum=ca+ex;total+=sum;const tr=document.createElement("tr");[r.subject,ca.toFixed(1),ex.toFixed(1),sum.toFixed(1),r.teacher_comment||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=String(v);tr.append(td);});tbody.append(tr);});
-    table.append(tbody);const avg=document.createElement("p");avg.style.cssText="font-size:11px;color:#40556d;font-weight:700";avg.textContent="Subjects: "+rows.length+" · Average: "+(total/rows.length).toFixed(1)+"%";
-    tableWrap.append(table);resultsData.append(heading,tableWrap,avg);
+    rows.forEach(row=>{const ca=Number(row.ca_score)||0,exam=Number(row.exam_score)||0,sum=ca+exam;total+=sum;const tr=document.createElement("tr");[row.subject||"—",ca.toFixed(1),exam.toFixed(1),sum.toFixed(1),row.teacher_comment||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=String(v);tr.append(td);});tbody.append(tr);});
+    table.append(tbody);wrap.append(table);const average=total/rows.length;
+    const summary=document.createElement("p");summary.style.cssText="font-size:11px;color:#40556d;font-weight:700";summary.textContent="Subjects: "+rows.length+" · Total: "+total.toFixed(1)+" · Average: "+average.toFixed(1)+"%";
+    resultsBox.append(heading,wrap,summary);
     const report=document.createElement("div");report.className="field";report.style.marginBottom="8px";
-    const label=document.createElement("strong");label.textContent=key+" — "+rows.length+" subjects · Average "+(total/rows.length).toFixed(1)+"%";
-    const note=document.createElement("small");note.textContent="Download or print the official-format report summary for this term.";
-    const download=document.createElement("button");download.type="button";download.textContent="Download / Print PDF";download.style.marginTop="9px";
-    download.addEventListener("click",()=>openStudentReport(student,className,key,rows));
-    report.append(label,note,download);reportData.append(report);
+    const label=document.createElement("strong");label.textContent=period+" — Average "+average.toFixed(1)+"%";
+    const button=document.createElement("button");button.type="button";button.textContent="Print / Save PDF";button.style.marginTop="9px";button.addEventListener("click",()=>printTermReport(student,className,period,rows));
+    report.append(label,button);reportsBox.append(report);
   });
-  }
-
 }
-document.getElementById("showSignIn").addEventListener("click",()=>{document.getElementById("signInArea").classList.remove("hidden");document.getElementById("signUpArea").classList.add("hidden");loginMessage.classList.add("hidden");});
-document.getElementById("showSignUp").addEventListener("click",()=>{document.getElementById("signUpArea").classList.remove("hidden");document.getElementById("signInArea").classList.add("hidden");loginMessage.classList.add("hidden");});
-document.getElementById("signupButton").disabled=!supabaseClient;
-document.getElementById("signupForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!supabaseClient)return;
-  const btn=document.getElementById("signupButton");btn.disabled=true;btn.textContent="Submitting…";
+$("showSignIn").addEventListener("click",()=>{$("signInArea").classList.remove("hidden");$("signUpArea").classList.add("hidden");$("loginMessage").classList.add("hidden");});
+$("showSignUp").addEventListener("click",()=>{$("signUpArea").classList.remove("hidden");$("signInArea").classList.add("hidden");$("loginMessage").classList.add("hidden");});
+$("signupForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!db)return;
+  const button=$("signupButton");button.disabled=true;button.textContent="Submitting…";
   try{
-    const admission_number=document.getElementById("admissionSignup").value.trim();
-    const password=document.getElementById("signupPassword").value;
-    const confirm_password=document.getElementById("confirmPassword").value;
-    const {data,error}=await supabaseClient.functions.invoke("student-signup",{body:{admission_number,password,confirm_password}});
-    if(error)throw new Error(data?.error||error.message||"Could not submit your account request.");
-    message(loginMessage,data?.message||"Your account request has been submitted. Wait for administrator approval.");
-    e.target.reset();
-  }catch(err){message(loginMessage,err.message||"Sign-up failed. Please check your admission number.",true);}
-  finally{btn.disabled=false;btn.textContent="Create student account";}
+    const admission_number=$("admissionSignup").value.trim();
+    const password=$("signupPassword").value;
+    const confirm_password=$("confirmPassword").value;
+    if(password.length<8) throw new Error("Use a password with at least 8 characters.");
+    if(password!==confirm_password) throw new Error("The passwords do not match.");
+    const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number,password,confirm_password}});
+    if(error) throw new Error(data?.error||"We could not submit your request. Check your admission number or contact the school.");
+    showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for administrator approval.");
+    event.target.reset();
+  }catch(error){showMessage($("loginMessage"),error.message||"Sign-up failed. Please try again.","error");}
+  finally{button.disabled=false;button.textContent="Create student account";}
 });
-document.getElementById("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault();if(!supabaseClient)return;
-  loginButton.disabled=true;loginButton.textContent="Signing in…";
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!db)return;
+  const button=$("loginButton");button.disabled=true;button.textContent="Signing in…";
   try{
-    const admission_number=document.getElementById("admissionLogin").value.trim();
-    const password=document.getElementById("password").value;
-    const {data,error}=await supabaseClient.functions.invoke("student-login",{body:{admission_number,password}});
-    if(error)throw new Error(data?.error||error.message||"Sign-in failed. Please check your details.");
-    if(!data?.access_token||!data?.refresh_token)throw new Error(data?.error||"The sign-in service did not return a valid session.");
-    const {error:sessionError}=await supabaseClient.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
-    if(sessionError)throw sessionError;
+    const admission_number=$("admissionLogin").value.trim();
+    const password=$("password").value;
+    const {data,error}=await db.functions.invoke("student-login",{body:{admission_number,password}});
+    if(error) throw new Error(data?.error||"Sign-in failed. Check your admission number and password.");
+    const session=data?.session;
+    if(!session?.access_token || !session?.refresh_token) throw new Error(data?.error||"The sign-in service did not return a valid session.");
+    const {error:sessionError}=await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
+    if(sessionError) throw sessionError;
     await showDashboard();
-  }catch(err){message(loginMessage,err.message||"Sign-in failed. Check your admission number and password.",true);}
-  finally{loginButton.disabled=false;loginButton.textContent="Sign in";}
+  }catch(error){showMessage($("loginMessage"),error.message||"Sign-in failed. Please try again.","error");}
+  finally{button.disabled=false;button.textContent="Sign in";}
 });
 async function showDashboard(){
-  try{await loadDashboard();loginPanel.classList.add("hidden");dashboard.classList.remove("hidden");}
-  catch(err){await supabaseClient.auth.signOut();dashboard.classList.add("hidden");loginPanel.classList.remove("hidden");message(loginMessage,err.message,true);}
+  try{await loadDashboard();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");}
+  catch(error){await db.auth.signOut();$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");showMessage($("loginMessage"),error.message||"Could not load your dashboard.","error");}
 }
-document.getElementById("logoutButton").addEventListener("click",async()=>{await supabaseClient.auth.signOut();dashboard.classList.add("hidden");loginPanel.classList.remove("hidden");document.getElementById("loginForm").reset();});
-document.getElementById("printReport").addEventListener("click",()=>window.print());
-document.getElementById("passwordForm").addEventListener("submit",async e=>{
-  e.preventDefault();const password=document.getElementById("newPassword").value,el=document.getElementById("securityMessage");
-  if(password.length<8){message(el,"Use a password with at least 8 characters.",true);return;}
-  const {error}=await supabaseClient.auth.updateUser({password});
-  if(error)message(el,error.message,true);else{message(el,"Your password has been updated.");e.target.reset();}
+$("logoutButton").addEventListener("click",async()=>{if(db)await db.auth.signOut();$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").reset();});
+$("printReport").addEventListener("click",()=>window.print());
+$("passwordForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!db)return;
+  const password=$("newPassword").value;
+  if(password.length<8){showMessage($("securityMessage"),"Use at least 8 characters for your password.","error");return;}
+  const {error}=await db.auth.updateUser({password});
+  if(error)showMessage($("securityMessage"),error.message,"error");
+  else{event.target.reset();showMessage($("securityMessage"),"Your password has been updated successfully.");}
 });
-if(supabaseClient){supabaseClient.auth.getSession().then(({data})=>{if(data.session)showDashboard();});}
+if(db){db.auth.getSession().then(({data,error})=>{if(!error&&data?.session)showDashboard();}).catch(()=>{});}
 </script>
-</body></html>
+</body>
+</html>
