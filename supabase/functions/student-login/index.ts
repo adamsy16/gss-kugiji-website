@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (studentError) throw studentError;
-    if (!student || student.status !== "active") {
+    if (!student || String(student.status ?? "").trim().toLowerCase() !== "active") {
       return reply({ error: "Invalid sign-in details, or your account has not been approved." }, 401);
     }
 
