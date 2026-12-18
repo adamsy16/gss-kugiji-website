@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (studentError) throw studentError;
-    if (!student || student.status !== "active") {
+    if (!student || String(student.status ?? "").trim().toLowerCase() !== "active") {
       return reply({ error: "We could not verify an active student record with those details. Please contact the school office." }, 404);
     }
 
