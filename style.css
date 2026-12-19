@@ -398,7 +398,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 
-/* Keep the welcome message low in the hero so the school's building sign stays visible. */
+/* Position the welcome message a little higher while keeping the building sign visible. */
 .hero { align-items: flex-end; }
 .hero-content {
   width: min(100% - 48px, 1100px);
@@ -406,7 +406,7 @@ a { color: inherit; text-decoration: none; }
   text-align: center;
   margin-inline: auto;
   padding-top: 210px;
-  padding-bottom: 92px;
+  padding-bottom: 125px;
 }
 .hero .eyebrow { justify-content: center; }
 .hero .hero-welcome-title {
@@ -426,6 +426,6 @@ a { color: inherit; text-decoration: none; }
 .hero-note { text-align: center; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
 @media (max-width: 720px) {
   .hero { align-items: flex-end; }
-  .hero-content { width: calc(100% - 30px); padding: 175px 0 92px; }
+  .hero-content { width: calc(100% - 30px); padding: 175px 0 120px; }
   .hero .hero-welcome-title { font-size: clamp(30px, 8vw, 46px); line-height: 1.12; }
 }
