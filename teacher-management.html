@@ -45,7 +45,12 @@ try{
 const payload={full_name:$("newTeacherName").value.trim(),email:$("newTeacherEmail").value.trim(),password:$("newTeacherPassword").value,employee_number:$("newTeacherEmployee").value.trim(),phone:$("newTeacherPhone").value.trim(),qualification:$("newTeacherQualification").value.trim()};
 if(payload.password.length<8)throw new Error("Use a password with at least 8 characters.");
 const {data,error}=await db.functions.invoke("create-teacher-account",{body:payload});
-if(error)throw error;if(data?.error)throw new Error(data.error);if(!data?.success)throw new Error("The teacher account could not be confirmed.");
+if(error){
+let detail=error.message||"The teacher account could not be created.";
+try{const response=error.context;if(response&&typeof response.json==="function"){const body=await response.json();if(body?.error)detail=body.error;}}catch(_){}
+throw new Error(detail);
+}
+if(data?.error)throw new Error(data.error);if(!data?.success)throw new Error("The teacher account could not be confirmed.");
 msg("createTeacherMsg","Teacher login created successfully for "+data.teacher.full_name+" ("+data.teacher.employee_number+"). Share the temporary password privately with the teacher.","success");
 $("createTeacherForm").reset();await loadAll();
 }catch(e){msg("createTeacherMsg",e.message||"Could not create teacher login.","error")}
