@@ -261,3 +261,138 @@ a { color: inherit; text-decoration: none; }
 .hero .eyebrow {
   color: #ffd43b;
 }
+
+
+/* Final mobile-first refinements for phones */
+@media (max-width: 720px) {
+  html { scroll-padding-top: 76px; }
+  body { overflow-x: hidden; }
+  .container { width: calc(100% - 32px); }
+  .topbar-inner {
+    min-height: 0;
+    padding: 7px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 12px;
+    text-align: center;
+    font-size: 9px;
+    line-height: 1.45;
+  }
+  .site-header { position: sticky; top: 0; }
+  .header-inner {
+    min-height: 68px;
+    gap: 8px;
+  }
+  .site-header .brand { min-width: 0; gap: 8px; }
+  .site-header .school-crest {
+    width: 45px;
+    height: 45px;
+    flex: 0 0 45px;
+  }
+  .site-header .brand-copy { min-width: 0; }
+  .site-header .brand-copy strong {
+    max-width: 190px;
+    font-size: clamp(9px, 2.8vw, 11px);
+    line-height: 1.2;
+  }
+  .site-header .brand-copy small {
+    font-size: 8px;
+    letter-spacing: .09em;
+  }
+  .menu-toggle {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e2eaf2;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .main-nav {
+    z-index: 30;
+    max-height: calc(100svh - 76px);
+    overflow-y: auto;
+    padding: 8px 18px 16px;
+  }
+  .main-nav a { min-height: 44px; display: flex; align-items: center; }
+  .hero {
+    min-height: max(570px, calc(100svh - 105px));
+    align-items: center;
+    background-position: center center;
+  }
+  .hero-content {
+    width: calc(100% - 36px);
+    max-width: 560px;
+    padding: 64px 0 112px;
+  }
+  .hero .eyebrow {
+    font-size: 9px;
+    letter-spacing: .12em;
+  }
+  .hero h1 {
+    max-width: 100%;
+    margin: 18px 0 14px;
+    font-size: clamp(38px, 10.5vw, 54px);
+    line-height: 1.08;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+  }
+  .hero-content > p {
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #93c5fd;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 25px;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+  }
+  .hero-note { margin-top: 26px; font-size: 10px; }
+  .hero-bottom { padding: 7px 0; }
+  .hero-bottom .container {
+    min-height: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    text-align: center;
+    font-size: 8px;
+    line-height: 1.5;
+    letter-spacing: .08em;
+  }
+  .section-pad { padding: 58px 0; }
+  .section-intro h2, .center-heading h2, .news-heading h2 {
+    font-size: clamp(27px, 7vw, 34px);
+  }
+  .welcome-grid, .academics-grid, .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .value-grid { grid-template-columns: minmax(0, 1fr); }
+  .admission-panel {
+    width: 100%;
+    padding: 24px 20px;
+    gap: 18px;
+  }
+  .admission-panel h2 { font-size: 24px; }
+  .admission-panel .btn { width: 100%; }
+  .news-card { align-items: flex-start; padding: 16px; gap: 13px; }
+  .news-card > div:last-child { min-width: 0; }
+  .news-card h3 { overflow-wrap: anywhere; }
+  .contact-grid { gap: 26px; }
+  .contact-item strong, .contact-item p { overflow-wrap: anywhere; }
+  .footer-main, .footer-bottom { gap: 12px; }
+}
+@media (max-width: 380px) {
+  .container { width: calc(100% - 26px); }
+  .site-header .school-crest { width: 40px; height: 40px; flex-basis: 40px; }
+  .site-header .brand-copy strong { font-size: 9px; }
+  .hero-content { width: calc(100% - 30px); }
+  .hero h1 { font-size: clamp(35px, 10vw, 42px); }
+  .news-card { flex-direction: column; }
+}
