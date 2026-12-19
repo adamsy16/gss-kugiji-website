@@ -219,3 +219,26 @@ a { color: inherit; text-decoration: none; }
   }
   .hero-photo-students img { height: 120px; }
 }
+
+/* Full-width school building photograph across the homepage landing hero */
+.hero {
+  min-height: max(610px, calc(100svh - 130px));
+  background-image:
+    linear-gradient(90deg, rgba(5, 25, 52, .84), rgba(5, 25, 52, .48)),
+    url("assets/gss-school-building.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+.hero-overlay {
+  opacity: .10;
+}
+.hero-gallery {
+  display: none;
+}
+@media (max-width: 720px) {
+  .hero {
+    min-height: max(590px, calc(100svh - 110px));
+    background-position: center center;
+  }
+}
