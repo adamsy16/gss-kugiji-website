@@ -429,3 +429,115 @@ a { color: inherit; text-decoration: none; }
   .hero-content { width: calc(100% - 30px); padding: 175px 0 120px; }
   .hero .hero-welcome-title { font-size: clamp(30px, 8vw, 46px); line-height: 1.12; }
 }
+
+
+/* Final phone layout refinements */
+@media (max-width: 720px) {
+  html { scroll-padding-top: 76px; }
+  body { overflow-x: hidden; }
+  .container { width: calc(100% - 32px); }
+
+  .topbar-inner {
+    min-height: 0;
+    padding: 7px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px 12px;
+    text-align: center;
+    font-size: 9px;
+    line-height: 1.45;
+  }
+  .header-inner { min-height: 68px; gap: 8px; }
+  .site-header .brand { min-width: 0; gap: 8px; }
+  .site-header .school-crest { width: 42px; height: 42px; flex: 0 0 42px; }
+  .site-header .brand-copy { min-width: 0; }
+  .site-header .brand-copy strong { max-width: 190px; font-size: 9px; line-height: 1.25; }
+  .site-header .brand-copy small { font-size: 8px; letter-spacing: .1em; }
+  .menu-toggle { display: block; flex: 0 0 auto; padding: 10px 6px; }
+  .main-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-height: calc(100svh - 76px);
+    overflow-y: auto;
+    padding: 8px 16px 14px;
+    background: #fff;
+    box-shadow: 0 14px 22px rgba(15,42,75,.12);
+  }
+  .main-nav.open { display: flex; }
+  .main-nav a { min-height: 46px; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid #edf1f5; }
+
+  .hero {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background-position: center 32%;
+  }
+  .hero-content {
+    width: calc(100% - 32px);
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 155px 0 58px;
+    text-align: center;
+  }
+  .hero .hero-welcome-title {
+    margin: 10px auto 13px;
+    font-size: clamp(30px, 8.5vw, 46px);
+    line-height: 1.12;
+    letter-spacing: -.035em;
+    overflow-wrap: normal;
+  }
+  .hero-content > p { max-width: 100%; font-size: 14px; line-height: 1.5; }
+  .hero-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 22px; }
+  .hero-actions .btn { width: 100%; min-height: 48px; }
+  .hero-note { margin-top: 22px; font-size: 10px; }
+  .hero-gallery {
+    position: relative;
+    top: auto;
+    right: auto;
+    display: grid;
+    width: calc(100% - 32px);
+    max-width: 560px;
+    margin: 0 auto 62px;
+    transform: none;
+    gap: 12px;
+  }
+  .hero-photo-building img { height: 180px; }
+  .hero-photo-students { width: 88%; }
+  .hero-photo-students img { height: 125px; }
+  .hero-bottom .container { padding: 8px 0; gap: 4px; text-align: center; font-size: 8px; }
+
+  .section-pad { padding: 58px 0; }
+  .welcome-grid, .academics-grid, .contact-grid { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .welcome-grid { gap: 18px; }
+  .section-intro h2, .center-heading h2, .news-heading h2,
+  .academics-grid h2, .contact-grid h2 { font-size: clamp(27px, 7vw, 35px); }
+  .value-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .value-card { min-height: 0; padding: 23px; }
+  .admission-panel { width: 100%; padding: 24px 20px; gap: 16px; }
+  .admission-panel .btn { width: 100%; }
+  .news-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .news-card { align-items: flex-start; gap: 13px; padding: 16px; }
+  .news-card > div:last-child { min-width: 0; }
+  .news-card h3, .news-card p { overflow-wrap: anywhere; }
+  .news-date { flex: 0 0 54px; width: 54px; height: 54px; }
+  .contact-item { gap: 12px; }
+  .contact-item strong, .contact-item p { overflow-wrap: anywhere; }
+  .footer-main { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .footer-bottom { flex-wrap: wrap; gap: 10px; font-size: 10px; }
+}
+
+@media (max-width: 380px) {
+  .container, .hero-content, .hero-gallery { width: calc(100% - 26px); }
+  .site-header .school-crest { width: 38px; height: 38px; flex-basis: 38px; }
+  .site-header .brand-copy strong { font-size: 8px; }
+  .hero-content { padding-top: 145px; }
+  .hero .hero-welcome-title { font-size: clamp(28px, 8vw, 34px); }
+  .news-card { flex-direction: row; }
+}
