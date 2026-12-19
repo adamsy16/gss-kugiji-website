@@ -98,7 +98,7 @@ $("applicationPrint").innerHTML='<h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1><h2>
 $("applyMessage").innerHTML='<div class="notice success"><strong>Application submitted successfully.</strong><br>Your unique application number is:<br><strong style="font-size:20px;letter-spacing:1px">'+escapeHtml(data)+'</strong><br>Please keep this number safe. You will need it to track admission.<div class="btnrow"><button type="button" class="btn" id="printApplication">PRINT APPLICATION FORM</button><button type="button" class="btn secondary" id="copyNumber">COPY APPLICATION NUMBER</button></div></div>';
 $("printApplication").onclick=()=>{document.body.classList.remove("print-letter");document.body.classList.add("print-application");window.print();};
 $("copyNumber").onclick=()=>navigator.clipboard?.writeText(data);
-form.reset();$("pathwayField").classList.add("hidden");$("subjectsField").classList.add("hidden");$("pathway").required=false;$("subjectOptions").innerHTML="";submit.disabled=true;
+form.reset();$("resultFileMessage").textContent="";$("pathwayField").classList.add("hidden");$("subjectsField").classList.add("hidden");$("pathway").required=false;$("subjectOptions").innerHTML="";submit.disabled=true;
 });
 function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("trackForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("trackButton");b.disabled=true;b.textContent="CHECKING…";$("trackingResult").innerHTML="";
