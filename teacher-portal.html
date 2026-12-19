@@ -57,7 +57,7 @@ $("loginForm").addEventListener("submit",signIn);
 async function start(){
  const {data:{user:u},error}=await db.auth.getUser();if(error||!u)throw new Error("Please sign in again.");user=u;
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",u.id).single();
- if(pe)throw pe;if(p.role!=="teacher"){await db.auth.signOut();throw new Error("This account is not registered with the teacher role. Contact the school administrator.");}
+ if(pe)throw pe;if(p.role!=="teacher" && p.role!=="admin"){await db.auth.signOut();throw new Error("This account is not authorised for the Teacher Portal. Contact the school administrator.");}
  const {data:t,error:te}=await db.from("teachers").select("id,employee_number,phone,qualification,status").eq("profile_id",u.id).single();
  if(te)throw te;if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");teacher=t;
  const {data:a,error:ae}=await db.from("teacher_assignments").select("id,class_id,subject_id,academic_year,classes(class_name,arm),subjects(subject_name)").eq("teacher_id",t.id).order("academic_year",{ascending:false});
