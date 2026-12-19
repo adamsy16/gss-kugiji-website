@@ -548,9 +548,3 @@ a { color: inherit; text-decoration: none; }
   .hero-gallery { display: none !important; }
 }
 
-
-/* Remove the large school-building background image from the landing hero. */
-.hero {
-  background-image: linear-gradient(120deg, #0d2e59 0%, #1856a0 100%) !important;
-  background-color: #123b72;
-}
