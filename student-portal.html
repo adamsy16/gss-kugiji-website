@@ -21,7 +21,7 @@ label{display:block;margin:12px 0 5px;font-size:11px;font-weight:700;color:#4055
 .notice{padding:12px 14px;border-radius:7px;background:#fff8e9;border:1px solid #f1dfb8;color:#75551b;font-size:11px;margin:14px 0}.error{background:#fff0f0;border-color:#f0cccc;color:#9a2929}.success{background:#edf8f0;border-color:#cce8d4;color:#176b3d}
 .hidden{display:none!important}.dash{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}.side{position:sticky;top:15px}.nav{display:grid;gap:5px}.nav a{padding:10px 12px;border-radius:6px;color:#41556d;text-decoration:none;font-size:12px;font-weight:700;background:#f3f5f7;border:1px solid #edf0f3;min-height:45px;display:flex;align-items:center}.nav a:hover{background:#edf6f0;color:var(--green)}
 .content{min-width:0}.student-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.student-head p{margin:2px 0;color:var(--muted);font-size:12px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.tile{background:white;border:1px solid var(--line);border-radius:9px;padding:16px}.tile small{color:var(--muted);font-size:10px;font-weight:700}.tile strong{display:block;margin-top:5px;color:var(--navy);font:800 19px Manrope}
-.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{padding:11px;background:#f7f9fc;border-radius:6px;min-width:0}.field small{display:block;color:var(--muted);font-size:10px}.field strong{display:block;overflow-wrap:anywhere;font-size:12px}
+.passport-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;margin:12px 0 16px}.passport-photo{width:112px;height:132px;object-fit:cover;border:1px solid #d5dee8;border-radius:7px;background:white}.passport-placeholder{width:112px;height:132px;display:grid;place-items:center;text-align:center;padding:10px;color:#8291a3;background:#edf2f7;border:1px dashed #cbd6e2;border-radius:7px;font-size:11px}.passport-actions{flex:1;min-width:180px}.passport-actions p{font-size:11px;color:var(--muted);margin:5px 0 10px}.passport-actions input{height:auto;padding:9px;background:white}.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{padding:11px;background:#f7f9fc;border-radius:6px;min-width:0}.field small{display:block;color:var(--muted);font-size:10px}.field strong{display:block;overflow-wrap:anywhere;font-size:12px}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;min-width:520px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--navy);background:#f5f8fb}td{color:#43566c}
 .section{scroll-margin-top:18px;margin-bottom:18px}.section h2{font:800 17px Manrope;color:var(--navy);margin:0 0 12px}.empty{padding:18px;background:#f7f9fc;border:1px dashed #d7e0e9;border-radius:7px;color:var(--muted);font-size:12px}
 footer{text-align:center;color:#8291a3;font-size:10px;padding:25px 15px}
@@ -49,7 +49,7 @@ footer{text-align:center;color:#8291a3;font-size:10px;padding:25px 15px}
 <div class="content">
 <div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
 <div class="tiles"><div class="tile"><small>STUDENT ID</small><strong id="studentId">—</strong></div><div class="tile"><small>CLASS</small><strong id="studentClass">—</strong></div><div class="tile"><small>SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
-<section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
+<section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div class="passport-box"><div id="passportPreview" class="passport-placeholder">Passport photograph<br>not uploaded</div><div class="passport-actions"><strong style="color:#123b72;font-size:13px">Passport photograph</strong><p>Upload a clear JPG, PNG or WEBP photo. Maximum file size: 2 MB.</p><input id="passportInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button id="passportUploadButton" type="button">Upload passport</button></div><div id="passportMessage" class="notice hidden" role="status"></div></div></div><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
 <section id="classes" class="panel section"><h2>My Subjects</h2><div id="classData" class="empty">Loading class information…</div><div id="subjectData" style="margin-top:12px"></div></section>
 <section id="results" class="panel section"><h2>My Results</h2><div id="resultsData" class="empty">Loading your results…</div></section>
 <section id="reports" class="panel section"><h2>Report Card</h2><p class="sub">Choose a term's published results and print or save the report as PDF.</p><div id="reportData" class="empty">Your available report cards will appear here when results are published.</div><div class="actions no-print"><button id="printReport" class="secondary" type="button">Print / Save report card</button></div></section>
@@ -108,6 +108,7 @@ async function loadDashboard() {
   $("studentName").textContent=fullName || profile.full_name || "Student";
   $("studentMeta").textContent="Admission number: "+safeValue(student.admission_number);
   $("studentId").textContent=safeValue(student.student_id);
+  await loadPassport(student,user.id);
   $("profileData").replaceChildren();
   [["Full name",fullName],["Student ID",student.student_id],["Admission number",student.admission_number],["Gender",student.gender],["Date of birth",student.date_of_birth],["Email",student.email||user.email],["Phone",student.phone],["Nationality",student.nationality],["NIN",student.nin],["Guardian name",student.guardian_name],["Guardian phone",student.guardian_phone],["Home address",student.address],["Student status",student.status]].forEach(x=>addField($("profileData"),x[0],x[1]));
   let className="Not assigned",arm="",academicYear="";
@@ -147,6 +148,38 @@ async function loadDashboard() {
     report.append(label,button);reportsBox.append(report);
   });
 }
+async function loadPassport(student,userId){
+  const preview=$("passportPreview");
+  if(student.passport_url){
+    const {data,error}=await db.storage.from("student-passports").createSignedUrl(student.passport_url,3600);
+    if(!error&&data?.signedUrl){
+      const img=document.createElement("img");img.className="passport-photo";img.alt="Your passport photograph";img.src=data.signedUrl;
+      preview.replaceWith(img);img.id="passportPreview";
+    }
+  }
+}
+$("passportUploadButton").addEventListener("click",async()=>{
+  const file=$("passportInput").files?.[0];
+  if(!file){showMessage($("passportMessage"),"Please choose a passport photograph first.","error");return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showMessage($("passportMessage"),"Choose a JPG, PNG or WEBP image.","error");return;}
+  if(file.size>2*1024*1024){showMessage($("passportMessage"),"The image must be 2 MB or smaller.","error");return;}
+  const button=$("passportUploadButton");button.disabled=true;button.textContent="Uploading…";
+  try{
+    const {data:{user},error:userError}=await db.auth.getUser();
+    if(userError||!user)throw new Error("Your session has expired. Please sign in again.");
+    const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+    const path=user.id+"/passport-"+Date.now()+"."+ext;
+    const {error:uploadError}=await db.storage.from("student-passports").upload(path,file,{upsert:true,contentType:file.type});
+    if(uploadError)throw uploadError;
+    const {error:saveError}=await db.rpc("set_student_passport_path",{new_path:path});
+    if(saveError){await db.storage.from("student-passports").remove([path]);throw saveError;}
+    const {data:signed,error:signedError}=await db.storage.from("student-passports").createSignedUrl(path,3600);
+    if(signedError)throw signedError;
+    const old=$("passportPreview");const img=document.createElement("img");img.id="passportPreview";img.className="passport-photo";img.alt="Your passport photograph";img.src=signed.signedUrl;old.replaceWith(img);
+    showMessage($("passportMessage"),"Your passport photograph has been uploaded successfully.");
+  }catch(error){showMessage($("passportMessage"),error.message||"Passport upload failed. Please try again.","error");}
+  finally{button.disabled=false;button.textContent="Upload passport";}
+});
 $("showSignIn").addEventListener("click",()=>{$("signInArea").classList.remove("hidden");$("signUpArea").classList.add("hidden");$("loginMessage").classList.add("hidden");});
 $("showSignUp").addEventListener("click",()=>{$("signUpArea").classList.remove("hidden");$("signInArea").classList.add("hidden");$("loginMessage").classList.add("hidden");});
 $("signupForm").addEventListener("submit",async event=>{
