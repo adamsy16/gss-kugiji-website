@@ -45,12 +45,13 @@ footer{text-align:center;color:#8291a3;font-size:10px;padding:25px 15px}
 <div id="loginMessage" class="notice hidden" role="status"></div>
 </section>
 <section id="dashboard" class="hidden"><div class="dash">
-<aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#schoolFees">School Fees</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
+<aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#attendance">My Attendance</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#schoolFees">School Fees</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
 <div class="content">
 <div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
 <div class="tiles"><div class="tile"><small>STUDENT ID</small><strong id="studentId">—</strong></div><div class="tile"><small>CLASS</small><strong id="studentClass">—</strong></div><div class="tile"><small>SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 <section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div class="passport-box"><div id="passportPreview" class="passport-placeholder">Passport photograph<br>not uploaded</div><div class="passport-actions"><strong style="color:#123b72;font-size:13px">Passport photograph</strong><p>Upload a clear JPG, PNG or WEBP photo. Maximum file size: 2 MB.</p><input id="passportInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button id="passportUploadButton" type="button">Upload passport</button></div><div id="passportMessage" class="notice hidden" role="status"></div></div></div><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
 <section id="classes" class="panel section"><h2>My Subjects</h2><div id="classData" class="empty">Loading class information…</div><div id="subjectData" style="margin-top:12px"></div></section>
+<section id="attendance" class="panel section"><h2>My Attendance</h2><p class="sub">Your attendance records entered by your teachers. The summary below covers all records available to your account.</p><div class="tiles"><div class="tile"><small>PRESENT</small><strong id="attendancePresent">0</strong></div><div class="tile"><small>ABSENT</small><strong id="attendanceAbsent">0</strong></div><div class="tile"><small>LATE</small><strong id="attendanceLate">0</strong></div><div class="tile"><small>EXCUSED</small><strong id="attendanceExcused">0</strong></div></div><div id="attendanceRate" class="notice" role="status">Loading your attendance…</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Teacher's note</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="3">Loading attendance records…</td></tr></tbody></table></div></section>
 <section id="results" class="panel section"><h2>My Results</h2><div id="resultsData" class="empty">Loading your results…</div></section>
 <section id="reports" class="panel section"><h2>Report Card</h2><p class="sub">Choose a term's published results and print or save the report as PDF.</p><div id="reportData" class="empty">Your available report cards will appear here when results are published.</div><div class="actions no-print"><button id="printReport" class="secondary" type="button">Print / Save report card</button></div></section>
 <section id="schoolFees" class="panel section"><h2>School Fees</h2><p class="sub">School fees for returning students for the 2026/2027 academic session.</p><div class="tiles" style="margin-bottom:0"><div class="tile"><small>RETURNING STUDENTS</small><strong>₦2,500</strong><small>Per term</small></div><div class="tile"><small>FIRST TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>SECOND TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>THIRD TERM</small><strong>₦2,500</strong><small>School fees due</small></div></div><div class="notice" style="margin-top:14px">This fee information applies to returning students. Please contact the school office for payment instructions and confirmation.</div></section><section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">Your official admission letter will appear here after the school uploads and links it to your student account.</p><div class="empty">No admission letter has been uploaded yet.</div></section>
@@ -97,6 +98,16 @@ function printTermReport(student,className,period,rows) {
   if(!popup){alert("Please allow pop-ups to print or save your report card.");return;}
   popup.document.open(); popup.document.write(html); popup.document.close();
 }
+async function loadStudentAttendance(studentId){
+  const body=$("studentAttendanceRows");body.innerHTML='<tr><td colspan="3">Loading attendance records…</td></tr>';
+  const {data,error}=await db.from("attendance").select("attendance_date,status,note").eq("student_id",studentId).order("attendance_date",{ascending:false}).limit(5000);
+  if(error){body.innerHTML='<tr><td colspan="3">Attendance records are temporarily unavailable. Please contact the school.</td></tr>';$("attendanceRate").textContent=error.message;return;}
+  const rows=data||[],count=status=>rows.filter(r=>r.status===status).length;
+  $("attendancePresent").textContent=count("present");$("attendanceAbsent").textContent=count("absent");$("attendanceLate").textContent=count("late");$("attendanceExcused").textContent=count("excused");
+  const rate=rows.length?((count("present")+count("late"))/rows.length*100):0;
+  $("attendanceRate").textContent=rows.length?("Attendance rate: "+rate.toFixed(1)+"% · "+rows.length+" recorded school day(s)."):"No attendance records have been entered for you yet.";
+  body.innerHTML=rows.map(r=>'<tr><td>'+escapeHTML(r.attendance_date)+'</td><td style="font-weight:800;text-transform:capitalize">'+escapeHTML(r.status)+'</td><td>'+escapeHTML(r.note||"—")+'</td></tr>').join("")||'<tr><td colspan="3">No attendance records found.</td></tr>';
+}
 async function loadDashboard() {
   const {data:{user},error:userError}=await db.auth.getUser();
   if(userError || !user) throw new Error("Your session has expired. Please sign in again.");
@@ -117,6 +128,7 @@ async function loadDashboard() {
     if(cls){className=cls.class_name||className;arm=cls.arm||"";academicYear=cls.academic_year||"";}
   }
   $("studentClass").textContent=className+(arm?" "+arm:"");
+  await loadStudentAttendance(student.id);
   $("classData").textContent=student.class_id ? className+(arm?" · Arm "+arm:"")+(academicYear?" · Academic year "+academicYear:"") : "Your class placement has not yet been entered by the school.";
   const {data:allocations,error:allocError}=student.class_id ? await db.from("class_subjects").select("subjects(subject_name)").eq("class_id",student.class_id) : {data:[],error:null};
   $("subjectData").replaceChildren();
