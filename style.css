@@ -255,7 +255,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Yellow uppercase main welcome heading on the homepage hero */
 .hero h1 {
-  color: #ffd43b;
+  color: #000080;
   text-transform: uppercase;
 }
 .hero .eyebrow {
