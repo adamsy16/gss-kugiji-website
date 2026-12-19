@@ -253,7 +253,11 @@ a { color: inherit; text-decoration: none; }
 }
 
 
-/* Yellow welcome label on the homepage hero */
+/* Yellow uppercase main welcome heading on the homepage hero */
+.hero h1 {
+  color: #ffd43b;
+  text-transform: uppercase;
+}
 .hero .eyebrow {
   color: #ffd43b;
 }
