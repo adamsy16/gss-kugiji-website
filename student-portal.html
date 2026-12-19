@@ -102,7 +102,7 @@ async function loadDashboard() {
   if(userError || !user) throw new Error("Your session has expired. Please sign in again.");
   const {data:profile,error:profileError}=await db.from("profiles").select("full_name,role,student_record_id").eq("id",user.id).single();
   if(profileError || !profile || profile.role!=="student" || !profile.student_record_id) throw new Error("Your student account is not linked to an approved school record. Contact the school administrator.");
-  const {data:student,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id").eq("id",profile.student_record_id).single();
+  const {data:student,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id,passport_url").eq("id",profile.student_record_id).single();
   if(studentError || !student) throw new Error("Your student biodata could not be loaded. Please contact the school.");
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
   $("studentName").textContent=fullName || profile.full_name || "Student";
