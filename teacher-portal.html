@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Secure teacher portal for Government Secondary School Kugiji.">
+<meta name="theme-color" content="#123b72"><title>Teacher Portal | GSS Kugiji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#123b72;--blue:#1b5aa0;--green:#17834b;--ink:#172b43;--muted:#68798d;--line:#e4ebf2}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:"DM Sans",Arial,sans-serif;line-height:1.55}
+.top{background:#0b2b52;color:#dce8f6;padding:9px 22px;font-size:11px}.topin,header .inner,.wrap{max-width:1180px;margin:auto}.topin{display:flex;justify-content:space-between;gap:10px}
+header{background:white;border-bottom:1px solid var(--line)}header .inner{min-height:76px;padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--navy);text-decoration:none}.crest{width:46px;height:46px;display:grid;place-items:center;background:var(--navy);border-bottom:4px solid var(--green);border-radius:9px;color:white;font-weight:800}.brand strong{display:block;font:800 12px Manrope}.brand small{display:block;color:var(--green);font-size:10px;font-weight:800;letter-spacing:.12em}.back{color:var(--green);font-size:12px;font-weight:800;text-decoration:none}
+.wrap{padding:30px 22px 60px}.intro{margin:8px 0 22px}.eyebrow{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.15em}.intro h1{margin:5px 0;font:800 clamp(27px,4vw,38px) Manrope;color:var(--navy);letter-spacing:-.04em}.intro p{margin:0;color:var(--muted);font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 7px 22px #19395c08;padding:22px;margin-bottom:17px}.login{max-width:540px;margin:25px auto}.panel h2{margin:0 0 5px;color:var(--navy);font:800 18px Manrope}.sub{margin:0 0 18px;color:var(--muted);font-size:12px}
+label{display:block;margin:12px 0 5px;font-size:11px;font-weight:700;color:#40556d}input,select,textarea{width:100%;min-height:42px;border:1px solid #d9e2eb;border-radius:6px;padding:9px 11px;font:13px "DM Sans";background:#fbfcfe;color:var(--ink)}textarea{min-height:70px}
+button,.button{min-height:41px;padding:0 16px;border:0;border-radius:6px;background:var(--green);color:white;font-weight:800;font-size:11px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.secondary{background:#edf3f8;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.notice{padding:12px 14px;border-radius:7px;background:#fff8e9;border:1px solid #f1dfb8;color:#75551b;font-size:11px;margin:14px 0}.error{background:#fff0f0;border-color:#f0cccc;color:#9a2929}.success{background:#edf8f0;border-color:#cce8d4;color:#176b3d}
+.hidden{display:none!important}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.toolbar>div{flex:1;min-width:160px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.tile{background:white;border:1px solid var(--line);border-radius:9px;padding:16px}.tile small{color:var(--muted);font-size:10px;font-weight:700}.tile strong{display:block;margin-top:5px;color:var(--navy);font:800 19px Manrope}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;min-width:620px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}th{background:#f5f8fb;color:#41556d;font-size:10px;text-transform:uppercase;letter-spacing:.04em}td input,td select{min-width:75px;min-height:35px;padding:5px}
+.status{font-size:11px;color:var(--muted)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.wrap{padding:22px 14px 45px}header .inner{padding:10px 14px}.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.panel{padding:16px}.intro p{max-width:600px}}
+</style></head>
+<body>
+<div class="top"><div class="topin"><span>Kugiji, Kaiama LGA, Kwara State</span><span>Self Help Is The Best</span></div></div>
+<header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
+<main class="wrap">
+<div class="intro"><span class="eyebrow">STAFF DIGITAL SERVICES</span><h1>Teacher Portal</h1><p>Manage your assigned classes, record attendance and enter examination results.</p></div>
+<section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Use the email address and password issued by the school administrator.</p>
+<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Your teacher account must be created and activated by the school administrator.</div></section>
+<section id="workspace" class="hidden">
+<div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
+<div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div><div class="tile"><small>STUDENTS IN SELECTED CLASS</small><strong id="studentCount">0</strong></div></div>
+<div class="toolbar"><div><label for="assignment">Assigned class and subject</label><select id="assignment"><option value="">Select your assignment</option></select></div><div><label for="academicYear">Academic year</label><input id="academicYear" readonly></div></div><div id="assignmentMsg" class="status"></div></div>
+<div class="panel"><div class="section-head"><div><h2>Class attendance</h2><p class="sub">Mark attendance for students in the selected assigned class.</p></div></div>
+<div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div></div>
+<div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>Attendance</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="3">Select an assignment to load students.</td></tr></tbody></table></div>
+<div class="actions"><button id="saveAttendance" type="button">Save attendance</button></div><div id="attendanceMsg" class="status" role="status"></div></div>
+<div class="panel"><div class="section-head"><div><h2>Examination results</h2><p class="sub">Enter continuous assessment (0–40) and examination score (0–60) for the selected subject.</p></div></div>
+<div class="two"><div><label for="term">School term</label><select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label for="resultYear">Academic year</label><input id="resultYear" placeholder="e.g. 2026/2027"></div></div>
+<div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>CA / 40</th><th>Exam / 60</th><th>Total</th></tr></thead><tbody id="resultRows"><tr><td colspan="5">Select an assignment to load students.</td></tr></tbody></table></div>
+<div class="actions"><button id="saveResults" type="button">Save results</button></div><div id="resultsMsg" class="status" role="status"></div></div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[];
+function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="status "+type;}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function selected(){return assignments.find(a=>a.id===$("assignment").value);}
+async function signIn(e){e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}}
+$("loginForm").addEventListener("submit",signIn);
+async function start(){
+ const {data:{user:u},error}=await db.auth.getUser();if(error||!u)throw new Error("Please sign in again.");user=u;
+ const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",u.id).single();
+ if(pe)throw pe;if(p.role!=="teacher"){await db.auth.signOut();throw new Error("This account is not registered with the teacher role. Contact the school administrator.");}
+ const {data:t,error:te}=await db.from("teachers").select("id,employee_number,phone,qualification,status").eq("profile_id",u.id).single();
+ if(te)throw te;if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");teacher=t;
+ const {data:a,error:ae}=await db.from("teacher_assignments").select("id,class_id,subject_id,academic_year,classes(class_name,arm),subjects(subject_name)").eq("teacher_id",t.id).order("academic_year",{ascending:false});
+ if(ae)throw ae;assignments=a||[];
+ $("teacherName").textContent=p.full_name||"Teacher";$("teacherMeta").textContent="Staff ID: "+t.employee_number+(t.qualification?" · "+t.qualification:"");
+ $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;$("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
+ $("assignment").innerHTML='<option value="">Select your assignment</option>'+assignments.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.classes?.class_name||"Class")+" "+esc(x.classes?.arm||"")+" — "+esc(x.subjects?.subject_name||"Subject")+" ("+esc(x.academic_year)+")</option>').join("");
+ $("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
+ if(!assignments.length)message("assignmentMsg","No class or subject has been assigned to your account yet.");
+}
+async function loadStudents(){
+ const a=selected();students=[];$("attendanceRows").replaceChildren();$("resultRows").replaceChildren();
+ if(!a){$("attendanceRows").innerHTML='<tr><td colspan="3">Select an assignment to load students.</td></tr>';$("resultRows").innerHTML='<tr><td colspan="5">Select an assignment to load students.</td></tr>';return;}
+ const {data,error}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",a.class_id).eq("status","active").order("surname");
+ if(error)throw error;students=data||[];$("studentCount").textContent=students.length;$("academicYear").value=a.academic_year;$("resultYear").value=a.academic_year;
+ const date=$("attendanceDate").value;
+ let existing={};if(date){const {data:att,error:attErr}=await db.from("attendance").select("student_id,status").eq("attendance_date",date).in("student_id",students.map(s=>s.id));if(attErr)throw attErr;(att||[]).forEach(x=>existing[x.student_id]=x.status);}
+ $("attendanceRows").innerHTML=students.map(s=>'<tr data-student="'+esc(s.id)+'"><td>'+esc(s.admission_number)+'</td><td>'+esc([s.first_name,s.middle_name,s.surname].filter(Boolean).join(" "))+'</td><td><select class="att"><option value="present" '+(existing[s.id]==="present"?"selected":"")+'>Present</option><option value="absent" '+(existing[s.id]==="absent"?"selected":"")+'>Absent</option><option value="late" '+(existing[s.id]==="late"?"selected":"")+'>Late</option><option value="excused" '+(existing[s.id]==="excused"?"selected":"")+'>Excused</option></select></td></tr>').join("")||'<tr><td colspan="3">No active students found in this class.</td></tr>';
+ const {data:res,error:re}=await db.from("results").select("student_id,ca_score,exam_score").eq("academic_year",a.academic_year).eq("term",$("term").value).eq("subject",a.subjects.subject_name).in("student_id",students.map(s=>s.id));
+ if(re)throw re;const saved={};(res||[]).forEach(x=>saved[x.student_id]=x);
+ $("resultRows").innerHTML=students.map(s=>{const r=saved[s.id]||{};return '<tr data-student="'+esc(s.id)+'"><td>'+esc(s.admission_number)+'</td><td>'+esc([s.first_name,s.middle_name,s.surname].filter(Boolean).join(" "))+'</td><td><input class="ca" type="number" min="0" max="40" step="0.5" value="'+esc(r.ca_score??"")+'" aria-label="CA score"></td><td><input class="exam" type="number" min="0" max="60" step="0.5" value="'+esc(r.exam_score??"")+'" aria-label="Exam score"></td><td class="total">—</td></tr>';}).join("")||'<tr><td colspan="5">No active students found in this class.</td></tr>';
+ document.querySelectorAll("#resultRows tr").forEach(tr=>{const update=()=>{const ca=Number(tr.querySelector(".ca")?.value),ex=Number(tr.querySelector(".exam")?.value);tr.querySelector(".total").textContent=tr.querySelector(".ca")?.value!==""&&tr.querySelector(".exam")?.value!==""?(ca+ex).toFixed(1):"—";};tr.querySelectorAll("input").forEach(i=>i.addEventListener("input",update));update();});
+ message("assignmentMsg",students.length+" active student(s) loaded for "+a.classes.class_name+" "+a.classes.arm+" — "+a.subjects.subject_name+".");
+}
+$("assignment").addEventListener("change",()=>loadStudents().catch(e=>message("assignmentMsg",e.message,"error")));
+$("attendanceDate").value=new Date().toISOString().slice(0,10);
+$("attendanceDate").addEventListener("change",()=>loadStudents().catch(e=>message("attendanceMsg",e.message,"error")));
+$("term").addEventListener("change",()=>loadStudents().catch(e=>message("resultsMsg",e.message,"error")));
+$("saveAttendance").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("attendanceMsg","Select an assignment with students first.","error");return;}const btn=$("saveAttendance");btn.disabled=true;try{const rows=[...document.querySelectorAll("#attendanceRows tr[data-student]")].map(tr=>({student_id:tr.dataset.student,attendance_date:$("attendanceDate").value,status:tr.querySelector(".att").value,marked_by:user.id}));if(!rows.length)throw new Error("No attendance rows to save.");const {error}=await db.from("attendance").upsert(rows,{onConflict:"student_id,attendance_date"});if(error)throw error;message("attendanceMsg","Attendance saved successfully.");}catch(e){message("attendanceMsg",e.message,"error");}finally{btn.disabled=false;}});
+$("saveResults").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("resultsMsg","Select an assignment with students first.","error");return;}const btn=$("saveResults");btn.disabled=true;try{const year=$("resultYear").value.trim();if(!year)throw new Error("Enter the academic year.");const rows=[...document.querySelectorAll("#resultRows tr[data-student]")].map(tr=>{const ca=tr.querySelector(".ca").value,ex=tr.querySelector(".exam").value;if(ca===""&&ex==="")return null;const c=Number(ca),x=Number(ex);if(c<0||c>40||x<0||x>60||!Number.isFinite(c)||!Number.isFinite(x))throw new Error("Scores must be CA 0–40 and examination 0–60.");return {student_id:tr.dataset.student,academic_year:year,term:$("term").value,subject:a.subjects.subject_name,ca_score:c,exam_score:x,entered_by:user.id};}).filter(Boolean);if(!rows.length)throw new Error("Enter at least one student's score.");const {error}=await db.from("results").upsert(rows,{onConflict:"student_id,academic_year,term,subject"});if(error)throw error;message("resultsMsg",rows.length+" result record(s) saved successfully.");}catch(e){message("resultsMsg",e.message,"error");}finally{btn.disabled=false;}});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
+db.auth.getSession().then(async({data})=>{if(data.session){try{await start();}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").className="notice error";}}});
+</script></body></html>
