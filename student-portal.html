@@ -97,6 +97,105 @@ input:focus{border-color:#1b5aa0;box-shadow:0 0 0 3px #1b5aa018;outline:none}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 
+
+/* PROFESSIONAL STUDENT PORTAL DESIGN */
+:root{--navy:#102f57;--blue:#1d5b9e;--green:#16834b;--ink:#172b43;--muted:#68798d;--pale:#f2f6fb;--line:#dfe7f0}
+body{background:linear-gradient(145deg,#edf3f9 0%,#f8fafc 48%,#edf5f0 100%);color:var(--ink)}
+.top{background:#091f3b;padding:10px 24px;font-size:11px;letter-spacing:.03em}
+header{background:rgba(255,255,255,.97);box-shadow:0 3px 18px #102f5710;border-bottom:1px solid #e4ebf2}
+.headin{min-height:82px;padding:12px 24px}
+.crest{width:50px;height:50px;border-radius:12px;background:linear-gradient(145deg,#123b72,#1b5aa0);border-bottom:4px solid #16834b;box-shadow:0 5px 14px #123b7225}
+.brand strong{font-size:13px;letter-spacing:.015em}
+.brand small{font-size:10px;letter-spacing:.16em}
+.back{padding:10px 14px;border:1px solid #dce7f0;border-radius:8px;background:#f7fafc}
+.wrap{max-width:1220px;padding:38px 24px 70px}
+.intro{margin:8px 0 26px;align-items:center}
+.eyebrow{font-size:10px;letter-spacing:.17em}
+.intro h1{font-size:clamp(32px,4.5vw,46px);letter-spacing:-.045em;margin:7px 0 4px}
+.intro p{font-size:14px}
+#setupNotice{max-width:920px;margin:0 auto 16px;border-radius:10px;padding:13px 16px}
+.panel{border:1px solid #e0e8f1;border-radius:14px;box-shadow:0 12px 35px #19395c0b;padding:25px}
+.login{max-width:920px;margin:20px auto 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;row-gap:12px;padding:30px}
+.login-heading{grid-column:1/-1;padding:0 0 17px;border-bottom:1px solid #e8eef4;margin-bottom:5px}
+.login-heading h2{font-size:23px;margin:7px 0}
+.login-heading .sub{font-size:13px;max-width:650px;line-height:1.65;margin:7px 0 0}
+#loginForm{grid-column:1;grid-row:2}
+.login-help{grid-column:2;grid-row:2;margin:0;align-self:start;border:1px solid #dce9e2;background:#f4faf6;border-radius:10px;padding:17px}
+.login-help strong{color:#176b3d;font-size:13px}
+.login-help p{line-height:1.65}
+.signup-section{grid-column:2;grid-row:3;margin:0;padding:17px;border:1px solid #e0e8f1;border-radius:10px;background:#fbfcfe}
+.signup-divider{display:none}
+.signup-section h2{font-size:17px;margin:7px 0}
+.signup-section .sub{line-height:1.6}
+#loginMessage{grid-column:1/-1;grid-row:4}
+label{font-size:12px;margin:14px 0 7px;color:#344b65}
+input{height:48px;border:1px solid #d7e1eb;border-radius:8px;background:#fbfdff;padding:0 13px;font-size:14px}
+button,.button{min-height:45px;padding:0 19px;border-radius:8px;background:linear-gradient(135deg,#16834b,#0f7040);font-size:12px;box-shadow:0 5px 12px #16834b1a}
+button.secondary{background:#edf3f8;color:#123b72;box-shadow:none;border:1px solid #dce6ef}
+button:hover:not(:disabled){filter:brightness(.97);transform:translateY(-1px)}
+.password-field{gap:9px}
+.toggle-password{min-width:70px}
+.notice{border-radius:9px;line-height:1.55}
+.dash{grid-template-columns:235px minmax(0,1fr);gap:20px}
+.side{border-radius:13px;padding:18px}
+.nav{gap:7px}
+.nav a{border:1px solid transparent;background:#f5f8fb;border-radius:8px;padding:11px 12px;min-height:44px}
+.nav a:hover{border-color:#d8e9df;background:#f0f8f3}
+.content .panel{margin-bottom:18px}
+.student-head{padding:23px 25px;background:linear-gradient(120deg,#fff 0%,#f4f8fd 100%)}
+.student-head h2{font-size:22px;margin:5px 0}
+.student-head p{font-size:13px}
+.student-head>.notice{padding:9px 13px}
+.tiles{gap:13px}
+.tile{border:1px solid #e0e8f1;border-radius:11px;padding:17px;background:linear-gradient(145deg,#fff,#fbfdff)}
+.tile small{letter-spacing:.07em;font-size:10px}
+.tile strong{font-size:22px}
+.section h2{font-size:19px;padding-bottom:10px;border-bottom:1px solid #edf1f5}
+.field{border:1px solid #e8edf3;background:#f8fafc;border-radius:8px;padding:13px}
+.field small{letter-spacing:.04em;font-weight:700}
+.field strong{font-size:13px;margin-top:3px}
+.passport-box{border-radius:10px;border-color:#e2eaf1;background:#f8fafc}
+.table-wrap table{border:1px solid #e5ebf1;border-radius:8px;overflow:hidden}
+th{background:#f1f5f9}
+td,th{padding:12px}
+.empty{border-radius:9px;padding:20px;background:#f8fafc}
+footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
+@media(max-width:820px){
+ .wrap{padding:28px 18px 55px}
+ .dash{grid-template-columns:1fr}
+ .side{position:static}
+ .nav{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:620px){
+ .top{padding:9px 13px}
+ .headin{padding:10px 14px;min-height:70px}
+ .brand strong{font-size:10px}
+ .brand small{font-size:9px}
+ .crest{width:43px;height:43px;flex:0 0 43px}
+ .back{font-size:10px;padding:8px}
+ .wrap{padding:22px 13px 42px}
+ .intro{margin:5px 0 18px}
+ .intro h1{font-size:32px}
+ .intro p{font-size:12px}
+ .login{display:block;padding:19px;margin:14px auto 22px}
+ .login-heading{margin-bottom:14px;padding-bottom:12px}
+ .login-heading h2{font-size:20px}
+ #loginForm{margin-bottom:15px}
+ .login-help{margin:12px 0}
+ .signup-section{margin-top:12px;padding:14px}
+ .panel{padding:17px;border-radius:11px}
+ .nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nav a{font-size:11px;justify-content:flex-start}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .tile{padding:13px}
+ .tile strong{font-size:19px}
+ .student-head{padding:18px}
+ .student-head h2{font-size:19px}
+ .student-head>.notice{display:inline-block!important}
+ .data-grid{grid-template-columns:1fr}
+ .actions button,.actions .button{width:100%}
+}
+
 </style>
 <link rel="stylesheet" href="assets/loading.css">
 </head>
