@@ -120,25 +120,52 @@ td input,td select{font-size:13px}
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[];
+const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[],isAdmin=false;
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="status "+type;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function selected(){return assignments.find(a=>a.id===$("assignment").value);}
 async function signIn(e){e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}}
 $("loginForm").addEventListener("submit",signIn);
 async function start(){
- const {data:{user:u},error}=await db.auth.getUser();if(error||!u)throw new Error("Please sign in again.");user=u;
+ const {data:{user:u},error:authError}=await db.auth.getUser();
+ if(authError)throw authError;
+ if(!u)throw new Error("Please sign in again.");
+ user=u;
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",u.id).single();
- if(pe)throw pe;if(p.role!=="teacher" && p.role!=="admin"){await db.auth.signOut();throw new Error("This account is not authorised for the Teacher Portal. Contact the school administrator.");}
- const {data:t,error:te}=await db.from("teachers").select("id,employee_number,phone,qualification,status").eq("profile_id",u.id).single();
- if(te)throw te;if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");teacher=t;
- const {data:a,error:ae}=await db.from("teacher_assignments").select("id,class_id,subject_id,academic_year,classes(class_name,arm),subjects(subject_name)").eq("teacher_id",t.id).order("academic_year",{ascending:false});
- if(ae)throw ae;assignments=a||[];
- $("teacherName").textContent=p.full_name||"Teacher";$("teacherMeta").textContent="Staff ID: "+t.employee_number+(t.qualification?" · "+t.qualification:"");
- $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;$("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
+ if(pe)throw new Error("Could not verify your school account: "+pe.message);
+ if(!p||!["teacher","admin"].includes(p.role))throw new Error("This account is not authorised for the Teacher Portal.");
+ let staffId="GSS-STAFF",qualification="";
+ if(p.role==="admin"){
+  isAdmin=true;
+  const [{data:classes,error:ce},{data:subjects,error:se}]=await Promise.all([
+   db.from("classes").select("id,class_name,arm").order("class_name"),
+   db.from("subjects").select("id,subject_name").order("subject_name")
+  ]);
+  if(ce)throw new Error("Could not load school classes: "+ce.message);
+  if(se)throw new Error("Could not load school subjects: "+se.message);
+  const year="2026/2027";
+  assignments=(classes||[]).flatMap(c=>(subjects||[]).map(sub=>({
+   id:"admin:"+c.id+":"+sub.id,class_id:c.id,subject_id:sub.id,academic_year:year,
+   classes:{class_name:c.class_name,arm:c.arm},subjects:{subject_name:sub.subject_name}
+  })));
+  staffId="GSS-ADMIN-001";
+ }else{
+  const {data:t,error:te}=await db.from("teachers").select("id,employee_number,phone,qualification,status").eq("profile_id",u.id).single();
+  if(te)throw new Error("Could not load your teacher profile: "+te.message);
+  if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");
+  teacher=t;staffId=t.employee_number||"GSS-STAFF";qualification=t.qualification||"";
+  const {data:a,error:ae}=await db.from("teacher_assignments").select("id,class_id,subject_id,academic_year,classes(class_name,arm),subjects(subject_name)").eq("teacher_id",t.id).order("academic_year",{ascending:false});
+  if(ae)throw new Error("Could not load your teaching assignments: "+ae.message);
+  assignments=a||[];
+ }
+ $("teacherName").textContent=p.full_name||(isAdmin?"School Administrator":"Teacher");
+ $("teacherMeta").textContent=(isAdmin?"Administrator access":"Staff ID: "+staffId)+(qualification?" · "+qualification:"");
+ $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
+ $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  $("assignment").innerHTML='<option value="">Select your assignment</option>'+assignments.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.classes?.class_name||"Class")+" "+esc(x.classes?.arm||"")+" — "+esc(x.subjects?.subject_name||"Subject")+" ("+esc(x.academic_year)+")</option>').join("");
  $("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
- if(!assignments.length)message("assignmentMsg","No class or subject has been assigned to your account yet.");
+ if(!assignments.length)message("assignmentMsg",isAdmin?"No classes or subjects are available yet. Add them in Administration first.":"No class or subject has been assigned to your account yet.");
+ else if(isAdmin)message("assignmentMsg","Administrator access enabled: you can select any school class and subject.");
 }
 async function loadStudents(){
  const a=selected();students=[];$("attendanceRows").replaceChildren();$("resultRows").replaceChildren();
