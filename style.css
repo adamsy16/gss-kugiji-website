@@ -560,3 +560,92 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 720px) {
   .hero { background-position: center center !important; }
 }
+
+
+/* Professional finish: consistent spacing, navigation and accessible interactions */
+:root {
+  --navy: #123b72;
+  --blue: #1856a0;
+  --green: #17834b;
+  --ink: #172b43;
+  --muted: #62748a;
+  --pale: #f4f7fb;
+}
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: #d8ebdf; color: #0d2e59; }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid #e3b629;
+  outline-offset: 3px;
+}
+.site-header {
+  border-bottom: 1px solid #e8eef5;
+  box-shadow: 0 8px 28px rgba(15,42,75,.08);
+}
+@media (min-width: 721px) {
+  .header-inner { min-height: 94px; gap: 22px; }
+  .main-nav {
+    max-width: 760px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    column-gap: 19px;
+    row-gap: 8px;
+  }
+  .main-nav a {
+    padding: 7px 0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+.main-nav a {
+  position: relative;
+  transition: color .2s ease;
+}
+.main-nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .2s ease;
+}
+.main-nav a:hover::after, .main-nav a.active::after { transform: scaleX(1); }
+.hero {
+  isolation: isolate;
+  background-color: #0d2e59;
+}
+.hero .hero-welcome-title {
+  color: #ffd43b;
+  text-shadow: 0 3px 16px rgba(0,0,0,.72), 0 1px 3px rgba(0,0,0,.9);
+}
+.hero-actions .btn { min-height: 52px; border-radius: 7px; }
+.btn-primary { box-shadow: 0 8px 20px rgba(13,107,60,.22); }
+.section-pad { scroll-margin-top: 100px; }
+.value-card, .news-card, .academic-activity, .admission-panel {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.value-card:hover {
+  transform: translateY(-4px);
+  border-color: #cbdccd;
+  box-shadow: 0 16px 34px rgba(20,55,90,.09);
+}
+.news-section .news-card + .news-card { margin-top: 14px; }
+.news-card { border-radius: 10px; }
+.academic-activity { border-radius: 9px; }
+.admission-panel { border-radius: 10px; }
+.contact-item a:hover, .text-link:hover, .footer-bottom a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-footer { border-top: 4px solid var(--green); }
+@media (max-width: 720px) {
+  .header-inner { min-height: 68px; }
+  .main-nav a::after { display: none; }
+  .main-nav a { border-radius: 6px; }
+  .main-nav a:hover, .main-nav a.active { padding-left: 12px; background: #f0f7f2; }
+  .section-pad { scroll-margin-top: 80px; }
+  .value-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-nav a::after, .value-card, .news-card, .academic-activity, .admission-panel { transition: none; }
+}
