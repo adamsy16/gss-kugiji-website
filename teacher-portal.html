@@ -245,7 +245,7 @@ async function loadStudents(){
  message("assignmentMsg",students.length+" active student(s) loaded for "+a.classes.class_name+" "+a.classes.arm+" — "+a.subjects.subject_name+".");
 }
 $("assignment").addEventListener("change",()=>loadStudents().catch(e=>message("assignmentMsg",e.message,"error")));
-$("attendanceDate").value=new Date().toISOString().slice(0,10);
+$("attendanceDate").value=localSchoolDate();
 $("attendanceDate").addEventListener("change",()=>loadStudents().catch(e=>message("attendanceMsg",e.message,"error")));
 $("term").addEventListener("change",()=>loadStudents().catch(e=>message("resultsMsg",e.message,"error")));
 $("saveAttendance").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("attendanceMsg","Select an assignment with students first.","error");return;}const btn=$("saveAttendance");btn.disabled=true;try{const rows=[...document.querySelectorAll("#attendanceRows tr[data-student]")].map(tr=>({student_id:tr.dataset.student,attendance_date:$("attendanceDate").value,status:tr.querySelector(".att").value,marked_by:user.id}));if(!rows.length)throw new Error("No attendance rows to save.");const {error}=await db.from("attendance").upsert(rows,{onConflict:"student_id,attendance_date"});if(error)throw error;message("attendanceMsg","Attendance saved successfully.");}catch(e){message("attendanceMsg",e.message,"error");}finally{btn.disabled=false;}});
