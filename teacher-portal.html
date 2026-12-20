@@ -110,11 +110,13 @@ td input,td select{font-size:13px}
 <div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div></div>
 <div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>Attendance</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="3">Select an assignment to load students.</td></tr></tbody></table></div>
 <div class="actions"><button id="saveAttendance" type="button">Save attendance</button></div><div id="attendanceMsg" class="status" role="status"></div></div>
+<div class="panel" id="qrAttendancePanel"><div class="section-head"><div><h2>QR Code Attendance Scanner</h2><p class="sub">Scan a student's personal GSS QR code to mark them present for the selected date. Camera access requires HTTPS and your permission.</p></div></div><div id="qr-reader" style="width:100%;max-width:520px;margin:10px auto;background:#f7f9fc;border:1px solid #e4ebf2;border-radius:10px;overflow:hidden"></div><div class="actions"><button id="startQrScanner" type="button">Start camera scanner</button><button id="stopQrScanner" class="secondary" type="button" disabled>Stop scanner</button></div><div id="qrScanMessage" class="status" role="status">Select an assigned class before scanning. Each student can be recorded once per day.</div></div>
 <div class="panel"><div class="section-head"><div><h2>Examination results</h2><p class="sub">Enter continuous assessment (0–40) and examination score (0–60) for the selected subject.</p></div></div>
 <div class="two"><div><label for="term">School term</label><select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label for="resultYear">Academic year</label><input id="resultYear" placeholder="e.g. 2026/2027"></div></div>
 <div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>CA / 40</th><th>Exam / 60</th><th>Total</th></tr></thead><tbody id="resultRows"><tr><td colspan="5">Select an assignment to load students.</td></tr></tbody></table></div>
 <div class="actions"><button id="saveResults" type="button">Save results</button></div><div id="resultsMsg" class="status" role="status"></div></div>
 </section></main>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
@@ -167,6 +169,44 @@ async function start(){
  else if(isAdmin)message("assignmentMsg","Administrator access enabled: you can select any school class and subject.");
 }
 
+let qrScanner=null,qrBusy=false,lastQrValue="";
+async function handleStudentQr(decodedText){
+ if(qrBusy||decodedText===lastQrValue)return;
+ qrBusy=true;lastQrValue=decodedText;
+ try{
+  const parts=String(decodedText).trim().split("|");
+  if(parts.length!==2||parts[0]!=="GSSKUGIJI"||!parts[1])throw new Error("This is not a valid GSS Kugiji student QR code.");
+  const admissionNumber=parts[1].trim().toUpperCase();
+  const {data:student,error}=await db.from("students").select("id,admission_number,first_name,middle_name,surname,class_id,status").eq("admission_number",admissionNumber).eq("status","active").maybeSingle();
+  if(error)throw error;if(!student)throw new Error("Student not found or not active. Check the QR code and your class assignment.");
+  const a=selected();if(!isAdmin&&(!a||student.class_id!==a.class_id))throw new Error("This student is not in your selected assigned class.");
+  const date=$("attendanceDate").value||localSchoolDate();
+  const {data:existing,error:checkError}=await db.from("attendance").select("id,status").eq("student_id",student.id).eq("attendance_date",date).maybeSingle();
+  if(checkError)throw checkError;
+  const full=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
+  if(existing){message("qrScanMessage",full+" ("+admissionNumber+") already has attendance recorded today as "+existing.status+".","error");return;}
+  const {error:saveError}=await db.from("attendance").insert({student_id:student.id,attendance_date:date,status:"present",marked_by:user.id,note:"Recorded by QR code scan"});
+  if(saveError){if(saveError.code==="23505")throw new Error(full+" has already been marked today.");throw saveError;}
+  message("qrScanMessage","Attendance recorded: "+full+" ("+admissionNumber+") — PRESENT.","success");
+  if(selected()&&student.class_id===selected().class_id)await loadStudents();
+ }catch(err){message("qrScanMessage",err.message||"Could not record attendance.","error");}
+ finally{setTimeout(()=>{qrBusy=false;lastQrValue="";},1800);}
+}
+$("startQrScanner").addEventListener("click",async()=>{
+ if(!selected()&&!isAdmin){message("qrScanMessage","Select your assigned class before starting the scanner.","error");return;}
+ if(!window.Html5Qrcode){message("qrScanMessage","Camera scanner library did not load. Refresh the page and try again.","error");return;}
+ try{
+  if(!qrScanner)qrScanner=new Html5Qrcode("qr-reader");
+  await qrScanner.start({facingMode:"environment"},{fps:10,qrbox:{width:230,height:230}},handleStudentQr,()=>{});
+  $("startQrScanner").disabled=true;$("stopQrScanner").disabled=false;
+  message("qrScanMessage","Camera is active. Hold a student's QR code in front of the camera.");
+ }catch(err){message("qrScanMessage","Could not start camera. Allow camera access and open this page over HTTPS. "+(err.message||""),"error");}
+});
+$("stopQrScanner").addEventListener("click",async()=>{
+ try{if(qrScanner&&qrScanner.isScanning)await qrScanner.stop();}catch(_){}
+ $("startQrScanner").disabled=false;$("stopQrScanner").disabled=true;
+ message("qrScanMessage","Scanner stopped.");
+});
 function localSchoolDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 async function loadMyStaffAttendance(){
  if(!teacher)return;
