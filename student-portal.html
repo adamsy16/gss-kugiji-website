@@ -137,11 +137,17 @@ input:focus{border-color:#1b5aa0;box-shadow:0 0 0 3px #1b5aa018;outline:none}
 <script type="module">
 "use strict";
 let createClient = null;
+let supabaseLoadError = "";
 try {
-  ({ createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"));
+  // Use the exact browser ESM CDN address documented by Supabase.
+  ({ createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm"));
 } catch (primaryLoadError) {
-  try { ({ createClient } = await import("https://esm.sh/@supabase/supabase-js@2")); }
-  catch (backupLoadError) { console.error("Supabase client could not load from either CDN.", primaryLoadError, backupLoadError); }
+  try {
+    ({ createClient } = await import("https://esm.sh/@supabase/supabase-js@2"));
+  } catch (backupLoadError) {
+    supabaseLoadError = String(backupLoadError?.message || primaryLoadError?.message || "Both Supabase library sources failed to load.");
+    console.error("Supabase client could not load.", primaryLoadError, backupLoadError);
+  }
 }
 const SUPABASE_URL = "https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJ4YmRoZnJ4ZnlscWF4dWtnanZldyIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk3MTkyNDM0LCJleHAiOjIxMTI3Njg0MzR9.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
@@ -154,7 +160,7 @@ if (configured) {
   $("setupNotice").classList.add("hidden");
   $("signupButton").disabled = false;
 } else {
-  $("setupNotice").textContent = "The secure sign-in service has not loaded on this device. Do not enter your password yet. Tap Sign in to see the next instruction, or refresh the page when your connection is stable.";
+  $("setupNotice").textContent = "Secure sign-in could not load the Supabase browser library. " + (supabaseLoadError ? "Technical detail: " + supabaseLoadError : "Please refresh the page or check your internet connection.") + " Do not enter your password yet.";
 }
 // Keep the sign-in control responsive so students are not faced with a dead button.
 $("loginButton").disabled = false;
