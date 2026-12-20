@@ -15,7 +15,8 @@
 .tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px;font-size:11px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f4f7fb;color:var(--navy)}.pill{font-size:10px;font-weight:800;text-transform:capitalize}.present{color:#176b3d}.absent{color:#a12d2d}.late{color:#8a6415}.excused{color:#52667c}
 footer{text-align:center;color:#8795a5;font-size:10px;padding:20px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.grid{grid-template-columns:1fr}.panel{padding:15px}main{padding:18px 12px 40px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.top,.links,.no-print,#loginPanel,footer{display:none!important}body{background:white}main{padding:0}.panel{box-shadow:none;break-inside:avoid}.tablewrap{overflow:visible}table{min-width:0;font-size:9px}}
-</style></head>
+</style><link rel="stylesheet" href="assets/loading.css">
+</head>
 <body>
 <div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <main>
@@ -56,4 +57,5 @@ $("printBtn").addEventListener("click",()=>window.print());
 $("csvBtn").addEventListener("click",()=>{if(!records.length){note("There are no records to export.","error");return;}const cols=["Date","Admission Number","Student Name","Class","Status","Note"];const lines=[cols,...records.map(r=>[r.date,r.admission,r.name,r.className,r.status,r.note])].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+lines],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="GSS-Kugiji-Attendance-"+$("dateFrom").value+"-to-"+$("dateTo").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 db.auth.getSession().then(async({data,error})=>{if(!error&&data?.session){try{await showWorkspace();setDefaultDates();await generateReport();}catch(e){$("loginPanel").classList.remove("hidden");$("loginMsg").textContent=e.message;$("loginMsg").classList.remove("hidden");$("loginMsg").classList.add("error");}}});
-</script></body></html>
+</script><script src="assets/loading.js"></script>
+</body></html>
