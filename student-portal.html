@@ -224,6 +224,7 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 <div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
 <div class="tiles"><div class="tile"><small>STUDENT ID</small><strong id="studentId">—</strong></div><div class="tile"><small>CLASS</small><strong id="studentClass">—</strong></div><div class="tile"><small>SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 <section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div class="passport-box"><div id="passportPreview" class="passport-placeholder">Passport photograph<br>not uploaded</div><div class="passport-actions"><strong style="color:#123b72;font-size:13px">Passport photograph</strong><p>Upload a clear JPG, PNG or WEBP photo. Maximum file size: 2 MB.</p><input id="passportInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button id="passportUploadButton" type="button">Upload passport</button></div><div id="passportMessage" class="notice hidden" role="status"></div></div></div><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
+<section id="studentQrPanel" class="panel section"><h2>My Student QR Code</h2><p class="sub">Show this QR code to an authorised teacher for attendance check-in. Keep your student admission number private.</p><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div id="studentQrCode" style="width:190px;min-height:190px;display:grid;place-items:center;background:#fff;border:1px solid #e4ebf2;border-radius:10px;padding:12px"><span class="empty">Your QR code will appear here after sign-in.</span></div><div><strong id="studentQrAdmission" style="color:#123b72"></strong><p class="sub">Present the QR code at the school attendance desk or to your class teacher.</p><button id="downloadStudentQr" type="button" class="secondary">Download QR code</button></div></div></section>
 <section id="classes" class="panel section"><h2>My Subjects</h2><div id="classData" class="empty">Loading class information…</div><div id="subjectData" style="margin-top:12px"></div></section>
 <section id="attendance" class="panel section"><h2>My Attendance</h2><p class="sub">Your attendance records entered by your teachers. The summary below covers all records available to your account.</p><div class="tiles"><div class="tile"><small>PRESENT</small><strong id="attendancePresent">0</strong></div><div class="tile"><small>ABSENT</small><strong id="attendanceAbsent">0</strong></div><div class="tile"><small>LATE</small><strong id="attendanceLate">0</strong></div><div class="tile"><small>EXCUSED</small><strong id="attendanceExcused">0</strong></div></div><div id="attendanceRate" class="notice" role="status">Loading your attendance…</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Teacher's note</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="3">Loading attendance records…</td></tr></tbody></table></div></section>
 <section id="results" class="panel section"><h2>My Results</h2><div id="resultsData" class="empty">Loading your results…</div></section>
@@ -233,6 +234,7 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 </div></div></section>
 <section class="panel"><h2>School fees</h2><p><a href="student-fees.html">View my fees & payment history</a></p></section></main>
 <footer>© 2026 Government Secondary School Kugiji · Self Help Is The Best</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
@@ -280,6 +282,11 @@ function escapeHTML(v) {
 }
 function printTermReport(student,className,period,rows) {
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
+  $("studentQrAdmission").textContent="Admission No.: "+(student.admission_number||"");
+  const qrBox=$("studentQrCode");qrBox.replaceChildren();
+  if(window.QRCode&&student.admission_number){new QRCode(qrBox,{text:"GSSKUGIJI|"+student.admission_number,width:164,height:164,colorDark:"#102f57",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});}
+  else qrBox.textContent="QR code library unavailable. Refresh the page.";
+  $("downloadStudentQr").onclick=()=>{const canvas=qrBox.querySelector("canvas"),img=qrBox.querySelector("img");const src=canvas?.toDataURL("image/png")||img?.src;if(!src){alert("QR code is not ready yet.");return;}const a=document.createElement("a");a.href=src;a.download="GSS-Kugiji-Student-QR.png";a.click();};
   const parts=period.split(" · ");
   const total=rows.reduce((n,r)=>n+(Number(r.ca_score)||0)+(Number(r.exam_score)||0),0);
   const body=rows.map(r=>"<tr><td>"+escapeHTML(r.subject)+"</td><td>"+(Number(r.ca_score)||0).toFixed(1)+"</td><td>"+(Number(r.exam_score)||0).toFixed(1)+"</td><td>"+((Number(r.ca_score)||0)+(Number(r.exam_score)||0)).toFixed(1)+"</td><td>"+escapeHTML(r.teacher_comment||"—")+"</td></tr>").join("");
