@@ -102,6 +102,7 @@ td input,td select{font-size:13px}
 <section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Use the email address and password issued by the school administrator.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Your teacher account must be created and activated by the school administrator.</div></section>
 <section id="workspace" class="hidden">
+<div id="staffAttendancePanel" class="panel hidden"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div><div class="tile"><small>STUDENTS IN SELECTED CLASS</small><strong id="studentCount">0</strong></div></div>
 <div class="toolbar"><div><label for="assignment">Assigned class and subject</label><select id="assignment"><option value="">Select your assignment</option></select></div><div><label for="academicYear">Academic year</label><input id="academicYear" readonly></div></div><div id="assignmentMsg" class="status"></div></div>
@@ -161,9 +162,34 @@ async function start(){
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  $("assignment").innerHTML='<option value="">Select your assignment</option>'+assignments.map(x=>"<option value=\""+esc(x.id)+"\">"+esc(x.classes?.class_name||"Class")+" "+esc(x.classes?.arm||"")+" — "+esc(x.subjects?.subject_name||"Subject")+" ("+esc(x.academic_year)+")</option>").join("");
  $("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
+ if(!isAdmin){$("staffAttendancePanel").classList.remove("hidden");await loadMyStaffAttendance();}
  if(!assignments.length)message("assignmentMsg",isAdmin?"No classes or subjects are available yet. Add them in Administration first.":"No class or subject has been assigned to your account yet.");
  else if(isAdmin)message("assignmentMsg","Administrator access enabled: you can select any school class and subject.");
 }
+
+function localSchoolDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+async function loadMyStaffAttendance(){
+ if(!teacher)return;
+ const date=localSchoolDate();
+ const {data,error}=await db.from("staff_attendance").select("id,status,check_in_at,verified_at").eq("teacher_id",teacher.id).eq("attendance_date",date).maybeSingle();
+ if(error)throw new Error("Could not load staff attendance: "+error.message);
+ const state=$("staffAttendanceState"),btn=$("staffCheckInBtn");
+ if(!data){state.textContent="You have not checked in today.";btn.disabled=false;btn.textContent="Check in for today";return;}
+ const time=data.check_in_at?new Date(data.check_in_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+ const status=data.status==="pending"?"Awaiting principal verification":data.status.charAt(0).toUpperCase()+data.status.slice(1);
+ state.textContent="Today's record: "+status+(time?" · Check-in: "+time:"");
+ btn.disabled=true;btn.textContent="Attendance submitted";
+}
+$("staffCheckInBtn").addEventListener("click",async()=>{
+ if(!teacher){message("staffAttendanceState","Your teacher record is not available.","error");return;}
+ const btn=$("staffCheckInBtn");btn.disabled=true;
+ try{
+  const {error}=await db.from("staff_attendance").insert({teacher_id:teacher.id,user_id:user.id,attendance_date:localSchoolDate(),status:"pending"});
+  if(error){if(error.code==="23505")throw new Error("You have already submitted attendance today.");throw error;}
+  message("staffAttendanceState","Check-in submitted. Waiting for the principal to verify your attendance.");
+  btn.textContent="Attendance submitted";
+ }catch(e){message("staffAttendanceState",e.message,"error");btn.disabled=false;}
+});
 async function loadStudents(){
  const a=selected();students=[];$("attendanceRows").replaceChildren();$("resultRows").replaceChildren();
  if(!a){$("attendanceRows").innerHTML='<tr><td colspan="3">Select an assignment to load students.</td></tr>';$("resultRows").innerHTML='<tr><td colspan="5">Select an assignment to load students.</td></tr>';return;}
