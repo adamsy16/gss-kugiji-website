@@ -138,27 +138,33 @@ input:focus{border-color:#1b5aa0;box-shadow:0 0 0 3px #1b5aa018;outline:none}
 "use strict";
 let createClient = null;
 let supabaseLoadError = "";
+// Prefer esm.sh: some CDN module wrappers can import successfully but fail when createClient is called.
 try {
-  // Use the exact browser ESM CDN address documented by Supabase.
-  ({ createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm"));
+  ({ createClient } = await import("https://esm.sh/@supabase/supabase-js@2"));
 } catch (primaryLoadError) {
   try {
-    ({ createClient } = await import("https://esm.sh/@supabase/supabase-js@2"));
+    ({ createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm"));
   } catch (backupLoadError) {
     supabaseLoadError = String(backupLoadError?.message || primaryLoadError?.message || "Both Supabase library sources failed to load.");
     console.error("Supabase client could not load.", primaryLoadError, backupLoadError);
   }
 }
 const SUPABASE_URL = "https://xbdhfrxfylqaxukgjvew.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJ4YmRoZnJ4ZnlscWF4dWtnanZldyIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk3MTkyNDM0LCJleHAiOjIxMTI3Njg0MzR9.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
+const SUPABASE_ANON_KEY = "sb_publishable_53zpjwPpAb5wV1N7bv3FUQ_6J7A9Oze";
 const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 30 && typeof createClient === "function";
 const $ = id => document.getElementById(id);
 let db = null;
 let mustChangePassword = false;
 if (configured) {
-  db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  $("setupNotice").classList.add("hidden");
-  $("signupButton").disabled = false;
+  try {
+    db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    $("setupNotice").classList.add("hidden");
+    $("signupButton").disabled = false;
+  } catch (clientError) {
+    supabaseLoadError = String(clientError?.message || clientError);
+    console.error("Supabase client initialization failed:", clientError);
+    $("setupNotice").textContent = "Supabase connection could not be initialized. Technical detail: " + supabaseLoadError + ". Do not enter your password yet.";
+  }
 } else {
   $("setupNotice").textContent = "Secure sign-in could not load the Supabase browser library. " + (supabaseLoadError ? "Technical detail: " + supabaseLoadError : "Please refresh the page or check your internet connection.") + " Do not enter your password yet.";
 }
