@@ -147,9 +147,12 @@ let mustChangePassword = false;
 if (configured) {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   $("setupNotice").classList.add("hidden");
-  $("loginButton").disabled = false;
   $("signupButton").disabled = false;
+} else {
+  $("setupNotice").textContent = "The secure sign-in service has not loaded on this device. Do not enter your password yet. Tap Sign in to see the next instruction, or refresh the page when your connection is stable.";
 }
+// Keep the sign-in control responsive so students are not faced with a dead button.
+$("loginButton").disabled = false;
 async function functionErrorMessage(error, fallback) {
   try { if (error?.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body?.error) return body.error; } } catch (_) {}
   return error?.message || fallback;
@@ -290,7 +293,8 @@ $("signupForm").addEventListener("submit",async event=>{
   finally{button.disabled=false;button.textContent="Request student account";}
 });
 $("loginForm").addEventListener("submit",async event=>{
-  event.preventDefault();if(!db)return;
+  event.preventDefault();
+  if(!db){showMessage($("loginMessage"),"Secure sign-in has not loaded. Please refresh the page or try another internet connection. Do not enter your password until the warning at the top disappears.","error");return;}
   const button=$("loginButton");button.disabled=true;button.textContent="Signing in…";
   try{
     const student_id=$("admissionLogin").value.trim().toUpperCase();
