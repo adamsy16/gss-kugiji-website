@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b72"><title>Principal Portal | GSS Kugiji</title>
+<link rel="stylesheet" href="assets/loading.css">
+<style>
+:root{--navy:#123b72;--green:#17834b;--ink:#203247;--muted:#6c7b8d;--line:#dce4ec;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
+.top{background:#0b2850;color:#dce9f7;padding:9px 5%}.topin{max-width:1100px;margin:auto;display:flex;justify-content:space-between;gap:10px;font-size:11px}
+header{background:white;border-bottom:1px solid var(--line)}header .inner{max-width:1100px;margin:auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}.crest{background:var(--navy);color:white;padding:12px;border-radius:8px;font-weight:900}.brand strong{display:block;font-size:13px}.brand small{display:block;color:var(--green);font-size:10px;font-weight:800;margin-top:4px}
+.back{color:var(--navy);font-size:12px;font-weight:700;text-decoration:none}
+main{max-width:1100px;margin:28px auto;padding:0 18px 45px}.intro{margin-bottom:18px}.eyebrow{color:var(--green);font-size:10px;font-weight:800;letter-spacing:.12em}.intro h1{color:var(--navy);margin:7px 0;font-size:28px}.sub{color:var(--muted);font-size:12px;line-height:1.5}
+.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:19px;margin-bottom:15px;box-shadow:0 5px 20px #19395c08}.panel h2{color:var(--navy);font-size:17px;margin:0 0 5px}
+label{display:block;font-size:11px;font-weight:700;color:#40556d;margin:0 0 5px}input,select{height:41px;border:1px solid #d7e0e9;border-radius:6px;padding:0 10px;background:#fbfcfe;color:var(--ink);font:13px Arial;width:100%}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:6px;background:var(--green);color:white;padding:11px 15px;font-weight:800;font-size:11px;cursor:pointer}button.secondary{background:#edf2f7;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}
+.notice,.status{padding:11px 13px;border-radius:6px;background:#eef6ff;color:#244e79;font-size:12px;margin-top:12px;line-height:1.5}.error{background:#fff0f0;color:#992b2b}.success{background:#edf8f0;color:#176b3d}.hidden{display:none!important}
+.login{max-width:470px;margin:25px auto}.login input{margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.stat{background:#f6f9fc;border:1px solid var(--line);border-radius:8px;padding:13px}.stat small{display:block;color:var(--muted);font-size:10px;font-weight:800}.stat strong{display:block;color:var(--navy);font-size:23px;margin-top:7px}
+.toolbar{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}.toolbar>div{min-width:190px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:690px;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}th{background:#f4f7fb;color:var(--navy)}td select{min-width:125px;height:35px;font-size:11px}.pill{display:inline-block;padding:5px 8px;border-radius:20px;background:#eef2f7;color:#44566a;font-size:10px;font-weight:800}.foot{text-align:center;color:#8795a5;font-size:10px;padding:18px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 12px 35px}.panel{padding:15px}header .inner{padding:12px}.intro h1{font-size:24px}}
+@media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.topin{font-size:9px;flex-direction:column}.brand strong{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
+<header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>PRINCIPAL'S WORKSPACE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
+<main>
+<div class="intro"><span class="eyebrow">SCHOOL LEADERSHIP</span><h1>Principal Portal</h1><p class="sub">Review staff check-ins, verify attendance and monitor daily staff presence.</p></div>
+<section id="loginPanel" class="panel login"><h2>Principal sign in</h2><p class="sub">Use the separate principal account issued by the school administrator.</p>
+<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Only authorised principal and administrator accounts can access this page.</div></section>
+<section id="workspace" class="hidden">
+<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="eyebrow">WELCOME</span><h2 id="principalName">Principal</h2><p class="sub">Staff attendance overview</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
+<div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div><button id="refreshBtn" class="secondary" type="button">Refresh attendance</button></div>
+<div class="stats"><div class="stat"><small>REGISTERED STAFF</small><strong id="totalCount">0</strong></div><div class="stat"><small>CHECKED IN</small><strong id="checkinCount">0</strong></div><div class="stat"><small>AWAITING REVIEW</small><strong id="pendingCount">0</strong></div><div class="stat"><small>VERIFIED PRESENT</small><strong id="presentCount">0</strong></div><div class="stat"><small>MARKED ABSENT</small><strong id="absentCount">0</strong></div></div>
+<div id="reportMsg" class="status" role="status">Loading staff attendance…</div></div>
+<div class="panel"><h2>Teacher attendance register</h2><p class="sub">Verify each teacher's check-in. If a teacher has not checked in, the principal can record the teacher as absent or excused.</p>
+<div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Staff ID</th><th>Check-in time</th><th>Current status</th><th>Principal decision</th><th>Action</th></tr></thead><tbody id="staffRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
+</section>
+</main><footer class="foot">© 2026 GSS Kugiji · Self Help Is The Best</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);let currentUser=null,teachers=[],profiles=[],attendance=[];
+function schoolDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function note(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type;}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function verifyAccess(){
+ const {data:{user},error}=await db.auth.getUser();if(error)throw error;if(!user)throw new Error("Please sign in again.");currentUser=user;
+ const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",user.id).single();
+ if(pe)throw pe;if(!p||!["principal","admin"].includes(p.role))throw new Error("This account is not authorised for the Principal Portal.");
+ $("principalName").textContent=p.full_name||"School Principal";
+}
+async function loadRegister(){
+ const date=$("attendanceDate").value||schoolDate();
+ note("reportMsg","Loading attendance for "+date+"…");
+ const [{data:t,error:te},{data:a,error:ae},{data:p,error:pe}]=await Promise.all([
+  db.from("teachers").select("id,profile_id,employee_number,status").order("employee_number"),
+  db.from("staff_attendance").select("id,teacher_id,user_id,attendance_date,check_in_at,status,verified_at").eq("attendance_date",date),
+  db.from("profiles").select("id,full_name").eq("role","teacher")
+ ]);
+ if(te)throw te;if(ae)throw ae;if(pe)throw pe;
+ teachers=t||[];attendance=a||[];profiles=p||[];
+ const profileMap=new Map(profiles.map(x=>[x.id,x.full_name]));
+ const attendanceMap=new Map(attendance.map(x=>[x.teacher_id,x]));
+ const rows=$("staffRows");rows.replaceChildren();
+ let checked=0,pending=0,present=0,absent=0;
+ teachers.forEach(teacher=>{
+  const record=attendanceMap.get(teacher.id);if(record&&record.check_in_at)checked++;
+  if(record?.status==="pending")pending++;
+  if(record?.status==="present")present++;
+  if(record?.status==="absent")absent++;
+  const tr=document.createElement("tr");
+  const name=profileMap.get(teacher.profile_id)||"Teacher";
+  const time=record?.check_in_at?new Date(record.check_in_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"—";
+  const status=record?.status||"Not checked in";
+  const cells=[name,teacher.employee_number,time,status];
+  cells.forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});
+  const decisionCell=document.createElement("td"),select=document.createElement("select");
+  const options=record?["present","late","absent","excused"]:["absent","excused"];
+  options.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);if(record?.status===value)option.selected=true;decisionCell.appendChild(option);});
+  tr.append(decisionCell);
+  const actionCell=document.createElement("td"),save=document.createElement("button");save.type="button";save.textContent=record?.verified_at?"Update":"Verify";
+  save.addEventListener("click",()=>saveDecision(teacher,record,select,save));
+  actionCell.append(save);tr.append(actionCell);rows.append(tr);
+ });
+ $("totalCount").textContent=teachers.length;$("checkinCount").textContent=checked;$("pendingCount").textContent=pending;$("presentCount").textContent=present;$("absentCount").textContent=absent;
+ note("reportMsg","Attendance register loaded for "+date+".");
+}
+async function saveDecision(teacher,record,select,button){
+ button.disabled=true;const status=select.value;
+ try{
+  const verified={status,verified_by:currentUser.id,verified_at:new Date().toISOString()};
+  let result;
+  if(record){result=await db.from("staff_attendance").update(verified).eq("id",record.id);}
+  else{result=await db.from("staff_attendance").insert({teacher_id:teacher.id,user_id:teacher.profile_id,attendance_date:$("attendanceDate").value||schoolDate(),check_in_at:null,...verified});}
+  if(result.error)throw result.error;
+  note("reportMsg","Attendance decision saved for "+(teacher.employee_number||"teacher")+".","success");
+  await loadRegister();
+ }catch(e){note("reportMsg",e.message||"Could not save attendance decision.","error");button.disabled=false;}
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await loadRegister();}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
+$("attendanceDate").value=schoolDate();
+$("attendanceDate").addEventListener("change",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
+$("refreshBtn").addEventListener("click",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
+db.auth.getSession().then(async({data})=>{if(data.session){try{await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await loadRegister();}catch(e){note("loginMsg",e.message,"error");}}});
+</script><script src="assets/loading.js"></script>
+</body></html>
