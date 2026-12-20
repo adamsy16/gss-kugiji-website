@@ -1,0 +1,7 @@
+/* GSS Kugiji shared page-transition loading indicator */
+#gssPageLoader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.96);color:#123b72;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease;font:600 15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+#gssPageLoader.is-visible{opacity:1;visibility:visible;pointer-events:all}
+#gssPageLoader .gss-loader-spinner{width:48px;height:48px;border:4px solid #dce7f3;border-top-color:#123b72;border-right-color:#17834b;border-radius:50%;animation:gssLoaderSpin .75s linear infinite}
+#gssPageLoader .gss-loader-school{font-size:12px;letter-spacing:.12em;color:#52657a}
+@keyframes gssLoaderSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#gssPageLoader .gss-loader-spinner{animation-duration:1.8s}}
