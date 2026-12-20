@@ -6,6 +6,61 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#123b72;--green:#17834b;--ink:#172b43;--muted:#68798e;--line:#e2e9f0}*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:"DM Sans",Arial,sans-serif}.top{background:#0b2b52;color:white;padding:12px 22px}.topin,main{max-width:1180px;margin:auto}.topin{display:flex;justify-content:space-between;gap:12px;font-size:11px}.topin b{letter-spacing:.04em}main{padding:25px 18px 55px}.head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:10px;color:var(--navy)}.crest{background:var(--navy);color:white;border-bottom:4px solid var(--green);border-radius:8px;padding:12px;font-weight:800}.brand strong{display:block;font:800 13px Manrope}.brand small{color:var(--green);font-size:10px;font-weight:800}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #19395c08}.panel h1,.panel h2{font-family:Manrope;color:var(--navy);margin:0 0 6px}.panel h1{font-size:25px}.panel h2{font-size:17px}.muted{color:var(--muted);font-size:12px;margin:0 0 16px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field label{display:block;font-size:11px;font-weight:700;margin:0 0 5px;color:#40556d}.field input,.field select{width:100%;height:41px;border:1px solid #d7e0e9;border-radius:6px;padding:0 10px;background:#fbfcfe;font:12px "DM Sans";color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #b7d7c3;border-color:var(--green)}.span2{grid-column:span 2}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:6px;background:var(--green);color:white;padding:11px 16px;font-weight:800;font-size:11px;cursor:pointer}button.secondary{background:#edf2f7;color:var(--navy)}button:disabled{opacity:.6;cursor:wait}.notice{padding:11px 13px;border-radius:6px;background:#eef6ff;color:#244e79;font-size:12px;margin-top:12px}.error{background:#fff0f0;color:#992b2b}.success{background:#edf8f0;color:#176b3d}.hidden{display:none!important}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}.toolbar input{max-width:360px;width:100%;height:39px;border:1px solid var(--line);border-radius:6px;padding:0 10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px;font-size:11px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f4f7fb;color:var(--navy)}.tag{font-size:10px;font-weight:800;color:var(--green);background:#edf8f0;padding:7px 10px;border-radius:20px}footer{text-align:center;color:#8795a5;font-size:10px;padding:20px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 2}.head{align-items:flex-start;flex-direction:column}}@media(max-width:480px){.grid{grid-template-columns:1fr}.span2{grid-column:auto}.panel{padding:15px}main{padding:18px 12px 40px}}
+
+/* GSS KUGIJI ADMINISTRATION — RESPONSIVE REFINEMENT */
+html{scroll-behavior:smooth}
+a,button,input,select{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8bb8e8;outline-offset:2px}
+button{transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+button:hover:not(:disabled){filter:brightness(.96);box-shadow:0 4px 12px #123b7218}
+.field input,.field select,.toolbar input{min-width:0;max-width:100%;transition:border-color .15s ease,box-shadow .15s ease}
+.field input:focus,.field select:focus,.toolbar input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #17834b18}
+.tablewrap{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+table{white-space:normal}
+.panel{min-width:0}
+.head{flex-wrap:wrap}
+.head>a{display:inline-flex;align-items:center;min-height:38px;padding:8px 10px;border-radius:6px;background:#edf8f0;text-decoration:none}
+.head>a:hover{background:#e1f1e7}
+.notice{line-height:1.55}
+@media(max-width:760px){
+  main{padding-top:20px}
+  .head{align-items:flex-start}
+  .head>a{font-size:11px!important}
+  .panel{padding:17px}
+  .toolbar{align-items:stretch}
+  .toolbar input{max-width:none;flex:1 1 220px;min-height:42px}
+  .toolbar button{min-height:42px}
+}
+@media(max-width:480px){
+  .top{padding:9px 12px}
+  .topin{font-size:9px;align-items:flex-start;flex-direction:column;gap:3px}
+  main{padding:16px 11px 36px}
+  .head{gap:8px;margin-bottom:14px}
+  .brand{gap:8px}
+  .crest{padding:10px;font-size:13px}
+  .brand strong{font-size:11px}
+  .brand small{font-size:9px}
+  .head>a{flex:1 1 calc(50% - 8px);justify-content:center;text-align:center;font-size:10px!important}
+  .panel{padding:14px;margin-bottom:12px;border-radius:9px}
+  .panel h1{font-size:22px}
+  .panel h2{font-size:16px}
+  .field input,.field select{height:44px;font-size:13px}
+  .actions{gap:8px}
+  .actions button{flex:1 1 100%;min-height:44px}
+  .toolbar{gap:8px}
+  .toolbar input,.toolbar button{width:100%;max-width:none;min-height:43px}
+  .tablewrap table{min-width:650px}
+  footer{padding:18px 12px}
+}
+@media(max-width:340px){
+  .head>a{flex-basis:100%}
+  .panel{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+
 </style></head>
 <body><div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <main>
