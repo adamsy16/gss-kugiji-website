@@ -215,7 +215,7 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 <div class="actions"><button id="loginButton" type="submit">Sign in</button></div>
 </form>
 <div class="login-help"><strong>How student login works</strong><p><b>Already approved?</b> Enter your full admission number (example: UBE/2027/001) and your password.</p><p><b>First time signing in?</b> Use your registered first name as the temporary password. The portal will then ask you to create a private password.</p><p><b>Not registered yet?</b> Use the Sign Up section below and wait for the school administrator to approve your request. You cannot sign in before approval.</p><p><b>Forgot your password?</b> Contact the school office so your account can be checked safely.</p></div>
-<div id="signUpArea" class="signup-section"><div class="signup-divider"></div><span class="eyebrow">NEW STUDENT ACCOUNT</span><h2>New student? Request an account</h2><p class="sub">Enter the admission number already issued and entered into the school records. Submit once, then wait for the administrator to approve your account. Do not submit again while your request is pending.</p><form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" autocapitalize="characters" spellcheck="false" required placeholder="Example: UBE/2027/001"><div class="actions"><button id="signupButton" type="submit">Sign up / Submit request</button></div></form></div>
+<div id="signUpArea" class="signup-section"><div class="signup-divider"></div><span class="eyebrow">NEW STUDENT ACCOUNT</span><h2>New student? Request an account</h2><p class="sub">Enter the admission number already issued and entered into the school records. Submit once, then wait for the administrator to approve your account. Do not submit again while your request is pending.</p><form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" autocapitalize="characters" spellcheck="false" required placeholder="Example: UBE/2027/001"><div class="actions"><button id="signupButton" type="submit" style="width:100%;min-height:52px;opacity:1;pointer-events:auto;touch-action:manipulation;position:relative;z-index:2;background:linear-gradient(135deg,#16834b,#0f7040);color:#fff">Sign up / Submit request</button></div></form></div>
 <div id="loginMessage" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
 <section id="dashboard" class="hidden"><div id="firstLoginPasswordPanel" class="panel login hidden"><h2>Set your private password</h2><p class="sub">Welcome to GSS Kugiji. Your first-name password is temporary. Create a private password of at least 8 characters before continuing to your dashboard.</p><form id="firstLoginPasswordForm"><label for="firstLoginNewPassword">New password</label><input id="firstLoginNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="firstLoginConfirmPassword">Confirm new password</label><input id="firstLoginConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><div class="actions"><button id="saveFirstLoginPassword" type="submit">Save new password</button></div></form><div id="firstLoginPasswordMessage" class="notice hidden" role="status"></div><button id="firstLoginLogout" type="button" class="secondary">Sign out</button></div><div class="dash" id="studentDashboardLayout">
@@ -368,6 +368,20 @@ async function loadPassport(student,userId){
     }
   }
 }
+$("signupForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!db){showMessage($("loginMessage"),"Account requests are temporarily unavailable because the secure connection has not loaded. Please refresh the page or try again shortly. Your details have not been submitted.","error");return;}
+  const button=$("signupButton");button.disabled=true;button.textContent="Submitting…";
+  try{
+    const admission_number=$("admissionSignup").value.trim().toUpperCase();
+    const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number}});
+    if(error) throw new Error(await functionErrorMessage(error,"We could not submit your request. Check your admission number or contact the school."));
+    showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for school approval.");
+    event.target.reset();
+  }catch(error){showMessage($("loginMessage"),error.message||"Account request failed. Please try again.","error");}
+  finally{button.disabled=false;button.textContent="Sign up / Submit request";}
+});
+
 $("passportUploadButton").addEventListener("click",async()=>{
   const file=$("passportInput").files?.[0];
   if(!file){showMessage($("passportMessage"),"Please choose a passport photograph first.","error");return;}
@@ -392,19 +406,7 @@ $("passportUploadButton").addEventListener("click",async()=>{
 });
 
 $("togglePassword").addEventListener("click",()=>{const field=$("password");const visible=field.type==="password";field.type=visible?"text":"password";$("togglePassword").textContent=visible?"Hide":"Show";$("togglePassword").setAttribute("aria-label",visible?"Hide password":"Show password");});
-$("signupForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  if(!db){showMessage($("loginMessage"),"Account requests are temporarily unavailable because the secure connection has not loaded. Please refresh the page or try again shortly. Your details have not been submitted.","error");return;}
-  const button=$("signupButton");button.disabled=true;button.textContent="Submitting…";
-  try{
-    const admission_number=$("admissionSignup").value.trim().toUpperCase();
-    const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number}});
-    if(error) throw new Error(await functionErrorMessage(error,"We could not submit your request. Check your admission number or contact the school."));
-    showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for school approval.");
-    event.target.reset();
-  }catch(error){showMessage($("loginMessage"),error.message||"Account request failed. Please try again.","error");}
-  finally{button.disabled=false;button.textContent="Sign up / Submit request";}
-});
+
 $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();
   if(!db){showMessage($("loginMessage"),"Secure sign-in has not loaded. Please refresh the page or try another internet connection. Do not enter your password until the warning at the top disappears.","error");return;}
