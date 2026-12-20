@@ -274,7 +274,7 @@ $("signupForm").addEventListener("submit",async event=>{
     const confirm_password=$("confirmPassword").value;
     if(password.length<8) throw new Error("Use a password with at least 8 characters.");
     if(password!==confirm_password) throw new Error("The passwords do not match.");
-    const {data,error}=await db.functions.invoke("student-signup",{body:{student_id,password,confirm_password}});
+    const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number:student_id,password,confirm_password}});
     if(error) throw new Error(data?.error||"We could not submit your request. Check your admission number or contact the school.");
     showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for administrator approval.");
     event.target.reset();
@@ -287,7 +287,7 @@ $("loginForm").addEventListener("submit",async event=>{
   try{
     const student_id=$("admissionLogin").value.trim();
     const password=$("password").value;
-    const {data,error}=await db.functions.invoke("student-login",{body:{student_id,password}});
+    const {data,error}=await db.functions.invoke("student-login",{body:{admission_number:student_id,password}});
     if(error) throw new Error(data?.error||"Sign-in failed. Check your Student ID and password.");
     const session=data?.session;
     if(!session?.access_token || !session?.refresh_token) throw new Error(data?.error||"The sign-in service did not return a valid session.");
