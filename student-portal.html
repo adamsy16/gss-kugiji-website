@@ -157,7 +157,7 @@ let db = null;
 let mustChangePassword = false;
 if (configured) {
   try {
-    db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
     $("setupNotice").classList.add("hidden");
     $("signupButton").disabled = false;
   } catch (clientError) {
@@ -329,9 +329,9 @@ $("loginForm").addEventListener("submit",async event=>{
 });
 async function showDashboard(){
   try{await loadDashboard();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("firstLoginPasswordPanel").classList.toggle("hidden",!mustChangePassword);$("studentDashboardLayout").classList.toggle("hidden",mustChangePassword);}
-  catch(error){await db.auth.signOut();$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");showMessage($("loginMessage"),error.message||"Could not load your dashboard.","error");}
+  catch(error){await db.auth.signOut({scope:"local"});$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");showMessage($("loginMessage"),error.message||"Could not load your dashboard.","error");}
 }
-async function signOutStudent(){if(db)await db.auth.signOut();mustChangePassword=false;$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").reset();}
+async function signOutStudent(){if(db)await db.auth.signOut({scope:"local"});mustChangePassword=false;$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").reset();}
 $("logoutButton").addEventListener("click",signOutStudent);
 $("firstLoginLogout").addEventListener("click",signOutStudent);
 $("firstLoginPasswordForm").addEventListener("submit",async event=>{
@@ -352,7 +352,7 @@ $("passwordForm").addEventListener("submit",async event=>{
   if(error)showMessage($("securityMessage"),error.message,"error");
   else{event.target.reset();showMessage($("securityMessage"),"Your password has been updated successfully.");}
 });
-if(db){db.auth.getSession().then(({data,error})=>{if(!error&&data?.session){mustChangePassword=data.session.user?.user_metadata?.must_change_password===true;showDashboard();}}).catch(()=>{});}
+// Require students to sign in manually whenever this portal is opened.
 </script>
 <script src="assets/loading.js"></script>
 </body>
