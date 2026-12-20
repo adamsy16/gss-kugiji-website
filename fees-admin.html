@@ -1,5 +1,27 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fees & Payments | GSS Kugiji</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-:root{--n:#123b72;--g:#17834b;--ink:#172b43;--line:#e2e9f0}*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:14px Arial,sans-serif}.top{background:var(--n);color:white;padding:18px}main{max-width:1100px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}h1,h2{color:var(--n);margin-top:0}label{display:block;font-weight:bold;font-size:12px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccd7e3;border-radius:7px}button{background:var(--g);color:white;border:0;border-radius:7px;padding:11px 16px;font-weight:bold;margin-top:12px;cursor:pointer}.secondary{background:#eaf0f6;color:var(--n)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.msg{padding:10px;margin:10px 0;background:#eef6ff;border-radius:7px}.err{background:#fff0f0;color:#922}.ok{background:#eaf8ee;color:#176b3d}.table{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5ebf1;font-size:12px}th{background:#f1f5f9;color:var(--n)}.hidden{display:none}@media(max-width:600px){.card{padding:14px}}</style></head><body><div class="top"><b>GOVERNMENT SECONDARY SCHOOL KUGIJI</b><div>FEES & PAYMENTS · ADMINISTRATOR</div></div><main>
+:root{--n:#123b72;--g:#17834b;--ink:#172b43;--line:#e2e9f0}*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:14px Arial,sans-serif}.top{background:var(--n);color:white;padding:18px}main{max-width:1100px;margin:24px auto;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}h1,h2{color:var(--n);margin-top:0}label{display:block;font-weight:bold;font-size:12px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccd7e3;border-radius:7px}button{background:var(--g);color:white;border:0;border-radius:7px;padding:11px 16px;font-weight:bold;margin-top:12px;cursor:pointer}.secondary{background:#eaf0f6;color:var(--n)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.msg{padding:10px;margin:10px 0;background:#eef6ff;border-radius:7px}.err{background:#fff0f0;color:#922}.ok{background:#eaf8ee;color:#176b3d}.table{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e5ebf1;font-size:12px}th{background:#f1f5f9;color:var(--n)}.hidden{display:none}@media(max-width:600px){.card{padding:14px}}
+/* FEES ADMIN RESPONSIVE REFINEMENT */
+html{scroll-behavior:smooth}
+button,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bb8e8;outline-offset:2px}
+button{transition:filter .18s ease,box-shadow .18s ease}
+button:hover:not(:disabled){filter:brightness(.96);box-shadow:0 4px 12px #123b7218}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 3px #17834b18}
+.table{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.card{min-width:0}
+@media(max-width:600px){
+ .top{padding:14px 12px;font-size:12px}
+ main{margin:16px auto;padding:0 11px 30px}
+ .card{padding:14px;border-radius:9px;margin-bottom:12px}
+ h1{font-size:22px}h2{font-size:17px}
+ .grid{grid-template-columns:1fr;gap:9px}
+ input,select,textarea{min-height:43px;font-size:13px}
+ button{min-height:43px}
+ .table table{min-width:650px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+</style></head><body><div class="top"><b>GOVERNMENT SECONDARY SCHOOL KUGIJI</b><div>FEES & PAYMENTS · ADMINISTRATOR</div></div><main>
 <section id="login" class="card"><h1>Administrator sign in</h1><form id="loginForm"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><button>Sign in</button></form><div id="loginMsg" class="msg hidden"></div></section>
 <div id="app" class="hidden"><section class="card"><h1>Fees & Payments</h1><p>Create class fee schedules, record cash/bank/POS payments and print receipts.</p><button class="secondary" id="logout">Sign out</button></section>
 <section class="card"><h2>Create fee item</h2><form id="feeForm"><div class="grid"><div><label>Fee name</label><input id="feeName" placeholder="e.g. School fees" required></div><div><label>Class</label><select id="classId" required></select></div><div><label>Academic year</label><input id="year" value="2026/2027" required></div><div><label>Term</label><select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label>Amount (₦)</label><input id="amount" type="number" min="1" step="0.01" required></div><div><label>Due date (optional)</label><input id="dueDate" type="date"></div></div><button>Save fee schedule</button></form><div id="feeMsg" class="msg hidden"></div></section>
