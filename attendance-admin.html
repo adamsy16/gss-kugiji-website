@@ -38,7 +38,7 @@ footer{text-align:center;color:#8795a5;font-size:10px;padding:20px}@media(max-wi
 "use strict";
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_53zpjwPpAb5wV1N7bv3FUQ_6J7A9Oze";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let records=[];
 const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -56,6 +56,6 @@ $("monthBtn").addEventListener("click",()=>{const d=new Date();$("dateFrom").val
 $("printBtn").addEventListener("click",()=>window.print());
 $("csvBtn").addEventListener("click",()=>{if(!records.length){note("There are no records to export.","error");return;}const cols=["Date","Admission Number","Student Name","Class","Status","Note"];const lines=[cols,...records.map(r=>[r.date,r.admission,r.name,r.className,r.status,r.note])].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const blob=new Blob(["\ufeff"+lines],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="GSS-Kugiji-Attendance-"+$("dateFrom").value+"-to-"+$("dateTo").value+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
-db.auth.getSession().then(async({data,error})=>{if(!error&&data?.session){try{await showWorkspace();setDefaultDates();await generateReport();}catch(e){$("loginPanel").classList.remove("hidden");$("loginMsg").textContent=e.message;$("loginMsg").classList.remove("hidden");$("loginMsg").classList.add("error");}}});
+// Require an authorised administrator to sign in manually on every visit.
 </script><script src="assets/loading.js"></script>
 </body></html>
