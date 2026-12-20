@@ -120,7 +120,7 @@ td input,td select{font-size:13px}
 "use strict";
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[],isAdmin=false;
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="status "+type;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -210,7 +210,7 @@ $("attendanceDate").addEventListener("change",()=>loadStudents().catch(e=>messag
 $("term").addEventListener("change",()=>loadStudents().catch(e=>message("resultsMsg",e.message,"error")));
 $("saveAttendance").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("attendanceMsg","Select an assignment with students first.","error");return;}const btn=$("saveAttendance");btn.disabled=true;try{const rows=[...document.querySelectorAll("#attendanceRows tr[data-student]")].map(tr=>({student_id:tr.dataset.student,attendance_date:$("attendanceDate").value,status:tr.querySelector(".att").value,marked_by:user.id}));if(!rows.length)throw new Error("No attendance rows to save.");const {error}=await db.from("attendance").upsert(rows,{onConflict:"student_id,attendance_date"});if(error)throw error;message("attendanceMsg","Attendance saved successfully.");}catch(e){message("attendanceMsg",e.message,"error");}finally{btn.disabled=false;}});
 $("saveResults").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("resultsMsg","Select an assignment with students first.","error");return;}const btn=$("saveResults");btn.disabled=true;try{const year=$("resultYear").value.trim();if(!year)throw new Error("Enter the academic year.");const rows=[...document.querySelectorAll("#resultRows tr[data-student]")].map(tr=>{const ca=tr.querySelector(".ca").value,ex=tr.querySelector(".exam").value;if(ca===""&&ex==="")return null;const c=Number(ca),x=Number(ex);if(c<0||c>40||x<0||x>60||!Number.isFinite(c)||!Number.isFinite(x))throw new Error("Scores must be CA 0–40 and examination 0–60.");return {student_id:tr.dataset.student,academic_year:year,term:$("term").value,subject:a.subjects.subject_name,ca_score:c,exam_score:x,entered_by:user.id};}).filter(Boolean);if(!rows.length)throw new Error("Enter at least one student's score.");const {error}=await db.from("results").upsert(rows,{onConflict:"student_id,academic_year,term,subject"});if(error)throw error;message("resultsMsg",rows.length+" result record(s) saved successfully.");}catch(e){message("resultsMsg",e.message,"error");}finally{btn.disabled=false;}});
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
-db.auth.getSession().then(async({data})=>{if(data.session){try{await start();}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").className="notice error";}}});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
+// Require a fresh manual sign-in whenever this portal is opened.
 </script><script src="assets/loading.js"></script>
 </body></html>
