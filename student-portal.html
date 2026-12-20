@@ -149,6 +149,10 @@ if (configured) {
   $("loginButton").disabled = false;
   $("signupButton").disabled = false;
 }
+async function functionErrorMessage(error, fallback) {
+  try { if (error?.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body?.error) return body.error; } } catch (_) {}
+  return error?.message || fallback;
+}
 function showMessage(el, text, kind="success") {
   el.textContent = text;
   el.classList.remove("hidden","error","success");
@@ -278,7 +282,7 @@ $("signupForm").addEventListener("submit",async event=>{
   try{
     const admission_number=$("admissionSignup").value.trim().toUpperCase();
     const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number}});
-    if(error) throw new Error(data?.error||"We could not submit your request. Check your admission number or contact the school.");
+    if(error) throw new Error(await functionErrorMessage(error,"We could not submit your request. Check your admission number or contact the school."));
     showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for school approval.");
     event.target.reset();
   }catch(error){showMessage($("loginMessage"),error.message||"Account request failed. Please try again.","error");}
@@ -291,7 +295,7 @@ $("loginForm").addEventListener("submit",async event=>{
     const student_id=$("admissionLogin").value.trim().toUpperCase();
     const password=$("password").value;
     const {data,error}=await db.functions.invoke("student-login",{body:{admission_number:student_id,password}});
-    if(error) throw new Error(data?.error || error.message || "Sign-in failed. Check the full admission number and password. If this is your first sign-in, use your registered first name.");
+    if(error) throw new Error(await functionErrorMessage(error,"Sign-in failed. Check the full admission number and password. If this is your first sign-in, use your registered first name."));
     const session=data?.session;
     mustChangePassword = data?.must_change_password === true;
     if(!session?.access_token || !session?.refresh_token) throw new Error(data?.error||"The sign-in service did not return a valid session.");
