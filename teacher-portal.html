@@ -21,6 +21,77 @@ button,.button{min-height:41px;padding:0 16px;border:0;border-radius:6px;backgro
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;min-width:620px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}th{background:#f5f8fb;color:#41556d;font-size:10px;text-transform:uppercase;letter-spacing:.04em}td input,td select{min-width:75px;min-height:35px;padding:5px}
 .status{font-size:11px;color:var(--muted)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:700px){.wrap{padding:22px 14px 45px}header .inner{padding:10px 14px}.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.panel{padding:16px}.intro p{max-width:600px}}
+
+/* Responsive refinement: Teacher Portal */
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a,button,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #75a9df;outline-offset:2px}
+header{position:relative;z-index:2;box-shadow:0 3px 14px rgba(15,43,75,.04)}
+.brand{min-width:0}
+.brand>span:last-child{min-width:0}
+.brand strong{line-height:1.35}
+.back{white-space:nowrap}
+.panel{box-shadow:0 8px 24px rgba(25,57,92,.045);border-radius:12px}
+.tile{transition:transform .18s ease,box-shadow .18s ease}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(25,57,92,.07)}
+input,select,textarea{max-width:100%;font-size:14px;transition:border-color .15s ease,box-shadow .15s ease}
+input:focus,select:focus,textarea:focus{border-color:#6b9bc9;box-shadow:0 0 0 3px rgba(27,90,160,.10);outline:none}
+button,.button{min-width:112px;transition:background .15s ease,transform .15s ease,box-shadow .15s ease}
+button:not(:disabled):hover,.button:hover{filter:brightness(.96);box-shadow:0 4px 10px rgba(15,43,75,.12);transform:translateY(-1px)}
+button:active,.button:active{transform:translateY(0)}
+.table-wrap{border:1px solid var(--line);border-radius:8px;overscroll-behavior-x:contain;scrollbar-width:thin}
+table{min-width:640px}
+th{position:sticky;top:0;z-index:1}
+td{vertical-align:middle}
+td input,td select{font-size:13px}
+.status{display:block;min-height:18px;margin-top:9px;overflow-wrap:anywhere}
+.actions{align-items:center}
+@media(max-width:700px){
+ .top{padding:8px 14px}
+ .topin{font-size:10px;flex-wrap:wrap}
+ header .inner{min-height:68px;gap:10px}
+ .crest{width:40px;height:40px;flex:0 0 40px}
+ .brand{gap:8px}
+ .brand strong{font-size:10px}
+ .brand small{font-size:9px}
+ .back{font-size:11px}
+ .wrap{padding:20px 12px 38px}
+ .intro{margin:5px 0 17px}
+ .intro h1{font-size:clamp(25px,7vw,34px)}
+ .panel{padding:15px;margin-bottom:13px;border-radius:10px}
+ .panel h2{font-size:16px}
+ .tiles{gap:8px}
+ .tile{padding:12px}
+ .tile small{font-size:9px;line-height:1.4}
+ .tile strong{font-size:18px}
+ .toolbar{align-items:stretch}
+ .toolbar>div{min-width:100%;width:100%}
+ input,select,textarea{min-height:46px}
+ .actions{gap:8px}
+ .actions button,.actions .button{flex:1 1 100%;width:100%;min-height:44px}
+ .section-head{align-items:flex-start}
+ .section-head>button{flex:0 0 auto}
+ .table-wrap{margin-left:-2px;margin-right:-2px}
+ table{min-width:610px}
+ .login{margin:16px auto}
+}
+@media(max-width:390px){
+ .topin{gap:3px}
+ header .inner{padding:9px 10px}
+ .brand strong{font-size:9px}
+ .brand small{font-size:8px;letter-spacing:.08em}
+ .back{font-size:10px}
+ .wrap{padding-left:10px;padding-right:10px}
+ .panel{padding:13px}
+ .tiles{grid-template-columns:1fr 1fr}
+ .tile:last-child{grid-column:1/-1}
+ .tile:last-child strong{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style></head>
 <body>
 <div class="top"><div class="topin"><span>Kugiji, Kaiama LGA, Kwara State</span><span>Self Help Is The Best</span></div></div>
