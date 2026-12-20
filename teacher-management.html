@@ -35,7 +35,8 @@ table{min-width:680px}
   .panel{padding:12px}
 }
 
-</style></head><body><div class="top">GSS Kugiji · School Administration</div><header><div class="brand">GOVERNMENT SECONDARY SCHOOL KUGIJI<small>TEACHER MANAGEMENT</small></div></header>
+</style><link rel="stylesheet" href="assets/loading.css">
+</head><body><div class="top">GSS Kugiji · School Administration</div><header><div class="brand">GOVERNMENT SECONDARY SCHOOL KUGIJI<small>TEACHER MANAGEMENT</small></div></header>
 <main class="wrap"><span class="muted">STAFF ADMINISTRATION</span><h1>Teacher management</h1><p class="muted">Register teacher details, assign classes and subjects, and manage active teaching assignments.</p>
 <section id="loginPanel" class="panel"><h2>Administrator sign in</h2><form id="loginForm" class="grid"><div><label>Email address</label><input id="email" type="email" required autocomplete="username"></div><div><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><div class="actions"><button id="loginBtn">Sign in</button></div></form><div id="loginMsg" class="notice">Only a school administrator can manage teacher records.</div></section>
 <section id="workspace" class="hidden">
@@ -91,4 +92,5 @@ $("saveTeacher").addEventListener("click",async()=>{try{const profile_id=$("prof
 $("assignBtn").addEventListener("click",async()=>{try{const teacher_id=$("teacher").value,class_id=$("class").value,subject_id=$("subject").value,academic_year=$("year").value.trim();if(!teacher_id||!class_id||!subject_id||!academic_year)throw new Error("Complete all four assignment fields.");const {error}=await db.from("teacher_assignments").insert({teacher_id,class_id,subject_id,academic_year});if(error)throw error;msg("assignMsg","Class and subject assigned successfully.");await renderTeachers()}catch(e){msg("assignMsg",e.message,"error")}});
 $("refresh").addEventListener("click",()=>loadAll().catch(e=>msg("teacherMsg",e.message,"error")));$("reload").addEventListener("click",()=>loadAll().catch(e=>msg("teacherMsg",e.message,"error")));$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 db.auth.getSession().then(async({data})=>{if(data.session)try{await boot()}catch(e){msg("loginMsg",e.message,"error")}});
-</script></body></html>
+</script><script src="assets/loading.js"></script>
+</body></html>
