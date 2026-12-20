@@ -108,13 +108,13 @@ input:focus{border-color:#1b5aa0;box-shadow:0 0 0 3px #1b5aa018;outline:none}
 <div id="setupNotice" class="notice">Secure sign-in is not configured. Please contact the school administrator. Do not enter your password until this notice disappears.</div>
 <section id="loginPanel" class="panel login">
 <div class="actions" style="margin-top:0;margin-bottom:18px"><button id="showSignIn" type="button" class="secondary">Student Sign In</button><button id="showSignUp" type="button" class="secondary">Student Sign Up</button></div>
-<div id="signInArea"><h2>Student sign in</h2><p class="sub">Returning students: use your Student ID and password.</p>
-<form id="loginForm"><label for="admissionLogin">Admission number</label><input id="admissionLogin" type="text" autocomplete="username" required placeholder="Enter your Student ID"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><div class="actions"><button id="loginButton" type="submit" disabled>Sign in</button></div></form></div>
-<div id="signUpArea" class="hidden"><h2>First-time student sign up</h2><p class="sub">Enter the admission number issued by GSS Kugiji and create your password. Your account must be approved by the school before you can sign in.</p>
-<form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" required placeholder="Enter your Student ID"><label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password"><div class="actions"><button id="signupButton" type="submit" disabled>Create student account</button></div></form></div>
+<div id="signInArea"><h2>Student sign in</h2><p class="sub">Enter your admission number and your first name for your first sign-in. After that, use your new private password.</p>
+<form id="loginForm"><label for="admissionLogin">Admission number</label><input id="admissionLogin" type="text" autocomplete="username" required placeholder="Enter your admission number"><label for="password">First name / password</label><input id="password" type="password" autocomplete="current-password" required placeholder="First name for first sign-in"><div class="actions"><button id="loginButton" type="submit" disabled>Sign in</button></div></form></div>
+<div id="signUpArea" class="hidden"><h2>Activate student account</h2><p class="sub">Enter the admission number already registered by GSS Kugiji. The school must approve your account before you can sign in. Your registered first name will be your temporary first-login password.</p>
+<form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" required placeholder="Enter your admission number"><div class="actions"><button id="signupButton" type="submit" disabled>Request student account</button></div></form></div>
 <div id="loginMessage" class="notice hidden" role="status"></div>
 </section>
-<section id="dashboard" class="hidden"><div class="dash">
+<section id="dashboard" class="hidden"><div id="firstLoginPasswordPanel" class="panel login hidden"><h2>Set your private password</h2><p class="sub">Welcome to GSS Kugiji. Your first-name password is temporary. Create a private password of at least 8 characters before continuing to your dashboard.</p><form id="firstLoginPasswordForm"><label for="firstLoginNewPassword">New password</label><input id="firstLoginNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="firstLoginConfirmPassword">Confirm new password</label><input id="firstLoginConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><div class="actions"><button id="saveFirstLoginPassword" type="submit">Save new password</button></div></form><div id="firstLoginPasswordMessage" class="notice hidden" role="status"></div><button id="firstLoginLogout" type="button" class="secondary">Sign out</button></div><div class="dash" id="studentDashboardLayout">
 <aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#attendance">My Attendance</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#schoolFees">School Fees</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
 <div class="content">
 <div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
@@ -137,6 +137,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAi
 const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 30 && window.supabase;
 const $ = id => document.getElementById(id);
 let db = null;
+let mustChangePassword = false;
 if (configured) {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   $("setupNotice").classList.add("hidden");
@@ -269,17 +270,13 @@ $("signupForm").addEventListener("submit",async event=>{
   event.preventDefault();if(!db)return;
   const button=$("signupButton");button.disabled=true;button.textContent="Submitting…";
   try{
-    const student_id=$("admissionSignup").value.trim();
-    const password=$("signupPassword").value;
-    const confirm_password=$("confirmPassword").value;
-    if(password.length<8) throw new Error("Use a password with at least 8 characters.");
-    if(password!==confirm_password) throw new Error("The passwords do not match.");
-    const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number:student_id,password,confirm_password}});
+    const admission_number=$("admissionSignup").value.trim();
+    const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number}});
     if(error) throw new Error(data?.error||"We could not submit your request. Check your admission number or contact the school.");
-    showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for administrator approval.");
+    showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for school approval.");
     event.target.reset();
-  }catch(error){showMessage($("loginMessage"),error.message||"Sign-up failed. Please try again.","error");}
-  finally{button.disabled=false;button.textContent="Create student account";}
+  }catch(error){showMessage($("loginMessage"),error.message||"Account request failed. Please try again.","error");}
+  finally{button.disabled=false;button.textContent="Request student account";}
 });
 $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();if(!db)return;
@@ -290,6 +287,7 @@ $("loginForm").addEventListener("submit",async event=>{
     const {data,error}=await db.functions.invoke("student-login",{body:{admission_number:student_id,password}});
     if(error) throw new Error(data?.error||"Sign-in failed. Check your Student ID and password.");
     const session=data?.session;
+    mustChangePassword = data?.must_change_password === true;
     if(!session?.access_token || !session?.refresh_token) throw new Error(data?.error||"The sign-in service did not return a valid session.");
     const {error:sessionError}=await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
     if(sessionError) throw sessionError;
@@ -298,20 +296,31 @@ $("loginForm").addEventListener("submit",async event=>{
   finally{button.disabled=false;button.textContent="Sign in";}
 });
 async function showDashboard(){
-  try{await loadDashboard();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");}
+  try{await loadDashboard();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("firstLoginPasswordPanel").classList.toggle("hidden",!mustChangePassword);$("studentDashboardLayout").classList.toggle("hidden",mustChangePassword);}
   catch(error){await db.auth.signOut();$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");showMessage($("loginMessage"),error.message||"Could not load your dashboard.","error");}
 }
-$("logoutButton").addEventListener("click",async()=>{if(db)await db.auth.signOut();$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").reset();});
+async function signOutStudent(){if(db)await db.auth.signOut();mustChangePassword=false;$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").reset();}
+$("logoutButton").addEventListener("click",signOutStudent);
+$("firstLoginLogout").addEventListener("click",signOutStudent);
+$("firstLoginPasswordForm").addEventListener("submit",async event=>{
+ event.preventDefault();const first=$("firstLoginNewPassword").value,confirm=$("firstLoginConfirmPassword").value,button=$("saveFirstLoginPassword");
+ if(first.length<8){showMessage($("firstLoginPasswordMessage"),"Use at least 8 characters for your new password.","error");return;}
+ if(first!==confirm){showMessage($("firstLoginPasswordMessage"),"The new passwords do not match.","error");return;}
+ button.disabled=true;button.textContent="Saving…";
+ try{const {error}=await db.auth.updateUser({password:first,data:{must_change_password:false}});if(error)throw error;mustChangePassword=false;$("firstLoginPasswordPanel").classList.add("hidden");$("studentDashboardLayout").classList.remove("hidden");event.target.reset();}
+ catch(error){showMessage($("firstLoginPasswordMessage"),error.message||"Could not update your password.","error");}
+ finally{button.disabled=false;button.textContent="Save new password";}
+});
 $("printReport").addEventListener("click",()=>window.print());
 $("passwordForm").addEventListener("submit",async event=>{
   event.preventDefault();if(!db)return;
   const password=$("newPassword").value;
   if(password.length<8){showMessage($("securityMessage"),"Use at least 8 characters for your password.","error");return;}
-  const {error}=await db.auth.updateUser({password});
+  const {error}=await db.auth.updateUser({password,data:{must_change_password:false}});
   if(error)showMessage($("securityMessage"),error.message,"error");
   else{event.target.reset();showMessage($("securityMessage"),"Your password has been updated successfully.");}
 });
-if(db){db.auth.getSession().then(({data,error})=>{if(!error&&data?.session)showDashboard();}).catch(()=>{});}
+if(db){db.auth.getSession().then(({data,error})=>{if(!error&&data?.session){mustChangePassword=data.session.user?.user_metadata?.must_change_password===true;showDashboard();}}).catch(()=>{});}
 </script>
 <script src="assets/loading.js"></script>
 </body>
