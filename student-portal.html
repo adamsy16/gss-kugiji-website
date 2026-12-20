@@ -134,11 +134,10 @@ input:focus{border-color:#1b5aa0;box-shadow:0 0 0 3px #1b5aa018;outline:none}
 </div></div></section>
 <section class="panel"><h2>School fees</h2><p><a href="student-fees.html">View my fees & payment history</a></p></section></main>
 <footer>© 2026 Government Secondary School Kugiji · Self Help Is The Best</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
+<script type="module">
 "use strict";
-const createClient = window.supabase?.createClient || null;
-let supabaseLoadError = createClient ? "" : "The Supabase browser library did not load from jsDelivr. Check internet access or CDN availability.";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+let supabaseLoadError = "";
 const SUPABASE_URL = "https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_53zpjwPpAb5wV1N7bv3FUQ_6J7A9Oze";
 const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 30 && typeof createClient === "function";
