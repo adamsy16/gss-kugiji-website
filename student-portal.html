@@ -38,10 +38,10 @@ footer{text-align:center;color:#8291a3;font-size:10px;padding:25px 15px}
 <div id="setupNotice" class="notice">Secure sign-in is not configured. Please contact the school administrator. Do not enter your password until this notice disappears.</div>
 <section id="loginPanel" class="panel login">
 <div class="actions" style="margin-top:0;margin-bottom:18px"><button id="showSignIn" type="button" class="secondary">Student Sign In</button><button id="showSignUp" type="button" class="secondary">Student Sign Up</button></div>
-<div id="signInArea"><h2>Student sign in</h2><p class="sub">Returning students: use your admission number and password.</p>
-<form id="loginForm"><label for="admissionLogin">Admission number</label><input id="admissionLogin" type="text" autocomplete="username" required placeholder="Enter your admission number"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><div class="actions"><button id="loginButton" type="submit" disabled>Sign in</button></div></form></div>
+<div id="signInArea"><h2>Student sign in</h2><p class="sub">Returning students: use your Student ID and password.</p>
+<form id="loginForm"><label for="admissionLogin">Admission number</label><input id="admissionLogin" type="text" autocomplete="username" required placeholder="Enter your Student ID"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><div class="actions"><button id="loginButton" type="submit" disabled>Sign in</button></div></form></div>
 <div id="signUpArea" class="hidden"><h2>First-time student sign up</h2><p class="sub">Enter the admission number issued by GSS Kugiji and create your password. Your account must be approved by the school before you can sign in.</p>
-<form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" required placeholder="Enter your admission number"><label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password"><div class="actions"><button id="signupButton" type="submit" disabled>Create student account</button></div></form></div>
+<form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" required placeholder="Enter your Student ID"><label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Re-enter your password"><div class="actions"><button id="signupButton" type="submit" disabled>Create student account</button></div></form></div>
 <div id="loginMessage" class="notice hidden" role="status"></div>
 </section>
 <section id="dashboard" class="hidden"><div class="dash">
@@ -198,12 +198,12 @@ $("signupForm").addEventListener("submit",async event=>{
   event.preventDefault();if(!db)return;
   const button=$("signupButton");button.disabled=true;button.textContent="Submitting…";
   try{
-    const admission_number=$("admissionSignup").value.trim();
+    const student_id=$("admissionSignup").value.trim();
     const password=$("signupPassword").value;
     const confirm_password=$("confirmPassword").value;
     if(password.length<8) throw new Error("Use a password with at least 8 characters.");
     if(password!==confirm_password) throw new Error("The passwords do not match.");
-    const {data,error}=await db.functions.invoke("student-signup",{body:{admission_number,password,confirm_password}});
+    const {data,error}=await db.functions.invoke("student-signup",{body:{student_id,password,confirm_password}});
     if(error) throw new Error(data?.error||"We could not submit your request. Check your admission number or contact the school.");
     showMessage($("loginMessage"),data?.message||"Your account request has been submitted. Wait for administrator approval.");
     event.target.reset();
@@ -214,10 +214,10 @@ $("loginForm").addEventListener("submit",async event=>{
   event.preventDefault();if(!db)return;
   const button=$("loginButton");button.disabled=true;button.textContent="Signing in…";
   try{
-    const admission_number=$("admissionLogin").value.trim();
+    const student_id=$("admissionLogin").value.trim();
     const password=$("password").value;
-    const {data,error}=await db.functions.invoke("student-login",{body:{admission_number,password}});
-    if(error) throw new Error(data?.error||"Sign-in failed. Check your admission number and password.");
+    const {data,error}=await db.functions.invoke("student-login",{body:{student_id,password}});
+    if(error) throw new Error(data?.error||"Sign-in failed. Check your Student ID and password.");
     const session=data?.session;
     if(!session?.access_token || !session?.refresh_token) throw new Error(data?.error||"The sign-in service did not return a valid session.");
     const {error:sessionError}=await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});
