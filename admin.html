@@ -98,7 +98,7 @@ table{white-space:normal}
 "use strict";
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let classes=[],students=[];
 function note(el,msg,type="success"){el.textContent=msg;el.className="notice "+type;}
 function clean(v){return v==null?"":String(v);}
@@ -108,7 +108,7 @@ $("classId").addEventListener("change",updatePathway);
 async function verifyAdmin(){
  const {data:{user},error}=await db.auth.getUser();if(error||!user)return false;
  const {data:p,error:pe}=await db.from("profiles").select("role").eq("id",user.id).single();
- if(pe||p.role!=="admin"){await db.auth.signOut();throw new Error("This account does not have administrator permission. Ask the system administrator to check its profile role.");}
+ if(pe||p.role!=="admin"){await db.auth.signOut({scope:"local"});throw new Error("This account does not have administrator permission. Ask the system administrator to check its profile role.");}
  return true;
 }
 async function loadClasses(){
@@ -165,7 +165,7 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBt
 async function startWorkspace(){
  await verifyAdmin();await loadClasses();await loadStudents();await loadAccountRequests();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");
 }
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
 $("resetBtn").addEventListener("click",()=>{$("studentForm").reset();$("studentId").value="";$("nationality").value="Nigerian";updatePathway();$("formMsg").classList.add("hidden");});
 $("studentForm").addEventListener("submit",async e=>{
@@ -181,6 +181,6 @@ $("studentForm").addEventListener("submit",async e=>{
  }catch(err){note($("formMsg"),err.message||"Could not save the student record.","error");}
  finally{$("saveBtn").disabled=false;}
 });
-db.auth.getSession().then(async({data})=>{if(data.session){try{await startWorkspace();}catch(e){note($("loginMsg"),e.message,"error");}}});
+// Require a fresh manual sign-in whenever this portal is opened.
 </script><script src="assets/loading.js"></script>
 </body></html>
