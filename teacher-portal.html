@@ -92,7 +92,8 @@ td input,td select{font-size:13px}
  html{scroll-behavior:auto}
  *,*::before,*::after{transition:none!important;animation:none!important}
 }
-</style></head>
+</style><link rel="stylesheet" href="assets/loading.css">
+</head>
 <body>
 <div class="top"><div class="topin"><span>Kugiji, Kaiama LGA, Kwara State</span><span>Self Help Is The Best</span></div></div>
 <header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
@@ -161,4 +162,5 @@ $("saveAttendance").addEventListener("click",async()=>{const a=selected();if(!a|
 $("saveResults").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("resultsMsg","Select an assignment with students first.","error");return;}const btn=$("saveResults");btn.disabled=true;try{const year=$("resultYear").value.trim();if(!year)throw new Error("Enter the academic year.");const rows=[...document.querySelectorAll("#resultRows tr[data-student]")].map(tr=>{const ca=tr.querySelector(".ca").value,ex=tr.querySelector(".exam").value;if(ca===""&&ex==="")return null;const c=Number(ca),x=Number(ex);if(c<0||c>40||x<0||x>60||!Number.isFinite(c)||!Number.isFinite(x))throw new Error("Scores must be CA 0–40 and examination 0–60.");return {student_id:tr.dataset.student,academic_year:year,term:$("term").value,subject:a.subjects.subject_name,ca_score:c,exam_score:x,entered_by:user.id};}).filter(Boolean);if(!rows.length)throw new Error("Enter at least one student's score.");const {error}=await db.from("results").upsert(rows,{onConflict:"student_id,academic_year,term,subject"});if(error)throw error;message("resultsMsg",rows.length+" result record(s) saved successfully.");}catch(e){message("resultsMsg",e.message,"error");}finally{btn.disabled=false;}});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 db.auth.getSession().then(async({data})=>{if(data.session){try{await start();}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").className="notice error";}}});
-</script></body></html>
+</script><script src="assets/loading.js"></script>
+</body></html>
