@@ -71,6 +71,7 @@ table{white-space:normal}
 <div id="workspace" class="hidden">
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1>Student registration</h1><p class="muted">Register learners, assign classes and manage student biodata securely.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="notice">Student records are stored in your school's Supabase database. Use accurate school admission details. Do not enter real NIN information until you have confirmed the system's access controls and privacy arrangements.</div></section>
+<section class="panel"><h2>Choose registration class</h2><p class="muted">Select a class first. The registration form and student list will show only that class.</p><div id="classTabs" class="actions" style="margin-top:0"><button type="button" class="class-tab" data-grade="JSS1">JSS 1</button><button type="button" class="class-tab" data-grade="JSS2">JSS 2</button><button type="button" class="class-tab" data-grade="JSS3">JSS 3</button><button type="button" class="class-tab secondary" data-grade="ALL">All classes</button></div><div id="classTabMsg" class="muted" style="margin:8px 0 0">Choose JSS 1, JSS 2 or JSS 3 to register students separately.</div></section>
 <section class="panel"><h2 id="formTitle">Register a new student</h2><p class="muted">Fields marked * are required. Student ID is generated automatically.</p>
 <form id="studentForm"><div class="grid">
 <div class="field"><label for="studentId">Student ID (automatic)</label><input id="studentId" readonly placeholder="Generated on save"></div>
@@ -99,7 +100,7 @@ table{white-space:normal}
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id);let classes=[],students=[];
+const $=id=>document.getElementById(id);let classes=[],students=[],activeGrade="ALL";
 function note(el,msg,type="success"){el.textContent=msg;el.className="notice "+type;}
 function clean(v){return v==null?"":String(v);}
 function selectedClass(){return classes.find(c=>c.id===$("classId").value);}
@@ -111,12 +112,26 @@ async function verifyAdmin(){
  if(pe||p.role!=="admin"){await db.auth.signOut({scope:"local"});throw new Error("This account does not have administrator permission. Ask the system administrator to check its profile role.");}
  return true;
 }
-async function loadClasses(){
- const {data,error}=await db.from("classes").select("id,class_name,arm,academic_year").order("class_name");
- if(error)throw error;classes=data||[];$("classId").innerHTML='<option value="">Choose class</option>';
- classes.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.class_name+" "+c.arm+" · "+c.academic_year;$("classId").append(o);});
+function gradeKey(name){return clean(name).toUpperCase().replace(/\\s+/g,"");}
+function classMatchesGrade(c,grade){return grade==="ALL"||gradeKey(c.class_name)===grade;}
+function renderClassOptions(){
+ const select=$("classId"),previous=select.value;select.replaceChildren();
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose class";select.append(placeholder);
+ classes.filter(c=>classMatchesGrade(c,activeGrade)).forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.class_name+" "+c.arm+" · "+c.academic_year;select.append(o);});
+ if([...select.options].some(o=>o.value===previous))select.value=previous;
  updatePathway();
 }
+function setActiveGrade(grade){
+ activeGrade=grade;
+ document.querySelectorAll(".class-tab").forEach(b=>{const active=b.dataset.grade===grade;b.classList.toggle("secondary",!active);b.setAttribute("aria-pressed",String(active));});
+ $("classTabMsg").textContent=grade==="ALL"?"Showing all class groups. Choose a class from the registration form.":"Registration and student records are filtered to "+grade.replace("JSS","JSS ") + ".";
+ renderClassOptions();renderStudents();
+}
+async function loadClasses(){
+ const {data,error}=await db.from("classes").select("id,class_name,arm,academic_year").order("class_name");
+ if(error)throw error;classes=data||[];renderClassOptions();
+}
+document.querySelectorAll(".class-tab").forEach(b=>b.addEventListener("click",()=>setActiveGrade(b.dataset.grade)));
 async function loadAccountRequests(){
  $("requestsMsg").textContent="Loading pending requests…";$("requestRows").replaceChildren();
  const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("Please sign in again.");
@@ -156,14 +171,14 @@ async function loadStudents(){
 }
 function renderStudents(){
  const q=$("search").value.trim().toLowerCase(),body=$("studentRows");body.replaceChildren();
- const rows=students.filter(s=>[s.student_id,s.admission_number,s.first_name,s.middle_name,s.surname,s.classes?.class_name,s.pathway].some(v=>clean(v).toLowerCase().includes(q)));
+ const rows=students.filter(s=>classMatchesGrade({class_name:s.classes?.class_name||""},activeGrade)&&[s.student_id,s.admission_number,s.first_name,s.middle_name,s.surname,s.classes?.class_name,s.pathway].some(v=>clean(v).toLowerCase().includes(q)));
  rows.forEach(s=>{const tr=document.createElement("tr");const name=[s.first_name,s.middle_name,s.surname].filter(Boolean).join(" ");[s.student_id,s.admission_number,name,(s.classes?.class_name||"Unassigned")+" "+(s.classes?.arm||""),s.pathway||"—",s.status].forEach(v=>{const td=document.createElement("td");td.textContent=clean(v);tr.append(td);});body.append(tr);});
  $("listMsg").textContent=rows.length+" student record(s) shown"+(students.length>=500?" · Showing latest 500":"")+".";
 }
 $("search").addEventListener("input",renderStudents);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
 async function startWorkspace(){
- await verifyAdmin();await loadClasses();await loadStudents();await loadAccountRequests();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
+ await verifyAdmin();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
 }
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
