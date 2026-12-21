@@ -267,7 +267,16 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
   var el=document.getElementById("portalDiagnostic");
   if(!el)return;
   var loaded=!!(window.supabase&&typeof window.supabase.createClient==="function");
-  el.textContent=loaded?"Browser check: JavaScript is running and the Supabase library is loaded.":"Browser check: JavaScript is running, but the Supabase library did not load.";
+  el.textContent=loaded?"Browser check: JavaScript and Supabase library loaded. Checking portal setup…":"Browser check: JavaScript is running, but the Supabase library did not load.";
+  window.addEventListener("error",function(event){
+    el.textContent="Portal script error: "+(event.message||"Unknown JavaScript error")+" (line "+(event.lineno||"?")+")";
+    el.style.color="#9a2929";
+  });
+  window.addEventListener("unhandledrejection",function(event){
+    var reason=event.reason;
+    el.textContent="Portal connection error: "+(reason&&reason.message?reason.message:String(reason||"Unknown error"));
+    el.style.color="#9a2929";
+  });
 })();
 </script>
 <script>
@@ -293,6 +302,10 @@ if (configured) {
 } else {
   $("setupNotice").textContent = "Secure sign-in could not load the Supabase browser library. " + (supabaseLoadError ? "Technical detail: " + supabaseLoadError : "Please refresh the page or check your internet connection.") + " Do not enter your password yet.";
 }
+$("portalDiagnostic").textContent = db
+  ? "Browser check: Supabase client initialized successfully. Secure sign-in setup is ready."
+  : "Browser check: Supabase client could not initialize. " + supabaseLoadError;
+$("portalDiagnostic").style.color = db ? "#176b3d" : "#9a2929";
 // Keep the sign-in control responsive so students are not faced with a dead button.
 $("loginButton").disabled = false;
 function setLoginTab(mode){
