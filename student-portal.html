@@ -196,6 +196,29 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
  .actions button,.actions .button{width:100%}
 }
 
+/* SCREENSHOT-MATCHED STUDENT LOGIN */
+.login{display:block;max-width:680px;margin:24px auto 30px;padding:26px 30px;background:#fff;border:1px solid #e4ebf2;border-radius:16px;box-shadow:0 8px 24px #19395c08}
+.login-tabs{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 26px}
+.login-tab{min-height:48px;padding:0 20px;background:#edf3f8;color:#123b72;border:1px solid transparent;border-radius:10px;box-shadow:none;font-size:13px}
+.login-tab.active{background:#e8f0f7;border-color:#e2eaf2;color:#123b72}
+.login-heading{display:block;border:0;padding:0;margin:0 0 20px}
+.login-heading h2{font-size:22px;margin:7px 0}
+.login-heading .sub{font-size:14px;line-height:1.6}
+#loginForm{display:block;margin:0}
+#loginForm label{font-size:13px;margin:16px 0 8px}
+#loginForm input{height:52px;font-size:15px;border-radius:10px;padding:0 14px}
+#loginForm .actions{margin-top:22px}
+#loginForm .actions button{min-width:116px;min-height:52px;font-size:14px}
+.login-help{display:none!important}
+.signup-section{display:none;margin:0;padding:0;border:0;background:transparent}
+.signup-section.active{display:block}
+.signup-section h2{font-size:22px;margin:7px 0}
+.signup-section .sub{font-size:13px;line-height:1.65}
+#signupForm label{font-size:13px}
+#signupForm input{height:52px;font-size:15px;border-radius:10px}
+#signupForm .actions button{min-height:52px;font-size:14px}
+#loginMessage{margin-top:18px;font-size:13px;padding:16px;border-radius:10px}
+@media(max-width:620px){.login{display:block;padding:22px 20px;margin:14px auto 22px}.login-tabs{gap:10px;margin-bottom:24px}.login-tab{min-height:48px;padding:0 18px;font-size:13px}.login-heading h2{font-size:21px}#loginForm .actions button{width:auto;min-width:116px}.signup-section{padding:0}}
 </style>
 <link rel="stylesheet" href="assets/loading.css">
 </head>
@@ -207,7 +230,8 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 <div id="setupNotice" class="notice">Secure sign-in is not configured. Please contact the school administrator. Do not enter your password until this notice disappears.</div>
 <p id="portalDiagnostic" role="status" style="max-width:920px;margin:0 auto 16px;font-size:13px;color:#52647a">Browser check: waiting for JavaScript…</p>
 <section id="loginPanel" class="panel login">
-<div class="login-heading"><span class="eyebrow">STUDENT ACCESS</span><h2>Student sign in</h2><p class="sub">Already have an approved student account? Enter your admission number and password below.</p></div>
+<div class="login-tabs" role="tablist" aria-label="Student account access"><button id="showSignInTab" class="login-tab active" type="button" role="tab" aria-selected="true">Student Sign In</button><button id="showSignUpTab" class="login-tab" type="button" role="tab" aria-selected="false">Student Sign Up</button></div>
+<div id="loginHeading" class="login-heading"><span class="eyebrow">STUDENT ACCESS</span><h2>Student sign in</h2><p class="sub">Already have an approved student account? Enter your admission number and password below.</p></div>
 <form id="loginForm">
 <label for="admissionLogin">1. Admission number</label>
 <input id="admissionLogin" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" required placeholder="Example: UBE/2027/001">
@@ -271,6 +295,19 @@ if (configured) {
 }
 // Keep the sign-in control responsive so students are not faced with a dead button.
 $("loginButton").disabled = false;
+function setLoginTab(mode){
+  const signIn=mode==="signin";
+  $("showSignInTab").classList.toggle("active",signIn);
+  $("showSignUpTab").classList.toggle("active",!signIn);
+  $("showSignInTab").setAttribute("aria-selected",String(signIn));
+  $("showSignUpTab").setAttribute("aria-selected",String(!signIn));
+  $("loginHeading").classList.toggle("hidden",!signIn);
+  $("loginForm").classList.toggle("hidden",!signIn);
+  $("signUpArea").classList.toggle("active",!signIn);
+  $("loginMessage").classList.add("hidden");
+}
+$("showSignInTab").addEventListener("click",()=>setLoginTab("signin"));
+$("showSignUpTab").addEventListener("click",()=>setLoginTab("signup"));
 async function functionErrorMessage(error, fallback) {
   try { if (error?.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body?.error) return body.error; } } catch (_) {}
   return error?.message || fallback;
