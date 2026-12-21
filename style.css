@@ -964,3 +964,23 @@ a:focus-visible, button:focus-visible {
     min-height: 85px !important;
   }
 }
+
+
+/* Make the ENTER action clear and easy to read inside portal circles */
+.portal-link {
+  display: inline-block !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: .04em !important;
+  color: #075f36 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+  padding: 3px 0 0 !important;
+}
+@media (max-width: 520px) {
+  .portal-link {
+    font-size: 8px !important;
+    font-weight: 800 !important;
+  }
+}
