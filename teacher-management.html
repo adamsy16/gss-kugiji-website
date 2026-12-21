@@ -93,4 +93,5 @@ $("assignBtn").addEventListener("click",async()=>{try{const teacher_id=$("teache
 $("refresh").addEventListener("click",()=>loadAll().catch(e=>msg("teacherMsg",e.message,"error")));$("reload").addEventListener("click",()=>loadAll().catch(e=>msg("teacherMsg",e.message,"error")));$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 db.auth.getSession().then(async({data})=>{if(data.session)try{await boot()}catch(e){msg("loginMsg",e.message,"error")}});
 </script><script src="assets/loading.js"></script>
+  <script src="loading-navigation.js?v=1"></script>
 </body></html>
