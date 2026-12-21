@@ -183,6 +183,7 @@
       var link = card.querySelector(".portal-link");
       if (!link) return;
       function openPortal(event) {
+        if (/admin\.html(?:$|[?#])/.test(link.getAttribute("href") || "")) return;
         if (card.classList.contains("is-loading")) return;
         if (event) event.preventDefault();
         card.classList.add("is-loading");
@@ -200,7 +201,6 @@
     });
   </script>
   <script src="script.js"></script>
-  <script src="loading-navigation.js?v=1"></script>
-  <script src="loading-navigation.js?v=1"></script>
+  <script src="loading-navigation.js?v=2"></script>
 </body>
 </html>
