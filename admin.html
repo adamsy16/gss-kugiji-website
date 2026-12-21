@@ -112,7 +112,7 @@ async function verifyAdmin(){
  if(pe||p.role!=="admin"){await db.auth.signOut({scope:"local"});throw new Error("This account does not have administrator permission. Ask the system administrator to check its profile role.");}
  return true;
 }
-function gradeKey(name){return clean(name).toUpperCase().replace(/\\s+/g,"");}
+function gradeKey(name){return clean(name).toUpperCase().replace(/\s+/g,"");}
 function classMatchesGrade(c,grade){return grade==="ALL"||gradeKey(c.class_name)===grade;}
 function renderClassOptions(){
  const select=$("classId"),previous=select.value;select.replaceChildren();
