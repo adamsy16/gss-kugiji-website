@@ -254,7 +254,7 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 <section id="attendance" class="panel section"><h2>My Attendance</h2><p class="sub">Your attendance records entered by your teachers. The summary below covers all records available to your account.</p><div class="tiles"><div class="tile"><small>PRESENT</small><strong id="attendancePresent">0</strong></div><div class="tile"><small>ABSENT</small><strong id="attendanceAbsent">0</strong></div><div class="tile"><small>LATE</small><strong id="attendanceLate">0</strong></div><div class="tile"><small>EXCUSED</small><strong id="attendanceExcused">0</strong></div></div><div id="attendanceRate" class="notice" role="status">Loading your attendance…</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Teacher's note</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="3">Loading attendance records…</td></tr></tbody></table></div></section>
 <section id="results" class="panel section"><h2>My Results</h2><div id="resultsData" class="empty">Loading your results…</div></section>
 <section id="reports" class="panel section"><h2>Report Card</h2><p class="sub">Choose a term's published results and print or save the report as PDF.</p><div id="reportData" class="empty">Your available report cards will appear here when results are published.</div><div class="actions no-print"><button id="printReport" class="secondary" type="button">Print / Save report card</button></div></section>
-<section id="schoolFees" class="panel section"><h2>School Fees</h2><p class="sub">School fees for returning students for the 2026/2027 academic session.</p><div class="tiles" style="margin-bottom:0"><div class="tile"><small>RETURNING STUDENTS</small><strong>₦2,500</strong><small>Per term</small></div><div class="tile"><small>FIRST TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>SECOND TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>THIRD TERM</small><strong>₦2,500</strong><small>School fees due</small></div></div><div class="notice" style="margin-top:14px">This fee information applies to returning students. Please contact the school office for payment instructions and confirmation.</div></section><section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">Your official admission letter will appear here after the school uploads and links it to your student account.</p><div class="empty">No admission letter has been uploaded yet.</div></section>
+<section id="schoolFees" class="panel section"><h2>School Fees</h2><p class="sub">School fees for returning students for the 2026/2027 academic session.</p><div class="tiles" style="margin-bottom:0"><div class="tile"><small>RETURNING STUDENTS</small><strong>₦2,500</strong><small>Per term</small></div><div class="tile"><small>FIRST TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>SECOND TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>THIRD TERM</small><strong>₦2,500</strong><small>School fees due</small></div></div><div class="notice" style="margin-top:14px">This fee information applies to returning students. Please contact the school office for payment instructions and confirmation.</div></section><section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">Your official admission letter will appear here after the school uploads and links it to your student account.</p><div id="admissionLetterContent" class="empty">Checking your admission letter…</div></section>
 <section id="security" class="panel section"><h2>Account Settings</h2><p class="sub">Never share your password with another person.</p><form id="passwordForm"><label for="newPassword">Change password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="New password (at least 8 characters)"><div class="actions"><button type="submit">Update password</button></div></form><div id="securityMessage" class="notice hidden" role="status"></div></section>
 </div></div></section>
 <section class="panel"><h2>School fees</h2><p><a href="student-fees.html">View my fees & payment history</a></p></section></main>
@@ -429,7 +429,7 @@ async function loadDashboard() {
   if(userError || !user) throw new Error("Your session has expired. Please sign in again.");
   const {data:profile,error:profileError}=await db.from("profiles").select("full_name,role,student_record_id").eq("id",user.id).single();
   if(profileError || !profile || profile.role!=="student" || !profile.student_record_id) throw new Error("Your student account is not linked to an approved school record. Contact the school administrator.");
-  const {data:student,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id,passport_url").eq("id",profile.student_record_id).single();
+  const {data:student,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id,passport_url,admission_letter_path").eq("id",profile.student_record_id).single();
   if(studentError || !student) throw new Error("Your student biodata could not be loaded. Please contact the school.");
   renderStudentQr(student);
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
@@ -437,6 +437,7 @@ async function loadDashboard() {
   $("studentMeta").textContent="Admission number: "+safeValue(student.admission_number);
   $("studentId").textContent=safeValue(student.student_id);
   await loadPassport(student,user.id);
+   await loadAdmissionLetter(student);
   $("profileData").replaceChildren();
   [["Full name",fullName],["Student ID",student.student_id],["Admission number",student.admission_number],["Gender",student.gender],["Date of birth",student.date_of_birth],["Email",student.email||user.email],["Phone",student.phone],["Nationality",student.nationality],["NIN",student.nin],["Guardian name",student.guardian_name],["Guardian phone",student.guardian_phone],["Home address",student.address],["Student status",student.status]].forEach(x=>addField($("profileData"),x[0],x[1]));
   let className="Not assigned",arm="",academicYear="";
@@ -476,6 +477,19 @@ async function loadDashboard() {
     const button=document.createElement("button");button.type="button";button.textContent="Print / Save PDF";button.style.marginTop="9px";button.addEventListener("click",()=>printTermReport(student,className,period,rows));
     report.append(label,button);reportsBox.append(report);
   });
+}
+async function loadAdmissionLetter(student){
+ const panel=$("admissionLetterContent");
+ if(!student.admission_letter_path){panel.className="empty";panel.textContent="Your admission letter has not been uploaded by the school yet. Please contact the school office.";return;}
+ panel.className="";panel.textContent="Loading your admission letter…";
+ try{
+  const {data,error}=await db.storage.from("student-admission-letters").createSignedUrl(student.admission_letter_path,3600,{download:"GSS-Kugiji-Admission-Letter.pdf"});
+  if(error)throw error;
+  panel.replaceChildren();
+  const frame=document.createElement("iframe");frame.src=data.signedUrl;frame.title="Your GSS Kugiji admission letter";frame.style.cssText="width:100%;height:650px;border:1px solid #dbe4ed;border-radius:8px;background:white";
+  const link=document.createElement("a");link.href=data.signedUrl;link.target="_blank";link.rel="noopener";link.textContent="Open / download admission letter (PDF)";link.className="button";link.style.cssText="display:inline-block;margin:12px 0;padding:12px 16px;background:#123b72;color:white;border-radius:7px;text-decoration:none;font-weight:700";
+  panel.append(link,frame);
+ }catch(error){panel.className="notice error";panel.textContent="Could not open your admission letter. Please contact the school office.";}
 }
 async function loadPassport(student,userId){
   const preview=$("passportPreview");
