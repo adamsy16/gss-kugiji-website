@@ -160,6 +160,45 @@
     <div class="container footer-main"><a class="brand footer-brand" href="#home"><img class="school-crest" src="assets/gss-kugiji-badge.webp" alt="GSS Kugiji school badge"><span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><p>Self Help Is The Best</p></div>
     <div class="container footer-bottom"><span>© <span id="currentYear">2026</span> Government Secondary School Kugiji. All rights reserved.</span><a href="#home">Back to top ↑</a></div>
   </footer>
+
+  <style>
+    .portal-card { cursor: pointer; }
+    .portal-card.is-loading { pointer-events: none; opacity: .78; }
+    .portal-card.is-loading .portal-link { text-decoration: none !important; }
+    .portal-card.is-loading .portal-link::before {
+      content: "";
+      display: inline-block;
+      width: 9px; height: 9px;
+      margin-right: 5px;
+      vertical-align: -1px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: gssPortalSpin .7s linear infinite;
+    }
+    @keyframes gssPortalSpin { to { transform: rotate(360deg); } }
+  </style>
+  <script>
+    document.querySelectorAll(".portal-card").forEach(function(card) {
+      var link = card.querySelector(".portal-link");
+      if (!link) return;
+      function openPortal(event) {
+        if (card.classList.contains("is-loading")) return;
+        if (event) event.preventDefault();
+        card.classList.add("is-loading");
+        link.textContent = "Loading...";
+        window.setTimeout(function() {
+          window.location.href = link.href;
+        }, 350);
+      }
+      card.addEventListener("click", openPortal);
+      card.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" || event.key === " ") openPortal(event);
+      });
+      card.setAttribute("role", "link");
+      card.setAttribute("tabindex", "0");
+    });
+  </script>
   <script src="script.js"></script>
 </body>
 </html>
