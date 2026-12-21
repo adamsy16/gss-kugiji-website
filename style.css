@@ -996,3 +996,20 @@ a:focus-visible, button:focus-visible {
 @media (max-width: 380px) {
   .hero-content { padding-top: 85px; }
 }
+
+
+/* Directly raise only the welcome heading above the building sign. */
+.hero .hero-welcome-title {
+  position: relative !important;
+  top: -82px !important;
+}
+@media (max-width: 720px) {
+  .hero .hero-welcome-title {
+    top: -62px !important;
+  }
+}
+@media (max-width: 380px) {
+  .hero .hero-welcome-title {
+    top: -48px !important;
+  }
+}
