@@ -71,7 +71,7 @@ table{white-space:normal}
 <div id="workspace" class="hidden">
 <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1>Student registration</h1><p class="muted">Register learners, assign classes and manage student biodata securely.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="notice">Student records are stored in your school's Supabase database. Use accurate school admission details. Do not enter real NIN information until you have confirmed the system's access controls and privacy arrangements.</div></section>
-<section class="panel"><h2>Choose registration class</h2><p class="muted">Select a class first. The registration form and student list will show only that class.</p><div id="classTabs" class="actions" style="margin-top:0"><button type="button" class="class-tab" data-grade="JSS1">JSS 1</button><button type="button" class="class-tab" data-grade="JSS2">JSS 2</button><button type="button" class="class-tab" data-grade="JSS3">JSS 3</button><button type="button" class="class-tab secondary" data-grade="ALL">All classes</button></div><div id="classTabMsg" class="muted" style="margin:8px 0 0">Choose JSS 1, JSS 2 or JSS 3 to register students separately.</div></section>
+<section class="panel"><h2>Choose registration class</h2><p class="muted">Select a class first. The registration form and student list will show only that class.</p><div id="classTabs" class="actions" style="margin-top:0"><button type="button" class="class-tab" data-grade="JSS1">JSS 1</button><button type="button" class="class-tab" data-grade="JSS2">JSS 2</button><button type="button" class="class-tab" data-grade="JSS3">JSS 3</button><button type="button" class="class-tab" data-grade="SSS1">SSS 1</button><button type="button" class="class-tab" data-grade="SSS2">SSS 2</button><button type="button" class="class-tab" data-grade="SSS3">SSS 3</button><button type="button" class="class-tab secondary" data-grade="ALL">All classes</button></div><div id="classTabMsg" class="muted" style="margin:8px 0 0">Choose JSS 1, JSS 2, JSS 3, SSS 1, SSS 2 or SSS 3 to register students separately.</div></section>
 <section class="panel"><h2 id="formTitle">Register a new student</h2><p class="muted">Fields marked * are required. Student ID is generated automatically.</p>
 <form id="studentForm"><div class="grid">
 <div class="field"><label for="studentId">Student ID (automatic)</label><input id="studentId" readonly placeholder="Generated on save"></div>
@@ -124,7 +124,7 @@ function renderClassOptions(){
 function setActiveGrade(grade){
  activeGrade=grade;
  document.querySelectorAll(".class-tab").forEach(b=>{const active=b.dataset.grade===grade;b.classList.toggle("secondary",!active);b.setAttribute("aria-pressed",String(active));});
- $("classTabMsg").textContent=grade==="ALL"?"Showing all class groups. Choose a class from the registration form.":"Registration and student records are filtered to "+grade.replace("JSS","JSS ") + ".";
+ const gradeLabel=grade.startsWith("JSS")?"JSS "+grade.slice(3):grade.startsWith("SSS")?"SSS "+grade.slice(3):grade;$("classTabMsg").textContent=grade==="ALL"?"Showing all class groups. Choose a class from the registration form.":"Registration and student records are filtered to "+gradeLabel+".";
  renderClassOptions();renderStudents();
 }
 async function loadClasses(){
