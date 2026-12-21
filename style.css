@@ -984,3 +984,15 @@ a:focus-visible, button:focus-visible {
     font-weight: 800 !important;
   }
 }
+
+
+/* Raise the homepage welcome message so it does not cover the writing on the school building. */
+@media (min-width: 721px) {
+  .hero-content { padding-bottom: 185px; }
+}
+@media (max-width: 720px) {
+  .hero-content { padding-top: 95px; }
+}
+@media (max-width: 380px) {
+  .hero-content { padding-top: 85px; }
+}
