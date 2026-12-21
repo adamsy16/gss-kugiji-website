@@ -48,6 +48,7 @@
     var destination;
     try { destination = new URL(link.href, window.location.href); } catch (_) { return; }
     if (destination.origin !== window.location.origin) return;
+    if (/\/admin\.html$/i.test(destination.pathname)) return;
     if (destination.pathname === window.location.pathname && destination.search === window.location.search && destination.hash) return;
     event.preventDefault();
     showLoading();
