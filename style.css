@@ -726,3 +726,71 @@ a:focus-visible, button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .portal-card { transition: none; }
 }
+
+
+/* Circular school portal directory with the official badge in every portal. */
+.portal-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: center;
+  align-items: start;
+  gap: 22px;
+}
+.portal-card {
+  width: min(100%, 250px);
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  padding: 19px 16px;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  border: 2px solid #dce8f2;
+  border-top: 5px solid var(--green);
+  border-radius: 50%;
+  box-shadow: 0 10px 28px rgba(18,59,114,.10);
+}
+.portal-card:hover { transform: translateY(-5px) scale(1.025); }
+.portal-badge {
+  display: block;
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  object-fit: contain;
+  margin: 0 auto 4px;
+}
+.portal-label { margin-top: 0; font-size: 8px; }
+.portal-card h3 { margin: 4px 0; font-size: 16px; line-height: 1.2; }
+.portal-card p {
+  max-width: 190px;
+  margin: 0 auto 5px;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.portal-link {
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 5px;
+  border-top: 0;
+  font-size: 10px;
+}
+@media (max-width: 980px) {
+  .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .portal-card { width: min(100%, 250px); }
+}
+@media (max-width: 520px) {
+  .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .portal-card {
+    width: min(100%, 190px);
+    padding: 13px 10px;
+    border-width: 1px;
+    border-top-width: 4px;
+  }
+  .portal-badge { width: 48px; height: 48px; flex-basis: 48px; }
+  .portal-label { font-size: 7px; letter-spacing: .08em; }
+  .portal-card h3 { font-size: 12px; }
+  .portal-card p { font-size: 8px; line-height: 1.25; }
+  .portal-link { font-size: 8px; padding-top: 3px; }
+}
+@media (max-width: 360px) {
+  .portal-grid { grid-template-columns: 1fr; }
+  .portal-card { width: min(100%, 220px); }
+}
