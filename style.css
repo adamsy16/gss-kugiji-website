@@ -869,3 +869,38 @@ a:focus-visible, button:focus-visible {
 @media (max-width: 360px) {
   .portal-card { width: min(100%, 112px); }
 }
+
+
+/* Further reduce the four homepage portal circles */
+.portal-card {
+  width: min(100%, 100px);
+  padding: 6px 4px;
+}
+.portal-badge {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+.portal-card h3 { font-size: 8px; line-height: 1.15; }
+.portal-card p { max-width: 82px; font-size: 5.5px; line-height: 1.15; }
+.portal-label { font-size: 4.5px; }
+.portal-link { font-size: 6px; }
+@media (max-width: 520px) {
+  .portal-grid { gap: 8px; }
+  .portal-card {
+    width: min(100%, 88px);
+    padding: 5px 3px;
+  }
+  .portal-badge {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+  .portal-card h3 { font-size: 7px; }
+  .portal-card p { max-width: 72px; font-size: 5px; }
+  .portal-label { font-size: 4px; }
+  .portal-link { font-size: 5px; }
+}
+@media (max-width: 360px) {
+  .portal-card { width: min(100%, 86px); }
+}
