@@ -830,3 +830,42 @@ a:focus-visible, button:focus-visible {
 @media (max-width: 360px) {
   .portal-card { width: min(100%, 155px); }
 }
+
+
+/* Compact portal circles requested by the school */
+.portal-card {
+  width: min(100%, 130px);
+  padding: 9px 7px;
+}
+.portal-badge {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
+  margin-bottom: 2px;
+}
+.portal-label { font-size: 6px; letter-spacing: .04em; }
+.portal-card h3 { font-size: 10px; margin: 3px 0; }
+.portal-card p { max-width: 105px; font-size: 7px; line-height: 1.2; margin-bottom: 2px; }
+.portal-link { font-size: 7px; padding-top: 2px; }
+@media (max-width: 980px) {
+  .portal-card { width: min(100%, 125px); }
+}
+@media (max-width: 520px) {
+  .portal-grid { gap: 10px; }
+  .portal-card {
+    width: min(100%, 112px);
+    padding: 7px 5px;
+  }
+  .portal-badge {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .portal-label { font-size: 5px; }
+  .portal-card h3 { font-size: 9px; }
+  .portal-card p { max-width: 92px; font-size: 6px; }
+  .portal-link { font-size: 6px; }
+}
+@media (max-width: 360px) {
+  .portal-card { width: min(100%, 112px); }
+}
