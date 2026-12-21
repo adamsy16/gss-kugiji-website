@@ -340,13 +340,72 @@ function addField(parent, label, val) {
 function escapeHTML(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function renderStudentQr(student) {
+  const qrBox=$("studentQrCode");
+  const downloadButton=$("downloadStudentQr");
+  const admissionNumber=String(student?.admission_number||"").trim();
+  $("studentQrAdmission").textContent=admissionNumber ? "Admission No.: "+admissionNumber : "";
+  qrBox.replaceChildren();
+  downloadButton.disabled=true;
+  if(!window.QRCode || !admissionNumber) {
+    qrBox.textContent=window.QRCode ? "Your admission number is not available. Contact the school office." : "QR code library unavailable. Refresh the page.";
+    return;
+  }
+  new QRCode(qrBox,{
+    text:"GSSKUGIJI|"+admissionNumber,
+    width:220,
+    height:220,
+    colorDark:"#102f57",
+    colorLight:"#ffffff",
+    correctLevel:QRCode.CorrectLevel.M
+  });
+  if(qrBox.querySelector("canvas") || qrBox.querySelector("img")) downloadButton.disabled=false;
+  downloadButton.onclick=()=>{
+    const currentCanvas=qrBox.querySelector("canvas");
+    const currentImage=qrBox.querySelector("img");
+    const fileName="GSS-Kugiji-Attendance-QR-"+admissionNumber.replace(/[^a-z0-9_-]/gi,"-")+".png";
+    const saveDataUrl=dataUrl=>{
+      const link=document.createElement("a");
+      link.href=dataUrl;
+      link.download=fileName;
+      link.style.display="none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    };
+    if(currentCanvas) {
+      try {
+        currentCanvas.toBlob(blob=>{
+          if(!blob) {
+            try { saveDataUrl(currentCanvas.toDataURL("image/png")); }
+            catch(_) { alert("Could not prepare the QR image. Please take a screenshot of the QR code."); }
+            return;
+          }
+          const objectUrl=URL.createObjectURL(blob);
+          const link=document.createElement("a");
+          link.href=objectUrl;
+          link.download=fileName;
+          link.style.display="none";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+        },"image/png");
+      } catch(_) {
+        try { saveDataUrl(currentCanvas.toDataURL("image/png")); }
+        catch(e) { alert("Could not download the QR image. Please take a screenshot of the QR code."); }
+      }
+      return;
+    }
+    if(currentImage?.src) {
+      saveDataUrl(currentImage.src);
+      return;
+    }
+    alert("The QR code is not ready yet. Please wait a moment and try again.");
+  };
+}
 function printTermReport(student,className,period,rows) {
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
-  $("studentQrAdmission").textContent="Admission No.: "+(student.admission_number||"");
-  const qrBox=$("studentQrCode");qrBox.replaceChildren();
-  if(window.QRCode&&student.admission_number){new QRCode(qrBox,{text:"GSSKUGIJI|"+student.admission_number,width:164,height:164,colorDark:"#102f57",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});}
-  else qrBox.textContent="QR code library unavailable. Refresh the page.";
-  $("downloadStudentQr").onclick=()=>{const canvas=qrBox.querySelector("canvas"),img=qrBox.querySelector("img");const src=canvas?.toDataURL("image/png")||img?.src;if(!src){alert("QR code is not ready yet.");return;}const a=document.createElement("a");a.href=src;a.download="GSS-Kugiji-Student-QR.png";a.click();};
   const parts=period.split(" · ");
   const total=rows.reduce((n,r)=>n+(Number(r.ca_score)||0)+(Number(r.exam_score)||0),0);
   const body=rows.map(r=>"<tr><td>"+escapeHTML(r.subject)+"</td><td>"+(Number(r.ca_score)||0).toFixed(1)+"</td><td>"+(Number(r.exam_score)||0).toFixed(1)+"</td><td>"+((Number(r.ca_score)||0)+(Number(r.exam_score)||0)).toFixed(1)+"</td><td>"+escapeHTML(r.teacher_comment||"—")+"</td></tr>").join("");
@@ -372,6 +431,7 @@ async function loadDashboard() {
   if(profileError || !profile || profile.role!=="student" || !profile.student_record_id) throw new Error("Your student account is not linked to an approved school record. Contact the school administrator.");
   const {data:student,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id,passport_url").eq("id",profile.student_record_id).single();
   if(studentError || !student) throw new Error("Your student biodata could not be loaded. Please contact the school.");
+  renderStudentQr(student);
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
   $("studentName").textContent=fullName || profile.full_name || "Student";
   $("studentMeta").textContent="Admission number: "+safeValue(student.admission_number);
