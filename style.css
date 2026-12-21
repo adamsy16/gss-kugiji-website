@@ -949,3 +949,18 @@ a:focus-visible, button:focus-visible {
   .portal-card h3 { font-size: 6px !important; }
   .portal-link { font-size: 4.5px !important; }
 }
+
+
+/* Slightly enlarge portal circles to the approved size */
+.portal-card {
+  width: 95px !important;
+  height: 95px !important;
+  min-height: 95px !important;
+}
+@media (max-width: 520px) {
+  .portal-card {
+    width: 85px !important;
+    height: 85px !important;
+    min-height: 85px !important;
+  }
+}
