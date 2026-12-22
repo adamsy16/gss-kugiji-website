@@ -406,13 +406,32 @@ function renderStudentQr(student) {
 }
 function printTermReport(student,className,period,rows) {
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
-  const parts=period.split(" · ");
+  const parts=period.split(" | ");
   const total=rows.reduce((n,r)=>n+(Number(r.ca_score)||0)+(Number(r.exam_score)||0),0);
-  const body=rows.map(r=>"<tr><td>"+escapeHTML(r.subject)+"</td><td>"+(Number(r.ca_score)||0).toFixed(1)+"</td><td>"+(Number(r.exam_score)||0).toFixed(1)+"</td><td>"+((Number(r.ca_score)||0)+(Number(r.exam_score)||0)).toFixed(1)+"</td><td>"+escapeHTML(r.teacher_comment||"—")+"</td></tr>").join("");
-  const html="<!doctype html><html><head><meta charset='utf-8'><title>GSS Kugiji Report Card</title><style>body{font:14px Arial;color:#172b43;padding:25px}h1,h2{text-align:center;color:#123b72}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #bbb;padding:9px;text-align:left}th{background:#edf3f8}.summary{font-weight:bold;margin-top:18px}</style></head><body><h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1><h2>STUDENT REPORT CARD</h2><p style='text-align:center'>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</p><div class='meta'><div><b>Student:</b> "+escapeHTML(fullName)+"</div><div><b>Student ID:</b> "+escapeHTML(student.student_id)+"</div><div><b>Admission No.:</b> "+escapeHTML(student.admission_number)+"</div><div><b>Class:</b> "+escapeHTML(className)+"</div><div><b>Academic year:</b> "+escapeHTML(parts[0])+"</div><div><b>Term:</b> "+escapeHTML(parts[1])+"</div></div><table><thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead><tbody>"+body+"</tbody></table><p class='summary'>Subjects: "+rows.length+" · Total: "+total.toFixed(1)+" · Average: "+(rows.length?total/rows.length:0).toFixed(1)+"%</p><p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p></body></html>";
+  const body=rows.map(r=>"<tr><td>"+escapeHTML(r.subject)+"</td><td>"+(Number(r.ca_score)||0).toFixed(1)+"</td><td>"+(Number(r.exam_score)||0).toFixed(1)+"</td><td>"+((Number(r.ca_score)||0)+(Number(r.exam_score)||0)).toFixed(1)+"</td><td>"+escapeHTML(r.teacher_comment||"-")+"</td></tr>").join("");
+  const html=[
+    "<!doctype html><html><head><meta charset='utf-8'><title>GSS Kugiji Report Card</title>",
+    "<style>body{font:14px Arial;color:#172b43;padding:25px}h1,h2{text-align:center;color:#123b72}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #bbb;padding:9px;text-align:left}th{background:#edf3f8}.summary{font-weight:bold;margin-top:18px}</style>",
+    "</head><body><h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1><h2>STUDENT REPORT CARD</h2>",
+    "<p style='text-align:center'>Kugiji, Kaiama LGA, Kwara State - Self Help Is The Best</p>",
+    "<div class='meta'><div><b>Student:</b> ",escapeHTML(fullName),"</div>",
+    "<div><b>Student ID:</b> ",escapeHTML(student.student_id),"</div>",
+    "<div><b>Admission No.:</b> ",escapeHTML(student.admission_number),"</div>",
+    "<div><b>Class:</b> ",escapeHTML(className),"</div>",
+    "<div><b>Academic year:</b> ",escapeHTML(parts[0]||""),"</div>",
+    "<div><b>Term:</b> ",escapeHTML(parts[1]||""),"</div></div>",
+    "<table><thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead><tbody>",
+    body,"</tbody></table>",
+    "<p class='summary'>Subjects: ",String(rows.length)," - Total: ",total.toFixed(1),
+    " - Average: ",(rows.length?total/rows.length:0).toFixed(1),"%</p>",
+    "<p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p>",
+    "</body></html>"
+  ].join("");
   const popup=window.open("","_blank");
   if(!popup){alert("Please allow pop-ups to print or save your report card.");return;}
-  popup.document.open(); popup.document.write(html); popup.document.close();
+  popup.document.open();
+  popup.document.write(html);
+  popup.document.close();
   setTimeout(()=>{popup.focus();popup.print();},300);
 }
 async function loadStudentAttendance(studentId){
@@ -462,7 +481,7 @@ async function loadDashboard() {
   if(resultsError){resultsBox.textContent="Your results are not available at the moment. Contact the school administrator.";reportsBox.textContent="Report cards are not available at the moment.";return;}
   if(!results || !results.length){resultsBox.textContent="No examination results have been published to your account yet.";reportsBox.textContent="No report card is available yet. Check again after the school publishes your results.";return;}
   const groups={};
-  results.forEach(row=>{const key=String(row.academic_year||"Academic year not set")+" · "+String(row.term||"Term not set");(groups[key] ||= []).push(row);});
+  results.forEach(row=>{const key=String(row.academic_year||"Academic year not set")+" | "+String(row.term||"Term not set");(groups[key] ||= []).push(row);});
   Object.entries(groups).forEach(([period,rows])=>{
     const heading=document.createElement("h3");heading.textContent=period;heading.style.cssText="font:700 13px Manrope;color:#123b72;margin:14px 0 7px";
     const wrap=document.createElement("div");wrap.className="table-wrap";
