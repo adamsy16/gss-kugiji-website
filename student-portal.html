@@ -425,7 +425,7 @@ function printTermReport(student,className,period,rows) {
     "<p class='summary'>Subjects: ",String(rows.length)," - Total: ",total.toFixed(1),
     " - Average: ",(rows.length?total/rows.length:0).toFixed(1),"%</p>",
     "<p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p>",
-    "</body></html>"
+    "<\/body><\/html>"
   ].join("");
   const popup=window.open("","_blank");
   if(!popup){alert("Please allow pop-ups to print or save your report card.");return;}
