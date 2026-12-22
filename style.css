@@ -1013,3 +1013,34 @@ a:focus-visible, button:focus-visible {
     top: -48px !important;
   }
 }
+
+
+/* Final homepage image visibility and path correction */
+.hero {
+  background-image: linear-gradient(90deg, rgba(5, 25, 52, .62), rgba(5, 25, 52, .30)), url("assets/gss-school-building.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+.hero-gallery {
+  display: grid !important;
+}
+@media (min-width: 721px) {
+  .hero-gallery {
+    position: absolute;
+    top: 50%;
+    right: max(calc((100vw - 1160px) / 2), 5vw);
+    width: clamp(340px, 36vw, 440px);
+    transform: translateY(-50%);
+  }
+}
+@media (max-width: 720px) {
+  .hero-gallery {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: min(100% - 36px, 560px);
+    margin: -48px auto 76px;
+    transform: none;
+  }
+}
