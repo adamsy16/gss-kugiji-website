@@ -18,10 +18,16 @@
     .notice-board-banner h3{margin:0;color:#fff;font-size:18px;letter-spacing:.04em}
     .notice-board-banner p{margin:4px 0 0;color:#d6e5f5;font-size:12px}
     .notice-board-count{margin-left:auto;padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:30px;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
-    .public-notices{display:grid;gap:0;padding:8px 20px;background:#102b4b}
-    .public-notice-card{margin:0;align-items:flex-start;padding:22px 4px;border:0;border-bottom:1px solid #315578;border-radius:0;background:transparent;box-shadow:none;color:#f4f8fc}
-    .public-notice-card:last-child{border-bottom:0}
+    .public-notices{display:block;padding:18px 22px;background:#102b4b;color:#f4f8fc}
+    .public-notice-card{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#f4f8fc}
     .public-notice-copy h3,.public-notice-copy p{color:#f4f8fc}
+    .notice-board-entry{padding:0 0 16px;margin:0 0 16px;border:0}
+    .notice-board-entry:last-child{padding-bottom:0;margin-bottom:0}
+    .notice-board-entry h3{margin:5px 0 8px;color:#fff}
+    .notice-board-entry .news-category{color:#a9c8e8}
+    .notice-board-entry p{margin:0;color:#f4f8fc}
+    .notice-entry-attachment{display:inline-flex;margin-top:8px;color:#9ed0ff;font-weight:800;font-size:12px;text-decoration:underline}
+    .notice-entry-comments{margin-top:12px}
     .public-notice-copy .news-category{color:#a9c8e8}
     .public-notice-card .news-date{background:#1c456d;color:#fff}
     .public-notice-card .news-date span,.public-notice-card .news-date strong{color:#fff}
@@ -290,14 +296,15 @@
         const {data,error}=await client.from("announcements").select("id,title,message,created_at,attachment_url,attachment_name").eq("published",true).eq("audience","all").order("created_at",{ascending:false}).limit(20);
         if(error)throw error;
         if(!data||!data.length){root.innerHTML='<div class="notice-empty"><strong>No new notices at the moment.</strong><span>Please check this section again for future school announcements.</span></div>';return;}
-        root.innerHTML=data.map(item=>{
+        const entries=data.map(item=>{
           const date=item.created_at?new Date(item.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
-          const attachment=item.attachment_url?'<a class="notice-attachment" href="'+escapeHtml(item.attachment_url)+'" target="_blank" rel="noopener">View / download attachment'+(item.attachment_name?' · '+escapeHtml(item.attachment_name):'')+'</a>':"";
-          return '<article class="news-card public-notice-card" data-notice-id="'+escapeHtml(item.id)+'"><div class="news-date"><span>GSS</span><strong>NOTICE</strong></div><div class="public-notice-copy"><span class="news-category">'+escapeHtml(date)+'</span><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.message).replace(/\n/g,"<br>")+'</p>'+attachment+'<section class="notice-comments"><h4>Comments</h4><div class="notice-comment-list"><p class="notice-comment-status">Loading comments…</p></div><form class="notice-comment-form"><input name="author_name" maxlength="80" required placeholder="Your name" aria-label="Your name"><textarea name="comment" maxlength="1500" required placeholder="Write your comment…" aria-label="Write your comment"></textarea><button type="submit">Submit comment</button><p class="notice-comment-status" aria-live="polite">Comments appear after school approval.</p></form></section></div></article>';
+          const attachment=item.attachment_url?'<a class="notice-entry-attachment" href="'+escapeHtml(item.attachment_url)+'" target="_blank" rel="noopener">View / download attachment'+(item.attachment_name?' · '+escapeHtml(item.attachment_name):'')+'</a>':"";
+          return '<section class="notice-board-entry" data-notice-id="'+escapeHtml(item.id)+'"><span class="news-category">'+escapeHtml(date)+'</span><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.message).replace(/\\n/g,"<br>")+'</p>'+attachment+'<section class="notice-comments notice-entry-comments"><h4>Comments</h4><div class="notice-comment-list"><p class="notice-comment-status">Loading comments…</p></div><form class="notice-comment-form"><input name="author_name" maxlength="80" required placeholder="Your name" aria-label="Your name"><textarea name="comment" maxlength="1500" required placeholder="Write your comment…" aria-label="Write your comment"></textarea><button type="submit">Submit comment</button><p class="notice-comment-status" aria-live="polite">Comments appear after school approval.</p></form></section></section>';
         }).join("");
+        root.innerHTML='<article class="news-card public-notice-card"><div class="public-notice-copy"><span class="news-category">OFFICIAL SCHOOL UPDATES</span>'+entries+'</div></article>';
         data.forEach(item=>{
-          const card=root.querySelector('[data-notice-id="'+item.id+'"]');
-          const box=card.querySelector(".notice-comments");
+          const entry=root.querySelector('[data-notice-id="'+item.id+'"]');
+          const box=entry.querySelector(".notice-comments");
           loadComments(item.id,box);
           box.querySelector("form").addEventListener("submit",event=>submitComment(event,item.id,box));
         });
