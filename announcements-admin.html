@@ -52,6 +52,7 @@ footer{text-align:center;color:#8795a5;font-size:10px;padding:20px}
 <div class="field"><label><input id="publishNow" type="checkbox" checked style="width:auto;margin-right:7px"> Publish immediately</label></div>
 <div class="actions"><button id="saveBtn" type="submit">Save notice</button><button id="clearBtn" type="button" class="secondary">Clear form</button></div>
 </form><div id="formMsg" class="msg hidden" role="status"></div></section>
+<section class="panel"><div class="toolbar"><div><h2>Public comments</h2><p class="muted" style="margin:4px 0 0">Review comments submitted by visitors. Approve appropriate comments to make them visible beneath the notice.</p></div><button id="refreshCommentsBtn" type="button" class="secondary">Refresh comments</button></div><div id="commentList" class="notice-list"><div class="empty">Loading comments…</div></div><div id="commentMsg" class="msg hidden" role="status"></div></section>
 <section class="panel"><div class="toolbar"><div><h2>All notices</h2><p class="muted" style="margin:4px 0 0">Edit, publish, unpublish or delete notices at any time.</p></div><button id="refreshBtn" type="button" class="secondary">Refresh list</button></div><div id="noticeList" class="notice-list"><div class="empty">Loading notices…</div></div><div id="listMsg" class="msg hidden" role="status"></div></section>
 </div>
 </main><footer>© 2026 GSS Kugiji · Self Help Is The Best</footer>
@@ -71,6 +72,34 @@ async function requireAdmin(){
  return true;
 }
 function resetForm(){ $("noticeForm").reset();$("noticeId").value="";$("publishNow").checked=true;$("formTitle").textContent="Upload a new notice";$("saveBtn").textContent="Save notice";hide($("formMsg")); }
+async function loadCommentsAdmin(){
+ $("commentList").innerHTML='<div class="empty">Loading comments…</div>';
+ const {data,error}=await db.from("announcement_comments").select("id,announcement_id,author_name,comment,approved,created_at,announcements(title)").order("created_at",{ascending:false}).limit(200);
+ if(error)throw error;
+ const root=$("commentList");root.replaceChildren();
+ if(!data||!data.length){root.innerHTML='<div class="empty">No comments have been submitted yet.</div>';return;}
+ data.forEach(item=>{
+  const card=document.createElement("article");card.className="notice-item";
+  const heading=document.createElement("h3");heading.textContent=item.author_name+" · "+(item.announcements?.title||"School notice");
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=new Date(item.created_at).toLocaleString();
+  const status=document.createElement("span");status.className="status"+(item.approved?"":" draft");status.textContent=item.approved?"APPROVED / PUBLIC":"PENDING APPROVAL";
+  const body=document.createElement("p");body.textContent=item.comment;
+  card.append(heading,meta,status,body);
+  const actions=document.createElement("div");actions.className="actions";
+  if(!item.approved){const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";approve.addEventListener("click",()=>moderateComment(item.id,true));actions.append(approve);}
+  else{const hideBtn=document.createElement("button");hideBtn.type="button";hideBtn.className="secondary";hideBtn.textContent="Hide comment";hideBtn.addEventListener("click",()=>moderateComment(item.id,false));actions.append(hideBtn);}
+  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete";del.addEventListener("click",()=>deleteComment(item.id));actions.append(del);card.append(actions);root.append(card);
+ });
+}
+async function moderateComment(id,approved){
+ try{const {error}=await db.from("announcement_comments").update({approved}).eq("id",id);if(error)throw error;await loadCommentsAdmin();show($("commentMsg"),approved?"Comment approved and now visible publicly.":"Comment hidden from the public website.","success");}
+ catch(error){show($("commentMsg"),error.message||"Could not update comment.","error");}
+}
+async function deleteComment(id){
+ if(!confirm("Delete this comment permanently?"))return;
+ try{const {error}=await db.from("announcement_comments").delete().eq("id",id);if(error)throw error;await loadCommentsAdmin();show($("commentMsg"),"Comment deleted.","success");}
+ catch(error){show($("commentMsg"),error.message||"Could not delete comment.","error");}
+}
 async function loadNotices(){
  $("noticeList").innerHTML='<div class="empty">Loading notices…</div>';
  const {data,error}=await db.from("announcements").select("id,title,message,audience,published,created_at,attachment_url,attachment_name").order("created_at",{ascending:false}).limit(100);
@@ -141,7 +170,8 @@ async function deleteNotice(n){
  }catch(e){show($("listMsg"),e.message,"error");}
 }
 $("clearBtn").addEventListener("click",resetForm);
-$("refreshBtn").addEventListener("click",async()=>{try{await loadNotices();hide($("listMsg"));}catch(e){show($("listMsg"),e.message,"error");}});
+$("refreshBtn").addEventListener("click",async()=>{try{await loadNotices();await loadCommentsAdmin();hide($("listMsg"));}catch(e){show($("listMsg"),e.message,"error");}});
+$("refreshCommentsBtn").addEventListener("click",async()=>{try{await loadCommentsAdmin();hide($("commentMsg"));}catch(e){show($("commentMsg"),e.message,"error");}});
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();$("loginBtn").disabled=true;
  try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await startWorkspace();}
