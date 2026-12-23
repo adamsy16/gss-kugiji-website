@@ -20,7 +20,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 "use strict";
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
-const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let classes=[];
 function msg(el,text,error=false){el.textContent=text;el.className="notice"+(error?" error":"");el.classList.remove("hidden");}
