@@ -20,6 +20,16 @@
     .notice-loading,.notice-empty{padding:22px;background:#fff;border:1px solid #e2e9f0;border-radius:10px;color:#68798e}
     .notice-empty{display:grid;gap:6px}
     .notice-empty strong{color:#123b72}
+    .notice-comments{margin-top:16px;padding-top:14px;border-top:1px solid #e5ebf2}
+    .notice-comments h4{margin:0 0 10px;color:#123b72;font-size:14px}
+    .notice-comment{padding:9px 11px;margin:8px 0;background:#f6f8fb;border-radius:8px}
+    .notice-comment strong{display:block;color:#23415f;font-size:12px}
+    .notice-comment p{margin:4px 0 0;font-size:13px}
+    .notice-comment-form{display:grid;gap:8px;margin-top:12px}
+    .notice-comment-form input,.notice-comment-form textarea{width:100%;padding:10px;border:1px solid #d7e0e9;border-radius:7px;font:13px inherit}
+    .notice-comment-form textarea{min-height:75px;resize:vertical}
+    .notice-comment-form button{justify-self:start;border:0;border-radius:6px;padding:10px 14px;background:#17834b;color:white;font-weight:700;cursor:pointer}
+    .notice-comment-status{font-size:12px;color:#176b3d}
     @media(max-width:600px){.public-notice-card{gap:12px}.public-notice-card .news-date{flex:0 0 58px}}
   </style>
 </head>
@@ -228,19 +238,42 @@
     if(!root||!window.supabase)return;
     const client=window.supabase.createClient(NOTICE_SUPABASE_URL,NOTICE_SUPABASE_KEY);
     const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    async function loadComments(noticeId,box){
+      const {data,error}=await client.from("announcement_comments").select("author_name,comment,created_at").eq("announcement_id",noticeId).eq("approved",true).order("created_at",{ascending:true}).limit(50);
+      if(error){box.innerHTML='<p class="notice-comment-status">Comments are temporarily unavailable.</p>';return;}
+      const list=box.querySelector(".notice-comment-list");
+      if(!data||!data.length){list.innerHTML='<p class="notice-comment-status">No approved comments yet. Be the first to comment.</p>';return;}
+      list.innerHTML=data.map(item=>'<div class="notice-comment"><strong>'+escapeHtml(item.author_name)+' · '+escapeHtml(new Date(item.created_at).toLocaleDateString("en-GB"))+'</strong><p>'+escapeHtml(item.comment).replace(/\n/g,"<br>")+'</p></div>').join("");
+    }
+    async function submitComment(event,noticeId,box){
+      event.preventDefault();
+      const form=event.currentTarget,button=form.querySelector("button"),status=form.querySelector(".notice-comment-status");
+      const name=form.elements.author_name.value.trim(),comment=form.elements.comment.value.trim();
+      if(name.length<2||name.length>80||comment.length<2||comment.length>1500){status.textContent="Enter your name and a comment (2–1,500 characters).";return;}
+      button.disabled=true;status.textContent="Submitting…";
+      try{
+        const {error}=await client.from("announcement_comments").insert({announcement_id:noticeId,author_name:name,comment:comment,approved:false});
+        if(error)throw error;
+        form.reset();status.textContent="Thank you. Your comment has been sent to the school for approval before it appears publicly.";
+      }catch(error){status.textContent=error.message||"Your comment could not be submitted. Please try again.";}
+      finally{button.disabled=false;}
+    }
     async function loadNotices(){
       try{
-        const {data,error}=await client.from("announcements")
-          .select("id,title,message,created_at,attachment_url,attachment_name")
-          .eq("published",true).eq("audience","all")
-          .order("created_at",{ascending:false}).limit(20);
+        const {data,error}=await client.from("announcements").select("id,title,message,created_at,attachment_url,attachment_name").eq("published",true).eq("audience","all").order("created_at",{ascending:false}).limit(20);
         if(error)throw error;
         if(!data||!data.length){root.innerHTML='<div class="notice-empty"><strong>No new notices at the moment.</strong><span>Please check this section again for future school announcements.</span></div>';return;}
         root.innerHTML=data.map(item=>{
           const date=item.created_at?new Date(item.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
           const attachment=item.attachment_url?'<a class="notice-attachment" href="'+escapeHtml(item.attachment_url)+'" target="_blank" rel="noopener">View / download attachment'+(item.attachment_name?' · '+escapeHtml(item.attachment_name):'')+'</a>':"";
-          return '<article class="news-card public-notice-card"><div class="news-date"><span>GSS</span><strong>NOTICE</strong></div><div class="public-notice-copy"><span class="news-category">'+escapeHtml(date)+'</span><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.message).replace(/\n/g,"<br>")+'</p>'+attachment+'</div></article>';
+          return '<article class="news-card public-notice-card" data-notice-id="'+escapeHtml(item.id)+'"><div class="news-date"><span>GSS</span><strong>NOTICE</strong></div><div class="public-notice-copy"><span class="news-category">'+escapeHtml(date)+'</span><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.message).replace(/\n/g,"<br>")+'</p>'+attachment+'<section class="notice-comments"><h4>Comments</h4><div class="notice-comment-list"><p class="notice-comment-status">Loading comments…</p></div><form class="notice-comment-form"><input name="author_name" maxlength="80" required placeholder="Your name" aria-label="Your name"><textarea name="comment" maxlength="1500" required placeholder="Write your comment…" aria-label="Write your comment"></textarea><button type="submit">Submit comment</button><p class="notice-comment-status" aria-live="polite">Comments appear after school approval.</p></form></section></div></article>';
         }).join("");
+        data.forEach(item=>{
+          const card=root.querySelector('[data-notice-id="'+item.id+'"]');
+          const box=card.querySelector(".notice-comments");
+          loadComments(item.id,box);
+          box.querySelector("form").addEventListener("submit",event=>submitComment(event,item.id,box));
+        });
       }catch(error){
         console.error("Could not load school notices:",error);
         root.innerHTML='<div class="notice-empty"><strong>School notices are temporarily unavailable.</strong><span>Please refresh the page later.</span></div>';
