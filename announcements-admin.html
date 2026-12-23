@@ -178,7 +178,7 @@ $("loginForm").addEventListener("submit",async e=>{
  catch(error){show($("loginMsg"),error.message,"error");}
  finally{$("loginBtn").disabled=false;}
 });
-async function startWorkspace(){await requireAdmin();await loadNotices();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");}
+async function startWorkspace(){await requireAdmin();await loadNotices();await loadCommentsAdmin();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");}
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 </script>
 </body></html>
