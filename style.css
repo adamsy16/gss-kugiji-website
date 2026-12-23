@@ -1044,3 +1044,44 @@ a:focus-visible, button:focus-visible {
     transform: none;
   }
 }
+
+
+/* Clickable academic activities on the homepage */
+.academic-activities { display: grid; gap: 0; }
+.academic-activity {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 18px 14px;
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.16);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background .2s ease, transform .2s ease;
+}
+.academic-activity:last-child { border-bottom: 0; }
+.academic-activity:hover, .academic-activity:focus-visible {
+  background: rgba(255,255,255,.08);
+  transform: translateX(3px);
+}
+.academic-activity > div { flex: 1; min-width: 0; }
+.academic-activity h3 { margin: 0 0 6px; color: #fff; font-family: var(--heading); font-size: 16px; }
+.academic-activity p { margin: 0 0 7px; color: #c5d5e6; font-size: 12px; line-height: 1.6; }
+.activity-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: rgba(89,195,129,.18);
+  color: #8fe0ad;
+  font-size: 11px;
+  font-weight: 800;
+}
+.activity-note { display: block; color: #91d7ad; font-size: 10px; font-weight: 700; }
+.activity-open { align-self: center; flex: 0 0 auto; color: #a8e2bb; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.activity-open span { margin-left: 4px; }
+@media(max-width:720px) {
+  .academic-activity { gap: 11px; padding: 16px 10px; }
+  .activity-open { font-size: 10px; }
+}
