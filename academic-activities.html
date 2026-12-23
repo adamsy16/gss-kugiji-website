@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Academic timetable, school events and co-curricular activities at Government Secondary School Kugiji.">
+  <meta name="theme-color" content="#123b72">
+  <title>Academic Activities | Government Secondary School Kugiji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261223-activities">
+  <style>
+    .activities-hero { padding: 62px 0; color: #fff; background: linear-gradient(115deg,#0d2e59,#174b7e); }
+    .activities-hero h1 { margin: 10px 0; font: 800 clamp(30px,5vw,46px)/1.15 Manrope,sans-serif; }
+    .activities-hero p { max-width: 650px; color: #d3e1ef; margin: 0; }
+    .activities-layout { display: grid; grid-template-columns: 245px minmax(0,1fr); gap: 28px; align-items: start; }
+    .activities-menu { position: sticky; top: 115px; display: grid; gap: 7px; padding: 17px; border: 1px solid #e3ebf3; border-radius: 10px; background: #f7f9fc; }
+    .activities-menu a { padding: 11px 12px; border-radius: 6px; color: #23415f; font-size: 13px; font-weight: 700; }
+    .activities-menu a:hover { background: #e8f3ec; color: #147342; }
+    .activity-content { display: grid; gap: 18px; }
+    .activity-panel { scroll-margin-top: 115px; padding: 27px; border: 1px solid #e3ebf3; border-left: 4px solid #17834b; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(18,59,114,.045); }
+    .activity-panel .activity-index { color: #17834b; font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+    .activity-panel h2 { margin: 7px 0 10px; color: #123b72; font: 800 22px Manrope,sans-serif; }
+    .activity-panel p, .activity-panel li { color: #62748a; font-size: 14px; line-height: 1.7; }
+    .activity-panel ul { padding-left: 20px; margin: 10px 0 0; }
+    .notice { margin-top: 15px; padding: 13px 15px; border-radius: 7px; background: #f0f7f2; color: #24543a; font-size: 13px; line-height: 1.6; }
+    .back-link { display: inline-flex; margin-top: 22px; color: #17834b; font-size: 13px; font-weight: 800; }
+    @media(max-width:760px) { .activities-layout { grid-template-columns: 1fr; } .activities-menu { position: static; grid-template-columns: repeat(2,minmax(0,1fr)); } .activity-panel { padding: 21px; } }
+    @media(max-width:420px) { .activities-menu { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="container topbar-inner"><span>Kugiji, Kaiama LGA, Kwara State, Nigeria</span><span class="topbar-motto">Self Help Is The Best</span></div></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="GSS Kugiji home">
+        <img class="school-crest" src="assets/gss-kugiji-badge.webp" alt="Government Secondary School Kugiji badge">
+        <span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span>
+      </a>
+      <a class="btn btn-primary" href="index.html#academics">Back to Home</a>
+    </div>
+  </header>
+
+  <section class="activities-hero">
+    <div class="container">
+      <span class="section-kicker light-kicker">LEARNING BEYOND THE CLASSROOM</span>
+      <h1>Academic Timetable & School Activities</h1>
+      <p>Find information about lessons, school events, environmental responsibilities, games and inter-house sports at Government Secondary School Kugiji.</p>
+    </div>
+  </section>
+
+  <main class="section-pad">
+    <div class="container activities-layout">
+      <nav class="activities-menu" aria-label="Academic activities">
+        <a href="#subject-timetable">Subject Timetable</a>
+        <a href="#school-events">School Events</a>
+        <a href="#tuesday-labour">Tuesday Labour</a>
+        <a href="#thursday-games">Thursday Games</a>
+        <a href="#inter-house-sports">Inter-House Sports</a>
+      </nav>
+      <div class="activity-content">
+        <section class="activity-panel" id="subject-timetable">
+          <span class="activity-index">01 · ACADEMIC PROGRAMME</span>
+          <h2>Subject Timetable</h2>
+          <p>The subject timetable helps students know the lessons scheduled for each school day and prepare the correct books and learning materials.</p>
+          <ul><li>Timetables are organised according to class and subject.</li><li>Students should follow the timetable issued by their class teacher.</li><li>Any changes to lesson periods will be communicated by the school.</li></ul>
+          <div class="notice"><strong>Timetable notice:</strong> The approved class-by-class timetable will be published here when it is provided by the school. Please confirm the current timetable with your class teacher in the meantime.</div>
+        </section>
+
+        <section class="activity-panel" id="school-events">
+          <span class="activity-index">02 · SCHOOL CALENDAR</span>
+          <h2>School Events</h2>
+          <p>School events bring students, teachers, parents and the wider community together. They support learning, good character, participation and school spirit.</p>
+          <ul><li>Academic activities and educational programmes.</li><li>School assemblies, celebrations and special observances.</li><li>Meetings, important notices and other approved school programmes.</li></ul>
+          <div class="notice"><strong>Event dates:</strong> Confirmed dates, venues and any changes will be announced by the school. Students should follow official notices from the school administration.</div>
+        </section>
+
+        <section class="activity-panel" id="tuesday-labour">
+          <span class="activity-index">03 · EVERY TUESDAY</span>
+          <h2>Tuesday Labour</h2>
+          <p>Tuesday is set aside for supervised school labour. These activities help students develop responsibility, teamwork and respect for a clean and safe learning environment.</p>
+          <ul><li>Keeping classrooms and the school environment clean.</li><li>Taking care of school surroundings and shared facilities.</li><li>Working together under the guidance of teachers.</li></ul>
+          <div class="notice">All activities should be appropriate, safe and supervised by school staff. Students should follow their teachers' instructions.</div>
+        </section>
+
+        <section class="activity-panel" id="thursday-games">
+          <span class="activity-index">04 · EVERY THURSDAY</span>
+          <h2>Thursday Games</h2>
+          <p>Thursday games provide time for recreation, physical activity, teamwork and the development of sportsmanship.</p>
+          <ul><li>Participating in organised games and sporting activities.</li><li>Practising cooperation, fair play and respect for others.</li><li>Following teachers' guidance and safety instructions during activities.</li></ul>
+          <div class="notice">Students should wear suitable clothing for the activities and participate according to the instructions given by supervising staff.</div>
+        </section>
+
+        <section class="activity-panel" id="inter-house-sports">
+          <span class="activity-index">05 · SCHOOL-WIDE COMPETITION</span>
+          <h2>Inter-House Sports</h2>
+          <p>Inter-House Sports brings the school houses together in friendly competition. It encourages fitness, discipline, teamwork and school unity.</p>
+          <ul><li>Students represent their respective houses.</li><li>Activities may include athletics and other approved sporting events.</li><li>Students are expected to demonstrate fair play and respect.</li></ul>
+          <div class="notice"><strong>Frequency:</strong> The school's Inter-House Sports competition is held once every three years. The school will announce the next competition date and programme.</div>
+        </section>
+        <a class="back-link" href="index.html#academics">← Return to the GSS Kugiji homepage</a>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container footer-bottom"><span>© 2026 Government Secondary School Kugiji. All rights reserved.</span><a href="index.html">Back to homepage ↑</a></div></footer>
+</body>
+</html>
