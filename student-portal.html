@@ -425,7 +425,7 @@ function printTermReport(student,className,period,rows,positionText) {
     "<div><b>Class position:</b> ",escapeHTML(positionText||"Not available"),"</div></div>",
     "<table><thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead><tbody>",
     body,"</tbody></table>",
-    "<p class='summary'>Subjects: ",String(rows.length)," - Total: ",total.toFixed(1),
+    "<p class='summary'>Subjects: ",String(rows.length)," - Total score: ",total.toFixed(1),
     " - Average: ",(rows.length?total/rows.length:0).toFixed(1),"% · Class position: ",escapeHTML(positionText||"Not available"),"</p>",
     "<p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p>",
     "<\/body><\/html>"
