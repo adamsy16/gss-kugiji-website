@@ -487,6 +487,7 @@ async function loadDashboard() {
     if(cls){className=cls.class_name||className;arm=cls.arm||"";academicYear=cls.academic_year||"";}
   }
   $("studentClass").textContent=className+(arm?" "+arm:"");
+  await loadMyClassTimetable(student.class_id,academicYear);
   await loadStudentAttendance(student.id);
   $("classData").textContent=student.class_id ? className+(arm?" · Arm "+arm:"")+(academicYear?" · Academic year "+academicYear:"") : "Your class placement has not yet been entered by the school.";
   const {data:allocations,error:allocError}=student.class_id ? await db.from("class_subjects").select("subjects(subject_name)").eq("class_id",student.class_id) : {data:[],error:null};
