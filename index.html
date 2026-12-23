@@ -21,12 +21,19 @@
     .public-notices{display:block;padding:18px 22px;background:#102b4b;color:#f4f8fc}
     .public-notice-card{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#f4f8fc}
     .public-notice-copy h3,.public-notice-copy p{color:#f4f8fc}
-    .notice-board-entry{padding:0 0 16px;margin:0 0 16px;border:0}
-    .notice-board-entry:last-child{padding-bottom:0;margin-bottom:0}
-    .notice-board-entry h3{margin:5px 0 8px;color:#fff}
-    .notice-board-entry .news-category{color:#a9c8e8}
-    .notice-board-entry p{margin:0;color:#f4f8fc}
-    .notice-entry-attachment{display:inline-flex;margin-top:8px;color:#9ed0ff;font-weight:800;font-size:12px;text-decoration:underline}
+    .notice-board-entry{padding:0 0 14px;margin:0 0 14px;border:0;border-bottom:1px solid rgba(255,255,255,.18)}
+    .notice-board-entry:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+    .notice-entry-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:4px 0;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer;font:inherit}
+    .notice-entry-toggle h3{margin:5px 0 0;color:#fff;font-size:16px}
+    .notice-entry-toggle:hover h3,.notice-entry-toggle:focus-visible h3{text-decoration:underline}
+    .notice-entry-toggle:focus-visible{outline:2px solid #9ed0ff;outline-offset:4px;border-radius:4px}
+    .notice-open-label{flex:0 0 auto;color:#9ed0ff;font-size:12px;font-weight:800}
+    .notice-open-label::after{content:"＋";margin-left:6px}
+    .notice-board-entry.is-open .notice-open-label::after{content:"－"}
+    .notice-entry-content{padding:12px 0 2px}
+    .notice-entry-content[hidden]{display:none}
+    .notice-entry-content p{margin:0;color:#f4f8fc;white-space:pre-wrap;overflow-wrap:anywhere}
+    .notice-entry-attachment{display:inline-flex;margin-top:10px;color:#9ed0ff;font-weight:800;font-size:12px;text-decoration:underline}
     .public-notice-copy .news-category{color:#a9c8e8}
     .public-notice-card .news-date{background:#1c456d;color:#fff}
     .public-notice-card .news-date span,.public-notice-card .news-date strong{color:#fff}
@@ -262,9 +269,20 @@
         const entries=data.map(item=>{
           const date=item.created_at?new Date(item.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
           const attachment=item.attachment_url?'<a class="notice-entry-attachment" href="'+escapeHtml(item.attachment_url)+'" target="_blank" rel="noopener">View / download attachment'+(item.attachment_name?' · '+escapeHtml(item.attachment_name):'')+'</a>':"";
-          return '<section class="notice-board-entry" data-notice-id="'+escapeHtml(item.id)+'"><span class="news-category">'+escapeHtml(date)+'</span><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.message).replace(/\\n/g,"<br>")+'</p>'+attachment</section>';
+          return '<section class="notice-board-entry" data-notice-id="'+escapeHtml(item.id)+'"><button class="notice-entry-toggle" type="button" aria-expanded="false"><span><span class="news-category">'+escapeHtml(date)+'</span><h3>'+escapeHtml(item.title)+'</h3></span><span class="notice-open-label">Open notice</span></button><div class="notice-entry-content" hidden><p>'+escapeHtml(item.message)+'</p>'+attachment+'</div></section>';
         }).join("");
         root.innerHTML='<article class="news-card public-notice-card"><div class="public-notice-copy"><span class="news-category">OFFICIAL SCHOOL UPDATES</span>'+entries+'</div></article>';
+        root.querySelectorAll(".notice-entry-toggle").forEach(button=>{
+          button.addEventListener("click",()=>{
+            const entry=button.closest(".notice-board-entry");
+            const content=entry.querySelector(".notice-entry-content");
+            const isOpen=button.getAttribute("aria-expanded")==="true";
+            button.setAttribute("aria-expanded",String(!isOpen));
+            content.hidden=isOpen;
+            entry.classList.toggle("is-open",!isOpen);
+            entry.querySelector(".notice-open-label").textContent=isOpen?"Open notice":"Close notice";
+          });
+        });
       }catch(error){
         console.error("Could not load school notices:",error);
         root.innerHTML='<div class="notice-empty"><strong>School notices are temporarily unavailable.</strong><span>Please refresh the page later.</span></div>';
