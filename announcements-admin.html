@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b72"><title>Notice Management | GSS Kugiji</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#123b72;--green:#17834b;--ink:#172b43;--muted:#68798e;--line:#e2e9f0}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font-family:"DM Sans",Arial,sans-serif}
+.top{background:#0b2b52;color:white;padding:13px 20px}.topin,main{max-width:1050px;margin:auto}.topin{display:flex;justify-content:space-between;gap:12px;font-size:11px}
+main{padding:24px 16px 55px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font:800 15px Manrope;color:var(--navy)}.brand small{display:block;color:var(--green);font:800 10px "DM Sans"}
+a{color:var(--navy);font-weight:800;text-decoration:none}.panel{background:white;border:1px solid var(--line);border-radius:11px;padding:20px;margin-bottom:16px;box-shadow:0 5px 20px #19395c08}
+h1,h2{font-family:Manrope;color:var(--navy);margin:0 0 7px}h1{font-size:24px}h2{font-size:17px}
+.muted{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 15px}
+.field{margin-bottom:13px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:#40556d}
+.field input,.field textarea,.field select{width:100%;border:1px solid #d7e0e9;border-radius:7px;padding:11px;background:#fbfcfe;font:13px "DM Sans";color:var(--ink)}
+.field textarea{min-height:130px;resize:vertical;line-height:1.55}.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #b7d7c3;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:7px;background:var(--green);color:#fff;padding:11px 16px;font-size:12px;font-weight:800;cursor:pointer}
+button.secondary{background:#edf2f7;color:var(--navy)}button.danger{background:#fff0f0;color:#992b2b}button:disabled{opacity:.55;cursor:wait}
+.msg{padding:11px 13px;border-radius:7px;background:#eef6ff;color:#244e79;font-size:12px;margin-top:12px;line-height:1.5}.msg.error{background:#fff0f0;color:#992b2b}.msg.success{background:#edf8f0;color:#176b3d}
+.hidden{display:none!important}.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+.notice-list{display:grid;gap:12px}.notice-item{border:1px solid var(--line);border-radius:9px;padding:15px;display:grid;gap:8px}
+.notice-item h3{margin:0;color:var(--navy);font:800 15px Manrope}.notice-item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px;line-height:1.55}
+.meta{font-size:11px;color:var(--muted)}.status{display:inline-block;border-radius:20px;padding:5px 9px;background:#edf8f0;color:#176b3d;font-size:10px;font-weight:800}.status.draft{background:#fff6e6;color:#8a5a10}
+.attachment{font-size:12px;text-decoration:underline}.empty{padding:16px;background:#f7f9fc;border-radius:8px;color:var(--muted);font-size:12px}
+footer{text-align:center;color:#8795a5;font-size:10px;padding:20px}
+@media(max-width:620px){main{padding:18px 12px 40px}.panel{padding:15px}.grid{grid-template-columns:1fr}.topin{flex-direction:column;gap:4px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
+<main>
+<div class="head"><div class="brand">GOVERNMENT SECONDARY SCHOOL KUGIJI<small>NOTICE & ANNOUNCEMENT MANAGEMENT</small></div><div><a href="admin.html">← Back to Administration</a> &nbsp; | &nbsp; <a href="index.html#news">View public notices</a></div></div>
+<section id="loginPanel" class="panel" style="max-width:520px;margin:28px auto">
+<h1>Administrator sign in</h1><p class="muted">Only an authorised school administrator can create, publish, edit or delete notices.</p>
+<form id="loginForm"><div class="field"><label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+<button id="loginBtn" type="submit">Sign in</button></form><div id="loginMsg" class="msg hidden" role="status"></div></section>
+<div id="workspace" class="hidden">
+<section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h1>Manage school notices</h1><p class="muted">Create a notice at any time. Published notices appear automatically in the public website notice section.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div></section>
+<section class="panel"><h2 id="formTitle">Upload a new notice</h2><p class="muted">A title and message are required. You may also attach a PDF or image (maximum 15 MB).</p>
+<form id="noticeForm">
+<input id="noticeId" type="hidden">
+<div class="field"><label for="title">Notice title *</label><input id="title" maxlength="180" required placeholder="e.g. Resumption Date for Second Term"></div>
+<div class="field"><label for="message">Notice details *</label><textarea id="message" maxlength="10000" required placeholder="Write the full notice for students, parents and the school community…"></textarea></div>
+<div class="grid">
+<div class="field"><label for="audience">Who should see this notice?</label><select id="audience"><option value="all">Everyone (public website)</option><option value="students">Students only</option><option value="parents">Parents only</option><option value="staff">Staff only</option></select></div>
+<div class="field"><label for="attachment">Attach document / image (optional)</label><input id="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"></div>
+</div>
+<div class="field"><label><input id="publishNow" type="checkbox" checked style="width:auto;margin-right:7px"> Publish immediately</label></div>
+<div class="actions"><button id="saveBtn" type="submit">Save notice</button><button id="clearBtn" type="button" class="secondary">Clear form</button></div>
+</form><div id="formMsg" class="msg hidden" role="status"></div></section>
+<section class="panel"><div class="toolbar"><div><h2>All notices</h2><p class="muted" style="margin:4px 0 0">Edit, publish, unpublish or delete notices at any time.</p></div><button id="refreshBtn" type="button" class="secondary">Refresh list</button></div><div id="noticeList" class="notice-list"><div class="empty">Loading notices…</div></div><div id="listMsg" class="msg hidden" role="status"></div></section>
+</div>
+</main><footer>© 2026 GSS Kugiji · Self Help Is The Best</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);let notices=[];
+function show(el,message,type){el.textContent=message;el.className="msg "+(type||"");}
+function hide(el){el.classList.add("hidden");}
+async function requireAdmin(){
+ const {data:{user},error}=await db.auth.getUser();if(error||!user)throw new Error("Please sign in with an administrator account.");
+ const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).single();
+ if(profileError||profile?.role!=="admin"){await db.auth.signOut();throw new Error("This account does not have administrator permission.");}
+ return true;
+}
+function resetForm(){ $("noticeForm").reset();$("noticeId").value="";$("publishNow").checked=true;$("formTitle").textContent="Upload a new notice";$("saveBtn").textContent="Save notice";hide($("formMsg")); }
+async function loadNotices(){
+ $("noticeList").innerHTML='<div class="empty">Loading notices…</div>';
+ const {data,error}=await db.from("announcements").select("id,title,message,audience,published,created_at,attachment_url,attachment_name").order("created_at",{ascending:false}).limit(100);
+ if(error)throw error;notices=data||[];renderNotices();
+}
+function renderNotices(){
+ const root=$("noticeList");root.replaceChildren();
+ if(!notices.length){root.innerHTML='<div class="empty">No notices have been created yet. Use the form above to upload your first notice.</div>';return;}
+ notices.forEach(n=>{
+  const card=document.createElement("article");card.className="notice-item";
+  const heading=document.createElement("h3");heading.textContent=n.title;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=(n.audience==="all"?"Everyone":n.audience)+" · "+new Date(n.created_at).toLocaleString();
+  const status=document.createElement("span");status.className="status"+(n.published?"":" draft");status.textContent=n.published?"PUBLISHED":"DRAFT / UNPUBLISHED";
+  const message=document.createElement("p");message.textContent=n.message;
+  card.append(heading,meta,status,message);
+  if(n.attachment_url){const a=document.createElement("a");a.className="attachment";a.href=n.attachment_url;a.target="_blank";a.rel="noopener";a.textContent="Open attachment"+(n.attachment_name?" · "+n.attachment_name:"");card.append(a);}
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>editNotice(n));
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=n.published?"Unpublish":"Publish";toggle.addEventListener("click",()=>toggleNotice(n));
+  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete";del.addEventListener("click",()=>deleteNotice(n));
+  actions.append(edit,toggle,del);card.append(actions);root.append(card);
+ });
+}
+function editNotice(n){$("noticeId").value=n.id;$("title").value=n.title;$("message").value=n.message;$("audience").value=n.audience;$("publishNow").checked=n.published;$("formTitle").textContent="Edit notice";$("saveBtn").textContent="Update notice";hide($("formMsg"));window.scrollTo({top:0,behavior:"smooth"});}
+function safeFileName(name){return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"-").replace(/-+/g,"-").slice(-100)||"notice-file";}
+async function uploadAttachment(file){
+ const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
+ if(!allowed.includes(file.type))throw new Error("Only PDF, JPG, PNG or WEBP files are allowed.");
+ if(file.size>15*1024*1024)throw new Error("The attachment must be 15 MB or smaller.");
+ const path=crypto.randomUUID()+"-"+safeFileName(file.name);
+ const {error}=await db.storage.from("school-notices").upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw error;
+ const {data}=db.storage.from("school-notices").getPublicUrl(path);
+ return {url:data.publicUrl,name:file.name,path};
+}
+$("noticeForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("saveBtn").disabled=true;hide($("formMsg"));
+ let uploadedPath=null;
+ try{
+  await requireAdmin();
+  const id=$("noticeId").value||null;
+  const record={title:$("title").value.trim(),message:$("message").value.trim(),audience:$("audience").value,published:$("publishNow").checked};
+  if(!record.title||!record.message)throw new Error("Enter both the notice title and details.");
+  const file=$("attachment").files[0];
+  if(file){const uploaded=await uploadAttachment(file);uploadedPath=uploaded.path;record.attachment_url=uploaded.url;record.attachment_name=uploaded.name;}
+  let query;
+  if(id)query=await db.from("announcements").update(record).eq("id",id);
+  else query=await db.from("announcements").insert(record);
+  if(query.error)throw query.error;
+  show($("formMsg"),id?"Notice updated successfully.":"Notice saved successfully.", "success");
+  resetForm();show($("formMsg"),id?"Notice updated successfully.":"Notice saved successfully.","success");
+  await loadNotices();
+ }catch(error){
+  if(uploadedPath)await db.storage.from("school-notices").remove([uploadedPath]);
+  show($("formMsg"),error.message||"Could not save the notice.","error");
+ }finally{$("saveBtn").disabled=false;}
+});
+async function toggleNotice(n){
+ try{const {error}=await db.from("announcements").update({published:!n.published}).eq("id",n.id);if(error)throw error;await loadNotices();show($("listMsg"),n.published?"Notice unpublished.":"Notice published on the public website.","success");}
+ catch(e){show($("listMsg"),e.message,"error");}
+}
+async function deleteNotice(n){
+ if(!confirm("Delete this notice permanently?"))return;
+ try{
+  const {error}=await db.from("announcements").delete().eq("id",n.id);if(error)throw error;
+  if(n.attachment_url){const marker="/storage/v1/object/public/school-notices/";const i=n.attachment_url.indexOf(marker);if(i>=0){const path=decodeURIComponent(n.attachment_url.slice(i+marker.length));await db.storage.from("school-notices").remove([path]);}}
+  await loadNotices();show($("listMsg"),"Notice deleted.","success");
+ }catch(e){show($("listMsg"),e.message,"error");}
+}
+$("clearBtn").addEventListener("click",resetForm);
+$("refreshBtn").addEventListener("click",async()=>{try{await loadNotices();hide($("listMsg"));}catch(e){show($("listMsg"),e.message,"error");}});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("loginBtn").disabled=true;
+ try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await startWorkspace();}
+ catch(error){show($("loginMsg"),error.message,"error");}
+ finally{$("loginBtn").disabled=false;}
+});
+async function startWorkspace(){await requireAdmin();await loadNotices();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");}
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
+</script>
+</body></html>
