@@ -338,6 +338,7 @@ function addField(parent, label, val) {
   const strong=document.createElement("strong"); strong.textContent=safeValue(val);
   box.append(small,strong); parent.append(box);
 }
+function ordinalPosition(value) { const n=Number(value),m=n%100,s=m>=11&&m<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'); return n+s; }
 function escapeHTML(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -405,7 +406,7 @@ function renderStudentQr(student) {
     alert("The QR code is not ready yet. Please wait a moment and try again.");
   };
 }
-function printTermReport(student,className,period,rows) {
+function printTermReport(student,className,period,rows,positionText) {
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
   const parts=period.split(" | ");
   const total=rows.reduce((n,r)=>n+(Number(r.ca_score)||0)+(Number(r.exam_score)||0),0);
@@ -420,11 +421,12 @@ function printTermReport(student,className,period,rows) {
     "<div><b>Admission No.:</b> ",escapeHTML(student.admission_number),"</div>",
     "<div><b>Class:</b> ",escapeHTML(className),"</div>",
     "<div><b>Academic year:</b> ",escapeHTML(parts[0]||""),"</div>",
-    "<div><b>Term:</b> ",escapeHTML(parts[1]||""),"</div></div>",
+    "<div><b>Term:</b> ",escapeHTML(parts[1]||""),"</div>",
+    "<div><b>Class position:</b> ",escapeHTML(positionText||"Not available"),"</div></div>",
     "<table><thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead><tbody>",
     body,"</tbody></table>",
     "<p class='summary'>Subjects: ",String(rows.length)," - Total: ",total.toFixed(1),
-    " - Average: ",(rows.length?total/rows.length:0).toFixed(1),"%</p>",
+    " - Average: ",(rows.length?total/rows.length:0).toFixed(1),"% · Class position: ",escapeHTML(positionText||"Not available"),"</p>",
     "<p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p>",
     "<\/body><\/html>"
   ].join("");
@@ -504,7 +506,7 @@ async function loadDashboard() {
   if(!results || !results.length){resultsBox.textContent="No examination results have been published to your account yet.";reportsBox.textContent="No report card is available yet. Check again after the school publishes your results.";return;}
   const groups={};
   results.forEach(row=>{const key=String(row.academic_year||"Academic year not set")+" | "+String(row.term||"Term not set");(groups[key] ||= []).push(row);});
-  Object.entries(groups).forEach(([period,rows])=>{
+  for (const [period,rows] of Object.entries(groups)) {
     const heading=document.createElement("h3");heading.textContent=period;heading.style.cssText="font:700 13px Manrope;color:#123b72;margin:14px 0 7px";
     const wrap=document.createElement("div");wrap.className="table-wrap";
     const table=document.createElement("table");
@@ -512,13 +514,17 @@ async function loadDashboard() {
     const tbody=document.createElement("tbody");let total=0;
     rows.forEach(row=>{const ca=Number(row.ca_score)||0,exam=Number(row.exam_score)||0,sum=ca+exam;total+=sum;const tr=document.createElement("tr");[row.subject||"—",ca.toFixed(1),exam.toFixed(1),sum.toFixed(1),row.teacher_comment||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=String(v);tr.append(td);});tbody.append(tr);});
     table.append(tbody);wrap.append(table);const average=total/rows.length;
-    const summary=document.createElement("p");summary.style.cssText="font-size:11px;color:#40556d;font-weight:700";summary.textContent="Subjects: "+rows.length+" · Total: "+total.toFixed(1)+" · Average: "+average.toFixed(1)+"%";
+    const [positionYear,positionTerm]=period.split(" | ");
+    let positionText="Not available";
+    const {data:positionRows,error:positionError}=await db.rpc("get_my_class_position",{p_academic_year:positionYear,p_term:positionTerm});
+    if(!positionError&&positionRows?.length&&positionRows[0]?.class_position)positionText=ordinalPosition(positionRows[0].class_position);
+    const summary=document.createElement("p");summary.style.cssText="font-size:11px;color:#40556d;font-weight:700";summary.textContent="Subjects: "+rows.length+" · Total: "+total.toFixed(1)+" · Average: "+average.toFixed(1)+"% · Class position: "+positionText;
     resultsBox.append(heading,wrap,summary);
     const report=document.createElement("div");report.className="field";report.style.marginBottom="8px";
-    const label=document.createElement("strong");label.textContent=period+" — Average "+average.toFixed(1)+"%";
-    const button=document.createElement("button");button.type="button";button.textContent="Print / Save PDF";button.style.marginTop="9px";button.addEventListener("click",()=>printTermReport(student,className,period,rows));
+    const label=document.createElement("strong");label.textContent=period+" — Average "+average.toFixed(1)+"% · Class position: "+positionText;
+    const button=document.createElement("button");button.type="button";button.textContent="Print / Save PDF";button.style.marginTop="9px";button.addEventListener("click",()=>printTermReport(student,className,period,rows,positionText));
     report.append(label,button);reportsBox.append(report);
-  });
+  }
 }
 async function loadAdmissionLetter(student){
  const panel=$("admissionLetterContent");
