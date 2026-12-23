@@ -518,10 +518,10 @@ async function loadDashboard() {
     let positionText="Not available";
     const {data:positionRows,error:positionError}=await db.rpc("get_my_class_position",{p_academic_year:positionYear,p_term:positionTerm});
     if(!positionError&&positionRows?.length&&positionRows[0]?.class_position)positionText=ordinalPosition(positionRows[0].class_position);
-    const summary=document.createElement("p");summary.style.cssText="font-size:11px;color:#40556d;font-weight:700";summary.textContent="Subjects: "+rows.length+" · Total: "+total.toFixed(1)+" · Average: "+average.toFixed(1)+"% · Class position: "+positionText;
+    const summary=document.createElement("p");summary.style.cssText="font-size:11px;color:#40556d;font-weight:700";summary.textContent="Subjects: "+rows.length+" · Total score: "+total.toFixed(1)+" · Average: "+average.toFixed(1)+"% · Class position: "+positionText;
     resultsBox.append(heading,wrap,summary);
     const report=document.createElement("div");report.className="field";report.style.marginBottom="8px";
-    const label=document.createElement("strong");label.textContent=period+" — Average "+average.toFixed(1)+"% · Class position: "+positionText;
+    const label=document.createElement("strong");label.textContent=period+" — Total score "+total.toFixed(1)+" · Average "+average.toFixed(1)+"% · Class position: "+positionText;
     const button=document.createElement("button");button.type="button";button.textContent="Print / Save PDF";button.style.marginTop="9px";button.addEventListener("click",()=>printTermReport(student,className,period,rows,positionText));
     report.append(label,button);reportsBox.append(report);
   }
