@@ -18,7 +18,7 @@
 <div class="actions"><button id="loadBtn" type="button">Load student results</button></div><div id="dataMsg" class="notice" role="status">Select a class and load results.</div></div>
 <div class="panel"><h2>Class results</h2><div class="tablewrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>Subjects recorded</th><th>Total score</th><th>Average</th><th>Class position</th><th>Report card</th></tr></thead><tbody id="resultRows"><tr><td colspan="7">No class selected.</td></tr></tbody></table></div></div>
 </section></main><footer>© 2026 Government Secondary School Kugiji · Self Help Is The Best</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="academic-settings.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
@@ -28,7 +28,7 @@ const $=id=>document.getElementById(id);let students=[],classes=[];
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function note(msg,error=false){$("dataMsg").textContent=msg;$("dataMsg").className="notice"+(error?" error":"");}
 async function verifyAdmin(){const {data:{user},error}=await db.auth.getUser();if(error||!user)throw new Error("Please sign in again.");const {data:p,error:pe}=await db.from("profiles").select("role").eq("id",user.id).single();if(pe||p?.role!=="admin"){await db.auth.signOut({scope:"local"});throw new Error("This account does not have administrator permission.");}}
-async function start(){await verifyAdmin();const {data,error}=await db.from("classes").select("id,class_name,arm,academic_year").order("class_name");if(error)throw error;classes=data||[];$("classSelect").innerHTML='<option value="">Select class</option>';classes.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.class_name+" "+(c.arm||"")+" · "+c.academic_year;$("classSelect").append(o);});$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");}
+async function start(){await verifyAdmin();const activeSettings=await window.GSSAcademicSettings.load(db);window.GSSAcademicSettings.applyDefaults(activeSettings);const {data,error}=await db.from("classes").select("id,class_name,arm,academic_year").order("class_name");if(error)throw error;classes=data||[];$("classSelect").innerHTML='<option value="">Select class</option>';classes.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.class_name+" "+(c.arm||"")+" · "+c.academic_year;$("classSelect").append(o);});$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;$("loginMsg").classList.add("hidden");try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").classList.remove("hidden");}finally{$("loginBtn").disabled=false;}});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 $("loadBtn").addEventListener("click",loadResults);
