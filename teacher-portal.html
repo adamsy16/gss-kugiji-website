@@ -143,10 +143,13 @@ function setupResultSelectors(){
 }
 function updateResultSubjects(){
  const classId=$("resultClass").value;
- const subjects=[...new Map(assignments.filter(a=>String(a.class_id)===classId).map(a=>[String(a.subject_id),{id:String(a.subject_id),name:a.subjects?.subject_name||"Subject"}])).values()];
- $("resultSubject").innerHTML='<option value="">Select subject</option>'+subjects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
- $("resultSubject").disabled=!classId;
+ const subjectSelect=$("resultSubject");
+ const subjects=[...new Map(assignments.filter(a=>String(a.class_id)===classId).map(a=>[String(a.subject_id),{id:String(a.subject_id),name:a.subjects?.subject_name||"Subject"}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+ subjectSelect.innerHTML='<option value="">'+(classId?(subjects.length?'Select subject':'No subjects assigned to this class'):'Select class first')+'</option>'+subjects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ subjectSelect.disabled=!classId||!subjects.length;
  resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Select a subject, academic year and term, then load students.</td></tr>';
+ if(classId&&!subjects.length)message("resultsMsg","No subjects are assigned to this class. Contact the administrator to assign subjects.","error");
+ else message("resultsMsg","");
 }
 async function signIn(e){e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}}
 $("loginForm").addEventListener("submit",signIn);
@@ -180,6 +183,14 @@ async function start(){
   const {data:a,error:ae}=await db.from("teacher_assignments").select("id,class_id,subject_id,academic_year,classes(class_name,arm),subjects(subject_name)").eq("teacher_id",t.id).order("academic_year",{ascending:false});
   if(ae)throw new Error("Could not load your teaching assignments: "+ae.message);
   assignments=a||[];
+  // Fetch assigned subject names directly so the selector does not depend on a nested relationship.
+  const assignedSubjectIds=[...new Set(assignments.map(x=>String(x.subject_id)).filter(Boolean))];
+  if(assignedSubjectIds.length){
+   const {data:subjectRows,error:subjectError}=await db.from("subjects").select("id,subject_name").in("id",assignedSubjectIds).order("subject_name");
+   if(subjectError)throw new Error("Could not load your assigned subjects: "+subjectError.message);
+   const subjectNames=new Map((subjectRows||[]).map(x=>[String(x.id),x.subject_name]));
+   assignments=assignments.map(x=>({...x,subjects:{...(x.subjects||{}),subject_name:subjectNames.get(String(x.subject_id))||x.subjects?.subject_name||"Subject"}}));
+  }
  }
  $("teacherName").textContent=p.full_name||(isAdmin?"School Administrator":"Teacher");
  $("teacherMeta").textContent=(isAdmin?"Administrator access":"Staff ID: "+staffId)+(qualification?" · "+qualification:"");
