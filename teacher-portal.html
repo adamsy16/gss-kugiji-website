@@ -68,6 +68,9 @@ td input,td select{font-size:13px}
  .toolbar{align-items:stretch}
  .toolbar>div{min-width:100%;width:100%}
  input,select,textarea{min-height:46px}
+/* Keep the examination subject dropdown directly tappable on phones. */
+#resultSubject{display:block!important;width:100%;min-height:48px;position:relative;z-index:5;pointer-events:auto!important;touch-action:manipulation;opacity:1!important;visibility:visible!important;-webkit-appearance:menulist;appearance:menulist}
+#resultSubject:disabled{opacity:1!important;cursor:pointer}
  .actions{gap:8px}
  .actions button,.actions .button{flex:1 1 100%;width:100%;min-height:44px}
  .section-head{align-items:flex-start}
@@ -142,13 +145,15 @@ function setupResultSelectors(){
  if(activeAcademicSettings?.term&&["First Term","Second Term","Third Term"].includes(activeAcademicSettings.term))$("term").value=activeAcademicSettings.term;
 }
 function updateResultSubjects(){
- const classId=$("resultClass").value;
+ const classId=String($("resultClass").value||"");
  const subjectSelect=$("resultSubject");
- const subjects=[...new Map(assignments.filter(a=>String(a.class_id)===classId).map(a=>[String(a.subject_id),{id:String(a.subject_id),name:a.subjects?.subject_name||"Subject"}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
- subjectSelect.innerHTML='<option value="">'+(classId?(subjects.length?'Select subject':'No subjects assigned to this class'):'Select class first')+'</option>'+subjects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ const classAssignments=assignments.filter(a=>String(a.class_id)===classId&&a.subject_id);
+ const subjects=[...new Map(classAssignments.map(a=>[String(a.subject_id),{id:String(a.subject_id),name:String(a.subjects?.subject_name||"").trim()}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
  subjectSelect.disabled=false;
+ subjectSelect.innerHTML='<option value="">'+(classId?(subjects.length?'Choose a subject':'No subjects assigned'):'Choose a class first')+'</option>'+subjects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||"Subject")+'</option>').join("");
+ subjectSelect.value="";
  resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Select a subject, academic year and term, then load students.</td></tr>';
- if(classId&&!subjects.length)message("resultsMsg","No subjects are assigned to this class. Contact the administrator to assign subjects.","error");
+ if(classId&&!subjects.length)message("resultsMsg","No subjects are assigned to this class yet. Ask the administrator to assign subjects.","error");
  else message("resultsMsg","");
 }
 async function signIn(e){e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}}
