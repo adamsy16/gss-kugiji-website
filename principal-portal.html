@@ -36,6 +36,29 @@ label{display:block;font-size:11px;font-weight:700;color:#40556d;margin:0 0 5px}
 <div id="reportMsg" class="status" role="status">Loading staff attendance…</div></div>
 <div class="panel"><h2>Teacher attendance register</h2><p class="sub">Verify each teacher's check-in. If a teacher has not checked in, the principal can record the teacher as absent or excused.</p>
 <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Staff ID</th><th>Check-in time</th><th>Current status</th><th>Principal decision</th><th>Action</th></tr></thead><tbody id="staffRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
+
+<div class="panel">
+ <span class="eyebrow">SCHOOL-WIDE OVERVIEW</span><h2>School performance dashboard</h2>
+ <p class="sub" id="overviewSession">Loading current academic session…</p>
+ <div class="stats">
+  <div class="stat"><small>STUDENTS</small><strong id="studentTotal">—</strong></div>
+  <div class="stat"><small>ACTIVE TEACHERS</small><strong id="teacherTotal">—</strong></div>
+  <div class="stat"><small>CLASSES</small><strong id="classTotal">—</strong></div>
+  <div class="stat"><small>ADMISSION APPLICATIONS</small><strong id="admissionTotal">—</strong></div>
+  <div class="stat"><small>RESULT RECORDS</small><strong id="resultTotal">—</strong></div>
+  <div class="stat"><small>ATTENDANCE RECORDS</small><strong id="studentAttendanceTotal">—</strong></div>
+  <div class="stat"><small>PAYMENTS RECORDED</small><strong id="paymentTotal">—</strong></div>
+  <div class="stat"><small>TOTAL AMOUNT RECEIVED</small><strong id="paymentSum">—</strong></div>
+ </div>
+ <div class="actions"><button id="overviewRefreshBtn" class="secondary" type="button">Refresh school overview</button></div>
+ <div id="overviewMsg" class="status" role="status">School overview will load after sign-in.</div>
+</div>
+<div class="panel"><h2>Student and class register</h2><p class="sub">Read-only school records. Student personal details are not displayed here.</p><div class="tablewrap"><table><thead><tr><th>Class</th><th>Arm</th><th>Academic year</th><th>Enrolled students</th></tr></thead><tbody id="classOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Admission monitoring</h2><p class="sub">Track application activity and admission progress. Decisions remain with authorised administrators.</p><div class="tablewrap"><table><thead><tr><th>Application no.</th><th>Applied class</th><th>Session</th><th>Status</th><th>Date received</th></tr></thead><tbody id="admissionOverviewRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Examination results review</h2><p class="sub">Review result records and term coverage. This section is read-only; it does not approve, edit or publish results.</p><div class="tablewrap"><table><thead><tr><th>Academic year</th><th>Term</th><th>Subject</th><th>Records</th></tr></thead><tbody id="resultOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Student attendance monitoring</h2><p class="sub">Summary of attendance records already entered by authorised staff.</p><div class="tablewrap"><table><thead><tr><th>Attendance status</th><th>Number of records</th></tr></thead><tbody id="attendanceOverviewRows"><tr><td colspan="2">Loading…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>School-fees and payment report</h2><p class="sub">Read-only summary of fee schedules and recorded payments. For individual receipts or corrections, use the administrator.</p><div class="tablewrap"><table><thead><tr><th>Academic year</th><th>Term</th><th>Fee items</th><th>Scheduled total</th></tr></thead><tbody id="feeOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>School announcements</h2><p class="sub">View notices published to the school community.</p><div class="tablewrap"><table><thead><tr><th>Notice</th><th>Audience</th><th>Published</th><th>Date</th></tr></thead><tbody id="noticeOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
 </section>
 </main><footer class="foot">© 2026 GSS Kugiji · Self Help Is The Best</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -105,7 +128,53 @@ async function saveDecision(teacher,record,select,button){
   await loadRegister();
  }catch(e){note("reportMsg",e.message||"Could not save attendance decision.","error");button.disabled=false;}
 }
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await loadRegister();}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
+
+const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{maximumFractionDigits:2});
+function putRows(id,rows,empty,cols){const body=$(id);body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.textContent=empty;tr.append(td);body.append(tr);return;}rows.forEach(row=>{const tr=document.createElement("tr");row.forEach(v=>{const td=document.createElement("td");td.textContent=String(v??"—");tr.append(td);});body.append(tr);});}
+async function loadOverview(){
+ note("overviewMsg","Loading school records…");
+ try{
+  const names=["students","teachers","classes","admission_applications","results","attendance","student_payments","fee_items","announcements","academic_settings"];
+  const queries=[
+   db.from("students").select("id,class_id,status").limit(5000),
+   db.from("teachers").select("id,status").limit(1000),
+   db.from("classes").select("id,class_name,arm,academic_year").limit(500),
+   db.from("admission_applications").select("application_number,class_applied_for,academic_session,status,created_at").order("created_at",{ascending:false}).limit(15),
+   db.from("results").select("id,academic_year,term,subject").limit(5000),
+   db.from("attendance").select("id,status,attendance_date").limit(5000),
+   db.from("student_payments").select("id,amount_paid,payment_date").limit(5000),
+   db.from("fee_items").select("id,fee_name,amount,academic_year,term,is_active").limit(2000),
+   db.from("announcements").select("id,title,audience,published,created_at").eq("published",true).order("created_at",{ascending:false}).limit(12),
+   db.from("academic_settings").select("academic_year,term,term_start_date,term_end_date").eq("id",true).maybeSingle()
+  ];
+  const results=await Promise.all(queries);
+  for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(names[i]+": "+results[i].error.message);}
+  const [students,teachers,classes,apps,resultRows,att,payments,fees,notices,settings]=results.map(x=>x.data||[]);
+  $("studentTotal").textContent=students.length;
+  $("teacherTotal").textContent=teachers.filter(x=>x.status==="active").length;
+  $("classTotal").textContent=classes.length;
+  $("admissionTotal").textContent=apps.length;
+  $("resultTotal").textContent=resultRows.length;
+  $("studentAttendanceTotal").textContent=att.length;
+  $("paymentTotal").textContent=payments.length;
+  $("paymentSum").textContent=money(payments.reduce((s,x)=>s+Number(x.amount_paid||0),0));
+  $("overviewSession").textContent=settings?("Current session: "+settings.academic_year+" · "+settings.term+(settings.term_start_date?" · Opens "+settings.term_start_date:"")+(settings.term_end_date?" · Closes "+settings.term_end_date:"")):"Academic session has not been configured.";
+  const classRows=classes.map(cl=>[cl.class_name,cl.arm||"—",cl.academic_year||"—",students.filter(s=>s.class_id===cl.id&&s.status==="active").length]);
+  putRows("classOverviewRows",classRows,"No class records found.",4);
+  putRows("admissionOverviewRows",apps.map(x=>[x.application_number,x.class_applied_for,x.academic_session,x.status,x.created_at?new Date(x.created_at).toLocaleDateString():"—"]),"No applications found.",5);
+  const resultGroups={};resultRows.forEach(x=>{const k=[x.academic_year,x.term,x.subject].join("|");resultGroups[k]=(resultGroups[k]||0)+1;});
+  putRows("resultOverviewRows",Object.entries(resultGroups).slice(0,30).map(([k,n])=>[...k.split("|"),n]),"No examination records found.",4);
+  const attGroups={};att.forEach(x=>{const k=x.status||"Unspecified";attGroups[k]=(attGroups[k]||0)+1;});
+  putRows("attendanceOverviewRows",Object.entries(attGroups).map(([k,n])=>[k,n]),"No student attendance records found.",2);
+  const feeGroups={};fees.filter(x=>x.is_active).forEach(x=>{const k=[x.academic_year,x.term].join("|");if(!feeGroups[k])feeGroups[k]={count:0,total:0};feeGroups[k].count++;feeGroups[k].total+=Number(x.amount||0);});
+  putRows("feeOverviewRows",Object.entries(feeGroups).map(([k,v])=>[...k.split("|"),v.count,money(v.total)]),"No active fee schedules found.",4);
+  putRows("noticeOverviewRows",notices.map(x=>[x.title,x.audience,x.published?"Published":"Draft",x.created_at?new Date(x.created_at).toLocaleDateString():"—"]),"No published announcements.",4);
+  note("overviewMsg","School overview refreshed successfully. All sections are read-only.","success");
+ }catch(e){note("overviewMsg","Some school reports could not load: "+(e.message||"Please contact the administrator."),"error");}
+}
+$("overviewRefreshBtn").addEventListener("click",loadOverview);
+
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadRegister(),loadOverview()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
 $("attendanceDate").value=schoolDate();
 $("attendanceDate").addEventListener("change",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
 $("refreshBtn").addEventListener("click",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
