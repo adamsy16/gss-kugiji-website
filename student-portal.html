@@ -246,7 +246,7 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 <section id="dashboard" class="hidden"><div id="firstLoginPasswordPanel" class="panel login hidden"><h2>Set your private password</h2><p class="sub">Welcome to GSS Kugiji. Your first-name password is temporary. Create a private password of at least 8 characters before continuing to your dashboard.</p><form id="firstLoginPasswordForm"><label for="firstLoginNewPassword">New password</label><input id="firstLoginNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="firstLoginConfirmPassword">Confirm new password</label><input id="firstLoginConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><div class="actions"><button id="saveFirstLoginPassword" type="submit">Save new password</button></div></form><div id="firstLoginPasswordMessage" class="notice hidden" role="status"></div><button id="firstLoginLogout" type="button" class="secondary">Sign out</button></div><div class="dash" id="studentDashboardLayout">
 <aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#timetable">Class Timetable</a><a href="#attendance">My Attendance</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#schoolFees">School Fees</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
 <div class="content">
-<div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
+<div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p><p id="activeTermBanner" class="sub" style="font-weight:800;color:#17834b">Loading current school term…</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
 <div class="tiles"><div class="tile"><small>STUDENT ID</small><strong id="studentId">—</strong></div><div class="tile"><small>CLASS</small><strong id="studentClass">—</strong></div><div class="tile"><small>SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 <section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div class="passport-box"><div id="passportPreview" class="passport-placeholder">Passport photograph<br>not uploaded</div><div class="passport-actions"><strong style="color:#123b72;font-size:13px">Passport photograph</strong><p>Upload a clear JPG, PNG or WEBP photo. Maximum file size: 2 MB.</p><input id="passportInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button id="passportUploadButton" type="button">Upload passport</button></div><div id="passportMessage" class="notice hidden" role="status"></div></div></div><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
 <section id="studentQrPanel" class="panel section"><h2>My Student QR Code</h2><p class="sub">Show this QR code to an authorised teacher for attendance check-in. Keep your student admission number private.</p><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div id="studentQrCode" style="width:190px;min-height:190px;display:grid;place-items:center;background:#fff;border:1px solid #e4ebf2;border-radius:10px;padding:12px"><span class="empty">Your QR code will appear here after sign-in.</span></div><div><strong id="studentQrAdmission" style="color:#123b72"></strong><p class="sub">Present the QR code at the school attendance desk or to your class teacher.</p><button id="downloadStudentQr" type="button" class="secondary">Download QR code</button></div></div></section>
@@ -263,6 +263,7 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2.120.1"></script>
+<script src="academic-settings.js"></script>
 <script>
 (function(){
   var el=document.getElementById("portalDiagnostic");
@@ -290,6 +291,7 @@ const configured = SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.leng
 const $ = id => document.getElementById(id);
 let db = null;
 let mustChangePassword = false;
+let activeAcademicSettings = null;
 if (configured) {
   try {
     db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
@@ -453,6 +455,7 @@ async function loadMyClassTimetable(classId,academicYear){
  if(!classId){box.textContent="Your class placement has not yet been entered by the school.";return;}
  let query=db.from("class_timetables").select("day_of_week,period_number,start_time,end_time,subject_name,teacher_name,room,academic_year,term").eq("class_id",classId).eq("published",true);
  if(academicYear)query=query.eq("academic_year",academicYear);
+ if(activeAcademicSettings?.term)query=query.eq("term",activeAcademicSettings.term);
  const {data,error}=await query;
  if(error){box.textContent="Your class timetable is not available at the moment. Please contact the school office.";return;}
  if(!data||!data.length){box.textContent="No published timetable is available for your class yet.";return;}
@@ -472,6 +475,8 @@ async function loadDashboard() {
   if(userError || !user) throw new Error("Your session has expired. Please sign in again.");
   const {data:profile,error:profileError}=await db.from("profiles").select("full_name,role,student_record_id").eq("id",user.id).single();
   if(profileError || !profile || profile.role!=="student" || !profile.student_record_id) throw new Error("Your student account is not linked to an approved school record. Contact the school administrator.");
+  activeAcademicSettings=await window.GSSAcademicSettings.load(db);
+  $("activeTermBanner").textContent="Current academic session: "+activeAcademicSettings.academic_year+" · "+activeAcademicSettings.term;
   const {data:student,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,date_of_birth,email,phone,nationality,nin,guardian_name,guardian_phone,address,status,class_id,passport_url,admission_letter_path").eq("id",profile.student_record_id).single();
   if(studentError || !student) throw new Error("Your student biodata could not be loaded. Please contact the school.");
   renderStudentQr(student);
