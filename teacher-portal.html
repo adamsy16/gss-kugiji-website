@@ -119,12 +119,13 @@ td input,td select{font-size:13px}
 </section></main>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="academic-settings.js"></script>
 <script>
 "use strict";
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[],isAdmin=false;
+const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[],isAdmin=false,activeAcademicSettings=null;
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="status "+type;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function selected(){return assignments.find(a=>a.id===$("assignment").value);}
@@ -138,6 +139,8 @@ async function start(){
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",u.id).single();
  if(pe)throw new Error("Could not verify your school account: "+pe.message);
  if(!p||!["teacher","admin"].includes(p.role))throw new Error("This account is not authorised for the Teacher Portal.");
+ activeAcademicSettings=await window.GSSAcademicSettings.load(db);
+ window.GSSAcademicSettings.applyDefaults(activeAcademicSettings);
  let staffId="GSS-STAFF",qualification="";
  if(p.role==="admin"){
   isAdmin=true;
@@ -147,7 +150,7 @@ async function start(){
   ]);
   if(ce)throw new Error("Could not load school classes: "+ce.message);
   if(se)throw new Error("Could not load school subjects: "+se.message);
-  const year="2026/2027";
+  const year=activeAcademicSettings.academic_year;
   assignments=[];for(const c of (classes||[])){for(const sub of (subjects||[])){assignments.push({id:"admin:"+c.id+":"+sub.id,class_id:c.id,subject_id:sub.id,academic_year:year,classes:{class_name:c.class_name,arm:c.arm},subjects:{subject_name:sub.subject_name}});}}
   staffId="GSS-ADMIN-001";
  }else{
@@ -235,7 +238,7 @@ async function loadStudents(){
  const a=selected();students=[];$("attendanceRows").replaceChildren();$("resultRows").replaceChildren();
  if(!a){$("attendanceRows").innerHTML='<tr><td colspan="3">Select an assignment to load students.</td></tr>';$("resultRows").innerHTML='<tr><td colspan="5">Select an assignment to load students.</td></tr>';return;}
  const {data,error}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",a.class_id).eq("status","active").order("surname");
- if(error)throw error;students=data||[];$("studentCount").textContent=students.length;$("academicYear").value=a.academic_year;$("resultYear").value=a.academic_year;
+ if(error)throw error;students=data||[];$("studentCount").textContent=students.length;$("academicYear").value=a.academic_year;$("resultYear").value=activeAcademicSettings?.academic_year||a.academic_year;
  const date=$("attendanceDate").value;
  let existing={};if(date){const {data:att,error:attErr}=await db.from("attendance").select("student_id,status").eq("attendance_date",date).in("student_id",students.map(s=>s.id));if(attErr)throw attErr;(att||[]).forEach(x=>existing[x.student_id]=x.status);}
  $("attendanceRows").innerHTML=students.map(s=>'<tr data-student="'+esc(s.id)+'"><td>'+esc(s.admission_number)+'</td><td>'+esc([s.first_name,s.middle_name,s.surname].filter(Boolean).join(" "))+'</td><td><select class="att"><option value="present" '+(existing[s.id]==="present"?"selected":"")+'>Present</option><option value="absent" '+(existing[s.id]==="absent"?"selected":"")+'>Absent</option><option value="late" '+(existing[s.id]==="late"?"selected":"")+'>Late</option><option value="excused" '+(existing[s.id]==="excused"?"selected":"")+'>Excused</option></select></td></tr>').join("")||'<tr><td colspan="3">No active students found in this class.</td></tr>';
