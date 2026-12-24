@@ -105,22 +105,22 @@ td input,td select{font-size:13px}
 <div id="staffAttendancePanel" class="panel hidden"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div><div class="tile"><small>STUDENTS IN SELECTED CLASS</small><strong id="studentCount">0</strong></div></div>
-<div class="toolbar"><div><label for="assignment">Assigned class and subject</label><select id="assignment"><option value="">Select your assignment</option></select></div><div><label for="academicYear">Academic year</label><input id="academicYear" readonly></div></div><div id="assignmentMsg" class="status"></div></div>
-<div class="panel"><div class="section-head"><div><h2>Class attendance</h2><p class="sub">Mark attendance for students in the selected assigned class.</p></div></div>
-<div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div></div>
+</div>
+<div class="panel"><div class="section-head"><div><h2>Class attendance</h2><p class="sub">First select the class and subject assigned to you, then mark attendance for that class.</p></div></div>
+<div class="toolbar"><div><label for="assignment">Select assigned class and subject</label><select id="assignment"><option value="">Choose your class and subject</option></select></div><div><label for="academicYear">Academic year</label><input id="academicYear" readonly></div><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div></div><div id="assignmentMsg" class="status"></div>
 <div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>Attendance</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="3">Select an assignment to load students.</td></tr></tbody></table></div>
 <div class="actions"><button id="saveAttendance" type="button">Save attendance</button></div><div id="attendanceMsg" class="status" role="status"></div></div>
 <div class="panel" id="qrAttendancePanel"><div class="section-head"><div><h2>QR Code Attendance Scanner</h2><p class="sub">Scan a student's personal GSS QR code to mark them present for the selected date. Camera access requires HTTPS and your permission.</p></div></div><div id="qr-reader" style="width:100%;max-width:520px;margin:10px auto;background:#f7f9fc;border:1px solid #e4ebf2;border-radius:10px;overflow:hidden"></div><div class="actions"><button id="startQrScanner" type="button">Start camera scanner</button><button id="stopQrScanner" class="secondary" type="button" disabled>Stop scanner</button></div><div id="qrScanMessage" class="status" role="status">Select an assigned class before scanning. Each student can be recorded once per day.</div></div>
-<div class="panel"><div class="section-head"><div><h2>Examination results</h2><p class="sub">Enter continuous assessment (0–40) and examination score (0–60) for the selected subject.</p></div></div>
+<div class="panel"><div class="section-head"><div><h2>Upload Examination Results</h2><p class="sub">Follow the steps below: select your class, subject, academic year and school term. Then load the students, enter their scores and save the results.</p></div></div>
 <div class="two">
-<div><label for="resultClass">Select class</label><select id="resultClass"><option value="">Select class</option></select></div>
-<div><label for="resultSubject">Select subject</label><select id="resultSubject" disabled><option value="">Select subject</option></select></div>
-<div><label for="resultYear">Academic year</label><select id="resultYear"><option value="">Select academic year</option></select></div>
-<div><label for="term">School term</label><select id="term"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+<div><label for="resultClass">Step 1: Select class</label><select id="resultClass"><option value="">Select class</option></select></div>
+<div><label for="resultSubject">Step 2: Select subject</label><select id="resultSubject" disabled><option value="">Select subject</option></select></div>
+<div><label for="resultYear">Step 3: Academic year</label><select id="resultYear"><option value="">Select academic year</option></select></div>
+<div><label for="term">Step 4: School term</label><select id="term"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
 </div>
-<div class="actions"><button id="loadResultStudents" type="button">Load students</button></div>
+<div class="actions"><button id="loadResultStudents" type="button">Step 5: Load students</button></div>
 <div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>CA / 40</th><th>Exam / 60</th><th>Total</th></tr></thead><tbody id="resultRows"><tr><td colspan="5">Select class, subject, academic year and term, then load students.</td></tr></tbody></table></div>
-<div class="actions"><button id="saveResults" type="button">Save results</button></div><div id="resultsMsg" class="status" role="status"></div></div>
+<div class="actions"><button id="saveResults" type="button">Step 6: Save results</button></div><div id="resultsMsg" class="status" role="status"></div></div>
 </section></main>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
