@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Official school announcements and news from Government Secondary School Kugiji.">
+  <meta name="theme-color" content="#123b72">
+  <title>News & Announcements | Government Secondary School Kugiji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261224-news">
+  <style>
+    .news-page-main{min-height:65vh;padding:54px 0 80px;background:#f5f8fb}
+    .news-page-heading{margin-bottom:26px}
+    .news-page-heading h1{margin:8px 0;color:#172d46;font-size:clamp(30px,5vw,44px)}
+    .news-page-heading p{color:#60738a}
+    .notice-board-shell{margin-top:24px;border:1px solid #244b75;border-radius:16px;overflow:hidden;background:#102b4b;box-shadow:0 14px 38px rgba(18,59,114,.12)}
+    .notice-board-banner{display:flex;align-items:center;gap:14px;padding:19px 22px;background:#0b2340;color:#fff;border-bottom:1px solid #315578}
+    .notice-board-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(255,255,255,.35);border-radius:12px;font-size:23px}
+    .notice-board-banner h2{margin:0;color:#fff;font-size:18px;letter-spacing:.04em}
+    .notice-board-banner p{margin:4px 0 0;color:#d6e5f5;font-size:12px}
+    .notice-board-count{margin-left:auto;padding:6px 10px;border:1px solid rgba(255,255,255,.35);border-radius:30px;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+    .public-notices{display:block;padding:18px 22px;background:#102b4b;color:#f4f8fc}
+    .notice-board-entry{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid rgba(255,255,255,.18)}
+    .notice-board-entry:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+    .notice-entry-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:4px 0;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer;font:inherit}
+    .notice-entry-toggle h3{margin:5px 0 0;color:#fff;font-size:16px}
+    .notice-entry-toggle:hover h3,.notice-entry-toggle:focus-visible h3{text-decoration:underline}
+    .notice-open-label{flex:0 0 auto;color:#9ed0ff;font-size:12px;font-weight:800}
+    .notice-open-label::after{content:"＋";margin-left:6px}
+    .notice-board-entry.is-open .notice-open-label::after{content:"－"}
+    .notice-entry-content{padding:12px 0 2px}
+    .notice-entry-content[hidden]{display:none}
+    .notice-entry-content p{margin:0;color:#f4f8fc;white-space:pre-wrap;overflow-wrap:anywhere}
+    .notice-entry-attachment{display:inline-flex;margin-top:10px;color:#9ed0ff;font-weight:800;font-size:12px;text-decoration:underline}
+    .notice-loading,.notice-empty{padding:22px;background:#fff;border-radius:10px;color:#68798e}
+    .notice-empty{display:grid;gap:6px}
+    .notice-empty strong{color:#123b72}
+    .notice-board-foot{padding:12px 22px;background:#0b2340;border-top:1px solid #315578;color:#d2e0ef;font-size:11px;text-align:center}
+    .news-back-link{display:inline-block;margin-top:24px;color:#167a50;font-weight:800;text-decoration:none}
+    @media(max-width:600px){.public-notices{padding:16px}.notice-board-banner{padding:16px}.notice-board-count{font-size:10px}}
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="container topbar-inner"><span>Kugiji, Kaiama LGA, Kwara State, Nigeria</span><span class="topbar-motto">Self Help Is The Best</span></div></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="GSS Kugiji home">
+        <img class="school-crest" src="assets/gss-kugiji-badge.webp" alt="Official Government Secondary School Kugiji badge">
+        <span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="index.html#about">About</a><a href="academic-activities.html">Academics</a><a href="admission.html">Admissions</a><a href="student-portal.html">Student Portal</a><a href="admin.html">Administration</a><a class="active" href="news.html">News</a><a href="index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main class="news-page-main">
+    <div class="container">
+      <div class="news-page-heading"><span class="section-kicker">LATEST UPDATES</span><h1>News & Announcements</h1><p>Official announcements and updates from Government Secondary School Kugiji.</p></div>
+      <div class="notice-board-shell">
+        <div class="notice-board-banner"><span class="notice-board-icon" aria-hidden="true">▤</span><div><h2>GSS KUGIJI NOTICE BOARD</h2><p>Read school updates · Open attachments</p></div><span class="notice-board-count">PUBLIC</span></div>
+        <div id="publicNotices" class="public-notices" aria-live="polite"><p class="notice-loading">Loading the latest school notices…</p></div>
+        <div class="notice-board-foot">Official announcements from Government Secondary School Kugiji.</div>
+      </div>
+      <a class="news-back-link" href="index.html">← Back to school homepage</a>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container footer-main"><a class="brand footer-brand" href="index.html"><img class="school-crest" src="assets/gss-kugiji-badge.webp" alt="GSS Kugiji school badge"><span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><p>Self Help Is The Best</p></div><div class="container footer-bottom"><span>© <span id="currentYear">2026</span> Government Secondary School Kugiji. All rights reserved.</span><a href="index.html">Back to home ↑</a></div></footer>
+  <script src="script.js"></script>
+  <script src="loading-navigation.js?v=2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (function(){
+    const NOTICE_SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
+    const NOTICE_SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyb2xlIjoiYW5vbiJ9";
+    const root=document.getElementById("publicNotices");
+    if(!root||!window.supabase)return;
+    const client=window.supabase.createClient(NOTICE_SUPABASE_URL,NOTICE_SUPABASE_KEY);
+    const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    async function loadNotices(){
+      try{
+        const {data,error}=await client.from("announcements").select("id,title,message,created_at,attachment_url,attachment_name").eq("published",true).eq("audience","all").order("created_at",{ascending:false}).limit(20);
+        if(error)throw error;
+        if(!data||!data.length){root.innerHTML='<div class="notice-empty"><strong>No new notices at the moment.</strong><span>Please check this page again for future school announcements.</span></div>';return;}
+        root.innerHTML=data.map(item=>{
+          const date=item.created_at?new Date(item.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"";
+          const attachment=item.attachment_url?'<a class="notice-entry-attachment" href="'+escapeHtml(item.attachment_url)+'" target="_blank" rel="noopener">View / download attachment'+(item.attachment_name?' · '+escapeHtml(item.attachment_name):'')+'</a>':"";
+          return '<section class="notice-board-entry"><button class="notice-entry-toggle" type="button" aria-expanded="false"><span><span class="news-category">'+escapeHtml(date)+'</span><h3>'+escapeHtml(item.title)+'</h3></span><span class="notice-open-label">Open notice</span></button><div class="notice-entry-content" hidden><p>'+escapeHtml(item.message)+'</p>'+attachment+'</div></section>';
+        }).join("");
+        root.querySelectorAll(".notice-entry-toggle").forEach(button=>button.addEventListener("click",()=>{
+          const entry=button.closest(".notice-board-entry"),content=entry.querySelector(".notice-entry-content");
+          const isOpen=button.getAttribute("aria-expanded")==="true";
+          button.setAttribute("aria-expanded",String(!isOpen));content.hidden=isOpen;
+          entry.classList.toggle("is-open",!isOpen);
+          entry.querySelector(".notice-open-label").textContent=isOpen?"Open notice":"Close notice";
+        }));
+      }catch(error){console.error("Could not load school notices:",error);root.innerHTML='<div class="notice-empty"><strong>School notices are temporarily unavailable.</strong><span>Please refresh the page later.</span></div>';}
+    }
+    loadNotices();
+  })();
+  </script>
+</body>
+</html>
