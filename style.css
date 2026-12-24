@@ -1085,3 +1085,65 @@ a:focus-visible, button:focus-visible {
   .academic-activity { gap: 11px; padding: 16px 10px; }
   .activity-open { font-size: 10px; }
 }
+
+
+/* Professional homepage structure: quick links, leadership welcome, history and gallery */
+.quick-access { position: relative; z-index: 3; margin-top: -1px; padding: 24px 0; background: #f4f7fb; border-bottom: 1px solid #e4ebf2; }
+.quick-access-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.quick-access-card { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 17px 15px; border: 1px solid #e2eaf2; border-radius: 9px; background: #fff; box-shadow: 0 5px 18px rgba(18,59,114,.045); transition: transform .2s ease, box-shadow .2s ease; }
+.quick-access-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(18,59,114,.09); }
+.quick-access-icon { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 8px; background: #eaf4ee; color: var(--green); font-size: 11px; font-weight: 900; }
+.quick-access-card > span:nth-child(2) { display: grid; min-width: 0; gap: 2px; }
+.quick-access-card strong { color: var(--navy); font-family: var(--heading); font-size: 12px; }
+.quick-access-card small { color: var(--muted); font-size: 10px; line-height: 1.4; }
+.quick-access-card > b { margin-left: auto; color: var(--green); font-size: 17px; }
+.principal-welcome { padding-top: 82px; padding-bottom: 82px; background: #fff; }
+.principal-welcome-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 58px; align-items: center; }
+.principal-welcome-heading h2, .home-section-heading h2 { margin: 12px 0; color: var(--navy); font-family: var(--heading); font-size: clamp(29px,3.7vw,42px); line-height: 1.2; letter-spacing: -.04em; }
+.principal-welcome-heading > p, .home-section-heading > p { margin: 0; color: var(--muted); font-size: 14px; }
+.principal-message-card { position: relative; padding: 34px 36px; border: 1px solid #e3ebf2; border-left: 5px solid var(--green); border-radius: 10px; background: #f8fbfd; }
+.principal-quote-mark { position: absolute; top: 5px; right: 23px; color: #dcebe1; font-family: Georgia,serif; font-size: 76px; line-height: 1; }
+.principal-message-card h3 { position: relative; margin: 0 0 12px; color: var(--navy); font-family: var(--heading); font-size: 19px; }
+.principal-message-card > p { position: relative; margin: 0; color: #5e7085; font-size: 13px; line-height: 1.85; }
+.principal-names { display: grid; gap: 4px; margin-top: 20px; padding-top: 15px; border-top: 1px solid #e1e9f0; color: var(--navy); font-size: 11px; }
+.principal-names span { color: var(--muted); }
+.about-home { max-width: 900px; }
+.home-section-heading { max-width: 680px; margin: 0 auto 28px; text-align: center; }
+.home-section-heading h2 { margin-bottom: 8px; }
+.about-history-card { padding: 32px 36px; border: 1px solid #e5edf4; border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgba(18,59,114,.045); }
+.history-year { display: inline-flex; padding: 6px 10px; border-radius: 4px; background: #eaf4ee; color: var(--green); font-size: 9px; font-weight: 900; letter-spacing: .12em; }
+.about-history-card > p { margin: 17px 0 22px; color: #5e7085; font-size: 14px; line-height: 1.9; }
+.history-milestones { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.history-milestones > div { display: grid; gap: 2px; padding: 15px 17px; border-left: 3px solid var(--green); border-radius: 5px; background: #f4f7fb; }
+.history-milestones strong { color: var(--navy); font-family: var(--heading); font-size: 23px; }
+.history-milestones span { color: var(--muted); font-size: 11px; }
+.school-gallery { background: #f4f7fb; }
+.gallery-heading { margin-bottom: 32px; }
+.school-gallery-grid { display: grid; grid-template-columns: 1.35fr .85fr; gap: 18px; }
+.school-gallery-item { position: relative; min-height: 260px; margin: 0; overflow: hidden; border-radius: 10px; background: #dce6ef; box-shadow: 0 10px 28px rgba(18,59,114,.09); }
+.school-gallery-item img { display: block; width: 100%; height: 100%; min-height: 260px; object-fit: cover; transition: transform .35s ease; }
+.school-gallery-item:hover img { transform: scale(1.035); }
+.school-gallery-item figcaption { position: absolute; right: 0; bottom: 0; left: 0; padding: 28px 20px 16px; color: #fff; font-family: var(--heading); font-size: 14px; font-weight: 800; background: linear-gradient(transparent,rgba(4,25,49,.78)); }
+@media (max-width: 850px) {
+  .quick-access-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .principal-welcome-grid { grid-template-columns: 1fr; gap: 25px; }
+}
+@media (max-width: 600px) {
+  .quick-access { padding: 15px 0; }
+  .quick-access-grid { gap: 9px; }
+  .quick-access-card { gap: 8px; padding: 12px 9px; }
+  .quick-access-icon { flex-basis: 30px; width: 30px; height: 30px; font-size: 9px; }
+  .quick-access-card strong { font-size: 10px; }
+  .quick-access-card small { font-size: 8px; }
+  .quick-access-card > b { font-size: 13px; }
+  .principal-welcome { padding-top: 56px; padding-bottom: 56px; }
+  .principal-message-card { padding: 25px 21px; }
+  .about-history-card { padding: 24px 20px; }
+  .about-history-card > p { font-size: 13px; }
+  .history-milestones { grid-template-columns: 1fr; }
+  .school-gallery-grid { grid-template-columns: 1fr; gap: 13px; }
+  .school-gallery-item, .school-gallery-item img { min-height: 210px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-access-card, .school-gallery-item img { transition: none; }
+}
