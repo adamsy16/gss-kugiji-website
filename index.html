@@ -50,6 +50,18 @@
   <style>
     .hero-building-image{display:block;width:100%;height:min(72vh,720px);min-height:420px;object-fit:cover;object-position:center center;}
     @media(max-width:720px){.hero-building-image{height:65vh;min-height:360px;}}
+    .admissions-quick{padding:64px 0 72px;background:#f4f7fb}
+    .admissions-quick-heading{max-width:720px;margin:0 auto 28px;text-align:center}
+    .admissions-quick-heading>span{color:#17834b;font-size:11px;font-weight:800;letter-spacing:.15em}
+    .admissions-quick-heading h1{margin:8px 0 10px;color:#123b72;font:800 clamp(30px,4vw,42px) Manrope,sans-serif}
+    .admissions-quick-heading p{margin:0;color:#68798e;line-height:1.7}
+    .admissions-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:900px;margin:0 auto}
+    .admission-action{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:28px;border:1px solid #e0e8f0;border-radius:12px;background:#fff;color:#172b43;text-decoration:none;box-shadow:0 8px 24px rgba(18,59,114,.06);transition:transform .2s,box-shadow .2s}
+    .admission-action:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(18,59,114,.11)}
+    .admission-action strong{color:#123b72;font:800 21px Manrope,sans-serif}
+    .admission-action span{color:#68798e;line-height:1.7}
+    .admission-action b{margin-top:8px;color:#17834b;font-size:12px;letter-spacing:.05em}
+    @media(max-width:640px){.admissions-quick{padding:44px 0 52px}.admissions-quick-actions{grid-template-columns:1fr}.admission-action{padding:23px}}
   </style>
 </head>
 <body>
@@ -84,6 +96,19 @@
 
   <main>
     <section class="hero" id="home" aria-label="Government Secondary School Kugiji building"><img class="hero-building-image" src="assets/gss-school-building.jpg" alt="Government Secondary School Kugiji school building"></section>
+    <section class="admissions-quick" id="admissions" aria-labelledby="admissions-heading">
+      <div class="container">
+        <div class="admissions-quick-heading">
+          <span>JOIN OUR SCHOOL</span>
+          <h1 id="admissions-heading">Admissions</h1>
+          <p>Start a new application or check the progress of an application already submitted.</p>
+        </div>
+        <div class="admissions-quick-actions">
+          <a class="admission-action" href="admission.html#applyPanel"><strong>Apply for Admission</strong><span>Complete a new online admission application.</span><b>APPLY NOW →</b></a>
+          <a class="admission-action" href="admission.html#trackPanel"><strong>Track Admission</strong><span>Check your application status using your application number and guardian phone.</span><b>TRACK APPLICATION →</b></a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
