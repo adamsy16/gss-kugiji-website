@@ -255,7 +255,7 @@ footer{background:#0b2748;color:#d2dfed;margin-top:25px;padding:27px}
 <section id="attendance" class="panel section"><h2>My Attendance</h2><p class="sub">Your attendance records entered by your teachers. The summary below covers all records available to your account.</p><div class="tiles"><div class="tile"><small>PRESENT</small><strong id="attendancePresent">0</strong></div><div class="tile"><small>ABSENT</small><strong id="attendanceAbsent">0</strong></div><div class="tile"><small>LATE</small><strong id="attendanceLate">0</strong></div><div class="tile"><small>EXCUSED</small><strong id="attendanceExcused">0</strong></div></div><div id="attendanceRate" class="notice" role="status">Loading your attendance…</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Teacher's note</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="3">Loading attendance records…</td></tr></tbody></table></div></section>
 <section id="results" class="panel section"><h2>My Results</h2><div id="resultsData" class="empty">Loading your results…</div></section>
 <section id="reports" class="panel section"><h2>Report Card</h2><p class="sub">Choose a term's published results and print or save the report as PDF.</p><div id="reportData" class="empty">Your available report cards will appear here when results are published.</div><div class="actions no-print"><button id="printReport" class="secondary" type="button">Print / Save report card</button></div></section>
-<section id="schoolFees" class="panel section"><h2>School Fees</h2><p class="sub">School fees for returning students for the 2026/2027 academic session.</p><div class="tiles" style="margin-bottom:0"><div class="tile"><small>RETURNING STUDENTS</small><strong>₦2,500</strong><small>Per term</small></div><div class="tile"><small>FIRST TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>SECOND TERM</small><strong>₦2,500</strong><small>School fees due</small></div><div class="tile"><small>THIRD TERM</small><strong>₦2,500</strong><small>School fees due</small></div></div><div class="notice" style="margin-top:14px">This fee information applies to returning students. Please contact the school office for payment instructions and confirmation.</div></section><section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">Your official admission letter will appear here after the school uploads and links it to your student account.</p><div id="admissionLetterContent" class="empty">Checking your admission letter…</div></section>
+<section id="schoolFees" class="panel section"><h2>School Fees</h2><p id="studentFeeTerm" class="sub">Loading the current academic session and term…</p><div id="studentFeeSummary" class="empty">Loading the current term fee schedule…</div><div class="notice" style="margin-top:14px">For payment instructions and confirmation, contact the school office. View your full fee schedule and payment history below.</div></section><section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">Your official admission letter will appear here after the school uploads and links it to your student account.</p><div id="admissionLetterContent" class="empty">Checking your admission letter…</div></section>
 <section id="security" class="panel section"><h2>Account Settings</h2><p class="sub">Never share your password with another person.</p><form id="passwordForm"><label for="newPassword">Change password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="New password (at least 8 characters)"><div class="actions"><button type="submit">Update password</button></div></form><div id="securityMessage" class="notice hidden" role="status"></div></section>
 </div></div></section>
 <section class="panel"><h2>School fees</h2><p><a href="student-fees.html">View my fees & payment history</a></p></section></main>
@@ -470,6 +470,21 @@ async function loadMyClassTimetable(classId,academicYear){
  const note=document.createElement("p");note.className="sub";note.textContent="Academic year: "+(data[0].academic_year||academicYear||"—")+" · "+(data[0].term||"");box.append(note);
 }
 
+async function loadStudentFeeSummary(student){
+ const box=$("studentFeeSummary");box.replaceChildren();
+ $("studentFeeTerm").textContent="Academic session: "+activeAcademicSettings.academic_year+" · Current term: "+activeAcademicSettings.term;
+ if(!student.class_id){box.textContent="Your class placement is not yet available. Contact the school office.";return;}
+ const {data:fees,error:feeError}=await db.from("fee_items").select("id,fee_name,amount").eq("class_id",student.class_id).eq("academic_year",activeAcademicSettings.academic_year).eq("term",activeAcademicSettings.term).eq("is_active",true).order("fee_name");
+ if(feeError){box.textContent="Current fee information is unavailable. Please use the fee history page or contact the school office.";return;}
+ if(!fees?.length){box.textContent="No fee schedule has been published for your class for this term yet.";return;}
+ const {data:payments,error:paymentError}=await db.from("student_payments").select("fee_item_id,amount_paid").eq("student_id",student.id);
+ if(paymentError){box.textContent="Fee schedules are available, but payment balances could not be loaded.";return;}
+ const paid={};(payments||[]).forEach(p=>paid[p.fee_item_id]=(paid[p.fee_item_id]||0)+Number(p.amount_paid||0));
+ const table=document.createElement("table");table.innerHTML="<thead><tr><th>Fee</th><th>Amount</th><th>Paid</th><th>Balance</th></tr></thead>";
+ const body=document.createElement("tbody");
+ fees.forEach(f=>{const amount=Number(f.amount)||0,received=paid[f.id]||0,tr=document.createElement("tr");[f.fee_name,"₦"+amount.toLocaleString("en-NG"),"₦"+received.toLocaleString("en-NG"),"₦"+Math.max(0,amount-received).toLocaleString("en-NG")].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});body.append(tr);});
+ table.append(body);const wrap=document.createElement("div");wrap.className="table-wrap";wrap.append(table);box.append(wrap);
+}
 async function loadDashboard() {
   const {data:{user},error:userError}=await db.auth.getUser();
   if(userError || !user) throw new Error("Your session has expired. Please sign in again.");
@@ -494,6 +509,7 @@ async function loadDashboard() {
     if(cls){className=cls.class_name||className;arm=cls.arm||"";academicYear=cls.academic_year||"";}
   }
   $("studentClass").textContent=className+(arm?" "+arm:"");
+  await loadStudentFeeSummary(student);
   await loadMyClassTimetable(student.class_id,academicYear);
   await loadStudentAttendance(student.id);
   $("classData").textContent=student.class_id ? className+(arm?" · Arm "+arm:"")+(academicYear?" · Academic year "+academicYear:"") : "Your class placement has not yet been entered by the school.";
