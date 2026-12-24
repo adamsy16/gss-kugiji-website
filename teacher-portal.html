@@ -113,7 +113,7 @@ td input,td select{font-size:13px}
 <div class="panel"><div class="section-head"><div><h2>Upload Examination Results</h2><p class="sub">Follow the steps below: select your class, subject, academic year and school term. Then load the students, enter their scores and save the results.</p></div></div>
 <div class="two">
 <div><label for="resultClass">Step 1: Select class</label><select id="resultClass"><option value="">Select class</option></select></div>
-<div><label for="resultSubject">Step 2: Select subject</label><select id="resultSubject" disabled><option value="">Select subject</option></select></div>
+<div><label for="resultSubject">Step 2: Select subject</label><select id="resultSubject"><option value="">Select class first</option></select></div>
 <div><label for="resultYear">Step 3: Academic year</label><select id="resultYear"><option value="">Select academic year</option></select></div>
 <div><label for="term">Step 4: School term</label><select id="term"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
 </div>
@@ -146,7 +146,7 @@ function updateResultSubjects(){
  const subjectSelect=$("resultSubject");
  const subjects=[...new Map(assignments.filter(a=>String(a.class_id)===classId).map(a=>[String(a.subject_id),{id:String(a.subject_id),name:a.subjects?.subject_name||"Subject"}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
  subjectSelect.innerHTML='<option value="">'+(classId?(subjects.length?'Select subject':'No subjects assigned to this class'):'Select class first')+'</option>'+subjects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
- subjectSelect.disabled=!classId||!subjects.length;
+ subjectSelect.disabled=false;
  resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Select a subject, academic year and term, then load students.</td></tr>';
  if(classId&&!subjects.length)message("resultsMsg","No subjects are assigned to this class. Contact the administrator to assign subjects.","error");
  else message("resultsMsg","");
