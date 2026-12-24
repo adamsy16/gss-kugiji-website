@@ -112,8 +112,14 @@ td input,td select{font-size:13px}
 <div class="actions"><button id="saveAttendance" type="button">Save attendance</button></div><div id="attendanceMsg" class="status" role="status"></div></div>
 <div class="panel" id="qrAttendancePanel"><div class="section-head"><div><h2>QR Code Attendance Scanner</h2><p class="sub">Scan a student's personal GSS QR code to mark them present for the selected date. Camera access requires HTTPS and your permission.</p></div></div><div id="qr-reader" style="width:100%;max-width:520px;margin:10px auto;background:#f7f9fc;border:1px solid #e4ebf2;border-radius:10px;overflow:hidden"></div><div class="actions"><button id="startQrScanner" type="button">Start camera scanner</button><button id="stopQrScanner" class="secondary" type="button" disabled>Stop scanner</button></div><div id="qrScanMessage" class="status" role="status">Select an assigned class before scanning. Each student can be recorded once per day.</div></div>
 <div class="panel"><div class="section-head"><div><h2>Examination results</h2><p class="sub">Enter continuous assessment (0–40) and examination score (0–60) for the selected subject.</p></div></div>
-<div class="two"><div><label for="term">School term</label><select id="term"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label for="resultYear">Academic year</label><input id="resultYear" placeholder="e.g. 2026/2027"></div></div>
-<div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>CA / 40</th><th>Exam / 60</th><th>Total</th></tr></thead><tbody id="resultRows"><tr><td colspan="5">Select an assignment to load students.</td></tr></tbody></table></div>
+<div class="two">
+<div><label for="resultClass">Select class</label><select id="resultClass"><option value="">Select class</option></select></div>
+<div><label for="resultSubject">Select subject</label><select id="resultSubject" disabled><option value="">Select subject</option></select></div>
+<div><label for="resultYear">Academic year</label><select id="resultYear"><option value="">Select academic year</option></select></div>
+<div><label for="term">School term</label><select id="term"><option value="">Select term</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+</div>
+<div class="actions"><button id="loadResultStudents" type="button">Load students</button></div>
+<div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>CA / 40</th><th>Exam / 60</th><th>Total</th></tr></thead><tbody id="resultRows"><tr><td colspan="5">Select class, subject, academic year and term, then load students.</td></tr></tbody></table></div>
 <div class="actions"><button id="saveResults" type="button">Save results</button></div><div id="resultsMsg" class="status" role="status"></div></div>
 </section></main>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -124,10 +130,26 @@ td input,td select{font-size:13px}
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[],isAdmin=false,activeAcademicSettings=null;
+const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],students=[],resultStudents=[],isAdmin=false,activeAcademicSettings=null;
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="status "+type;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function selected(){return assignments.find(a=>a.id===$("assignment").value);}
+function selectedResultAssignment(){return assignments.find(a=>String(a.class_id)===$("resultClass").value&&String(a.subject_id)===$("resultSubject").value);}
+function setupResultSelectors(){
+ const classes=[...new Map(assignments.map(a=>[String(a.class_id),{id:String(a.class_id),name:(a.classes?.class_name||"Class")+(a.classes?.arm?" "+a.classes.arm:"")}])).values()];
+ $("resultClass").innerHTML='<option value="">Select class</option>'+classes.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ const years=[...new Set([activeAcademicSettings?.academic_year,...assignments.map(a=>a.academic_year)].filter(Boolean))].sort().reverse();
+ $("resultYear").innerHTML='<option value="">Select academic year</option>'+years.map(y=>'<option value="'+esc(y)+'">'+esc(y)+'</option>').join("");
+ if(activeAcademicSettings?.academic_year&&years.includes(activeAcademicSettings.academic_year))$("resultYear").value=activeAcademicSettings.academic_year;
+ if(activeAcademicSettings?.term&&["First Term","Second Term","Third Term"].includes(activeAcademicSettings.term))$("term").value=activeAcademicSettings.term;
+}
+function updateResultSubjects(){
+ const classId=$("resultClass").value;
+ const subjects=[...new Map(assignments.filter(a=>String(a.class_id)===classId).map(a=>[String(a.subject_id),{id:String(a.subject_id),name:a.subjects?.subject_name||"Subject"}])).values()];
+ $("resultSubject").innerHTML='<option value="">Select subject</option>'+subjects.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+ $("resultSubject").disabled=!classId;
+ resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Select a subject, academic year and term, then load students.</td></tr>';
+}
 async function signIn(e){e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}}
 $("loginForm").addEventListener("submit",signIn);
 async function start(){
@@ -166,7 +188,7 @@ async function start(){
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  $("assignment").innerHTML='<option value="">Select your assignment</option>'+assignments.map(x=>"<option value=\""+esc(x.id)+"\">"+esc(x.classes?.class_name||"Class")+" "+esc(x.classes?.arm||"")+" — "+esc(x.subjects?.subject_name||"Subject")+" ("+esc(x.academic_year)+")</option>").join("");
- $("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
+ setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
  if(!isAdmin){$("staffAttendancePanel").classList.remove("hidden");await loadMyStaffAttendance();}
  if(!assignments.length)message("assignmentMsg",isAdmin?"No classes or subjects are available yet. Add them in Administration first.":"No class or subject has been assigned to your account yet.");
  else if(isAdmin)message("assignmentMsg","Administrator access enabled: you can select any school class and subject.");
@@ -234,25 +256,41 @@ $("staffCheckInBtn").addEventListener("click",async()=>{
  }catch(e){message("staffAttendanceState",e.message,"error");btn.disabled=false;}
 });
 async function loadStudents(){
- const a=selected();students=[];$("attendanceRows").replaceChildren();$("resultRows").replaceChildren();
- if(!a){$("attendanceRows").innerHTML='<tr><td colspan="3">Select an assignment to load students.</td></tr>';$("resultRows").innerHTML='<tr><td colspan="5">Select an assignment to load students.</td></tr>';return;}
+ const a=selected();students=[];$("attendanceRows").replaceChildren();
+ if(!a){$("attendanceRows").innerHTML='<tr><td colspan="3">Select an assignment to load students.</td></tr>';return;}
  const {data,error}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",a.class_id).eq("status","active").order("surname");
- if(error)throw error;students=data||[];$("studentCount").textContent=students.length;$("academicYear").value=a.academic_year;$("resultYear").value=activeAcademicSettings?.academic_year||a.academic_year;
+ if(error)throw error;students=data||[];$("studentCount").textContent=students.length;$("academicYear").value=a.academic_year;
  const date=$("attendanceDate").value;
- let existing={};if(date){const {data:att,error:attErr}=await db.from("attendance").select("student_id,status").eq("attendance_date",date).in("student_id",students.map(s=>s.id));if(attErr)throw attErr;(att||[]).forEach(x=>existing[x.student_id]=x.status);}
+ let existing={};if(date&&students.length){const {data:att,error:attErr}=await db.from("attendance").select("student_id,status").eq("attendance_date",date).in("student_id",students.map(s=>s.id));if(attErr)throw attErr;(att||[]).forEach(x=>existing[x.student_id]=x.status);}
  $("attendanceRows").innerHTML=students.map(s=>'<tr data-student="'+esc(s.id)+'"><td>'+esc(s.admission_number)+'</td><td>'+esc([s.first_name,s.middle_name,s.surname].filter(Boolean).join(" "))+'</td><td><select class="att"><option value="present" '+(existing[s.id]==="present"?"selected":"")+'>Present</option><option value="absent" '+(existing[s.id]==="absent"?"selected":"")+'>Absent</option><option value="late" '+(existing[s.id]==="late"?"selected":"")+'>Late</option><option value="excused" '+(existing[s.id]==="excused"?"selected":"")+'>Excused</option></select></td></tr>').join("")||'<tr><td colspan="3">No active students found in this class.</td></tr>';
- const {data:res,error:re}=await db.from("results").select("student_id,ca_score,exam_score").eq("academic_year",a.academic_year).eq("term",$("term").value).eq("subject",a.subjects.subject_name).in("student_id",students.map(s=>s.id));
- if(re)throw re;const saved={};(res||[]).forEach(x=>saved[x.student_id]=x);
- $("resultRows").innerHTML=students.map(s=>{const r=saved[s.id]||{};return '<tr data-student="'+esc(s.id)+'"><td>'+esc(s.admission_number)+'</td><td>'+esc([s.first_name,s.middle_name,s.surname].filter(Boolean).join(" "))+'</td><td><input class="ca" type="number" min="0" max="40" step="0.5" value="'+esc(r.ca_score??"")+'" aria-label="CA score"></td><td><input class="exam" type="number" min="0" max="60" step="0.5" value="'+esc(r.exam_score??"")+'" aria-label="Exam score"></td><td class="total">—</td></tr>';}).join("")||'<tr><td colspan="5">No active students found in this class.</td></tr>';
+ message("assignmentMsg",students.length+" active student(s) loaded for "+a.classes.class_name+" "+a.classes.arm+".");
+}
+async function loadResultStudents(){
+ const a=selectedResultAssignment(),year=$("resultYear").value,term=$("term").value;
+ resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Loading students…</td></tr>';
+ if(!a||!year||!term){$("resultRows").innerHTML='<tr><td colspan="5">Please select class, subject, academic year and term.</td></tr>';message("resultsMsg","Complete all four selections before loading students.","error");return;}
+ const {data,error}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",a.class_id).eq("status","active").order("surname");
+ if(error)throw error;resultStudents=data||[];
+ let saved={};
+ if(resultStudents.length){
+  const {data:res,error:re}=await db.from("results").select("student_id,ca_score,exam_score").eq("academic_year",year).eq("term",term).eq("subject",a.subjects.subject_name).in("student_id",resultStudents.map(s=>s.id));
+  if(re)throw re;(res||[]).forEach(x=>saved[x.student_id]=x);
+ }
+ $("resultRows").innerHTML=resultStudents.map(s=>{const r=saved[s.id]||{};return '<tr data-student="'+esc(s.id)+'"><td>'+esc(s.admission_number)+'</td><td>'+esc([s.first_name,s.middle_name,s.surname].filter(Boolean).join(" "))+'</td><td><input class="ca" type="number" min="0" max="40" step="0.5" value="'+esc(r.ca_score??"")+'" aria-label="CA score"></td><td><input class="exam" type="number" min="0" max="60" step="0.5" value="'+esc(r.exam_score??"")+'" aria-label="Exam score"></td><td class="total">—</td></tr>';}).join("")||'<tr><td colspan="5">No active students found in this class.</td></tr>';
  document.querySelectorAll("#resultRows tr").forEach(tr=>{const update=()=>{const ca=Number(tr.querySelector(".ca")?.value),ex=Number(tr.querySelector(".exam")?.value);tr.querySelector(".total").textContent=tr.querySelector(".ca")?.value!==""&&tr.querySelector(".exam")?.value!==""?(ca+ex).toFixed(1):"—";};tr.querySelectorAll("input").forEach(i=>i.addEventListener("input",update));update();});
- message("assignmentMsg",students.length+" active student(s) loaded for "+a.classes.class_name+" "+a.classes.arm+" — "+a.subjects.subject_name+".");
+ message("resultsMsg",resultStudents.length+" active student(s) loaded for "+a.classes.class_name+" — "+a.subjects.subject_name+" — "+year+", "+term+".");
 }
 $("assignment").addEventListener("change",()=>loadStudents().catch(e=>message("assignmentMsg",e.message,"error")));
+$("resultClass").addEventListener("change",updateResultSubjects);
+$("loadResultStudents").addEventListener("click",()=>loadResultStudents().catch(e=>message("resultsMsg",e.message,"error")));
+$("resultSubject").addEventListener("change",()=>{resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Select academic year and term, then load students.</td></tr>';});
+$("resultYear").addEventListener("change",()=>{resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Click Load students to view the class list.</td></tr>';});
+$("term").addEventListener("change",()=>{resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Click Load students to view the class list.</td></tr>';});
 $("attendanceDate").value=localSchoolDate();
 $("attendanceDate").addEventListener("change",()=>loadStudents().catch(e=>message("attendanceMsg",e.message,"error")));
 $("term").addEventListener("change",()=>loadStudents().catch(e=>message("resultsMsg",e.message,"error")));
 $("saveAttendance").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("attendanceMsg","Select an assignment with students first.","error");return;}const btn=$("saveAttendance");btn.disabled=true;try{const rows=[...document.querySelectorAll("#attendanceRows tr[data-student]")].map(tr=>({student_id:tr.dataset.student,attendance_date:$("attendanceDate").value,status:tr.querySelector(".att").value,marked_by:user.id}));if(!rows.length)throw new Error("No attendance rows to save.");const {error}=await db.from("attendance").upsert(rows,{onConflict:"student_id,attendance_date"});if(error)throw error;message("attendanceMsg","Attendance saved successfully.");}catch(e){message("attendanceMsg",e.message,"error");}finally{btn.disabled=false;}});
-$("saveResults").addEventListener("click",async()=>{const a=selected();if(!a||!students.length){message("resultsMsg","Select an assignment with students first.","error");return;}const btn=$("saveResults");btn.disabled=true;try{const year=$("resultYear").value.trim();if(!year)throw new Error("Enter the academic year.");const rows=[...document.querySelectorAll("#resultRows tr[data-student]")].map(tr=>{const ca=tr.querySelector(".ca").value,ex=tr.querySelector(".exam").value;if(ca===""&&ex==="")return null;const c=Number(ca),x=Number(ex);if(c<0||c>40||x<0||x>60||!Number.isFinite(c)||!Number.isFinite(x))throw new Error("Scores must be CA 0–40 and examination 0–60.");return {student_id:tr.dataset.student,academic_year:year,term:$("term").value,subject:a.subjects.subject_name,ca_score:c,exam_score:x,entered_by:user.id};}).filter(Boolean);if(!rows.length)throw new Error("Enter at least one student's score.");const {error}=await db.from("results").upsert(rows,{onConflict:"student_id,academic_year,term,subject"});if(error)throw error;message("resultsMsg",rows.length+" result record(s) saved successfully.");}catch(e){message("resultsMsg",e.message,"error");}finally{btn.disabled=false;}});
+$("saveResults").addEventListener("click",async()=>{const a=selectedResultAssignment();if(!a||!resultStudents.length){message("resultsMsg","Select class, subject, academic year and term, then load students first.","error");return;}const btn=$("saveResults");btn.disabled=true;try{const year=$("resultYear").value.trim();if(!year||!$("term").value)throw new Error("Select the academic year and term.");const rows=[...document.querySelectorAll("#resultRows tr[data-student]")].map(tr=>{const ca=tr.querySelector(".ca").value,ex=tr.querySelector(".exam").value;if(ca===""&&ex==="")return null;const c=Number(ca),x=Number(ex);if(c<0||c>40||x<0||x>60||!Number.isFinite(c)||!Number.isFinite(x))throw new Error("Scores must be CA 0–40 and examination 0–60.");return {student_id:tr.dataset.student,academic_year:year,term:$("term").value,subject:a.subjects.subject_name,ca_score:c,exam_score:x,entered_by:user.id};}).filter(Boolean);if(!rows.length)throw new Error("Enter at least one student's score.");const {error}=await db.from("results").upsert(rows,{onConflict:"student_id,academic_year,term,subject"});if(error)throw error;message("resultsMsg",rows.length+" result record(s) saved successfully.");}catch(e){message("resultsMsg",e.message,"error");}finally{btn.disabled=false;}});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 // Require a fresh manual sign-in whenever this portal is opened.
 </script><script src="assets/loading.js"></script>
