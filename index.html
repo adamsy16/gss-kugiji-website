@@ -47,6 +47,10 @@
     .notice-empty strong{color:#123b72}
     @media(max-width:600px){.public-notice-card{gap:12px}.public-notice-card .news-date{flex:0 0 58px}}
   </style>
+  <style>
+    .hero-building-image{display:block;width:100%;height:min(72vh,720px);min-height:420px;object-fit:cover;object-position:center center;}
+    @media(max-width:720px){.hero-building-image{height:65vh;min-height:360px;}}
+  </style>
 </head>
 <body>
   <div class="topbar">
@@ -79,7 +83,7 @@
   </header>
 
   <main>
-    <section class="hero" id="home" aria-label="Government Secondary School Kugiji building"></section>
+    <section class="hero" id="home" aria-label="Government Secondary School Kugiji building"><img class="hero-building-image" src="assets/gss-school-building.jpg" alt="Government Secondary School Kugiji school building"></section>
   </main>
 
   <footer class="site-footer">
