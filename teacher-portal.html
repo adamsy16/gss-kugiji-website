@@ -106,7 +106,6 @@ td input,td select{font-size:13px}
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div><div class="tile"><small>STUDENTS IN SELECTED CLASS</small><strong id="studentCount">0</strong></div></div>
 <div class="toolbar"><div><label for="assignment">Assigned class and subject</label><select id="assignment"><option value="">Select your assignment</option></select></div><div><label for="academicYear">Academic year</label><input id="academicYear" readonly></div></div><div id="assignmentMsg" class="status"></div></div>
-<div id="adminTeacherManagementPanel" class="panel hidden"><div class="section-head"><div><span class="eyebrow">ADMINISTRATOR ONLY</span><h2>Teacher Management</h2><p class="sub">Create teacher accounts, manage staff records and assign classes and subjects.</p></div><a class="button" href="teacher-management.html">Open Teacher Management →</a></div></div>
 <div class="panel"><div class="section-head"><div><h2>Class attendance</h2><p class="sub">Mark attendance for students in the selected assigned class.</p></div></div>
 <div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div></div>
 <div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student name</th><th>Attendance</th></tr></thead><tbody id="attendanceRows"><tr><td colspan="3">Select an assignment to load students.</td></tr></tbody></table></div>
@@ -167,7 +166,7 @@ async function start(){
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  $("assignment").innerHTML='<option value="">Select your assignment</option>'+assignments.map(x=>"<option value=\""+esc(x.id)+"\">"+esc(x.classes?.class_name||"Class")+" "+esc(x.classes?.arm||"")+" — "+esc(x.subjects?.subject_name||"Subject")+" ("+esc(x.academic_year)+")</option>").join("");
- $("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");if(isAdmin)$("adminTeacherManagementPanel").classList.remove("hidden");
+ $("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
  if(!isAdmin){$("staffAttendancePanel").classList.remove("hidden");await loadMyStaffAttendance();}
  if(!assignments.length)message("assignmentMsg",isAdmin?"No classes or subjects are available yet. Add them in Administration first.":"No class or subject has been assigned to your account yet.");
  else if(isAdmin)message("assignmentMsg","Administrator access enabled: you can select any school class and subject.");
