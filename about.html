@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Learn about the history of Government Secondary School Kugiji, Kaiama LGA, Kwara State.">
+  <meta name="theme-color" content="#123b72">
+  <title>School History | Government Secondary School Kugiji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261224-4">
+  <style>
+    .history-page{min-height:62vh;padding:76px 0 90px;background:#f4f7fb}
+    .history-card{max-width:900px;margin:0 auto;padding:clamp(25px,5vw,48px);border:1px solid #e2eaf2;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(18,59,114,.07)}
+    .history-kicker{color:#197143;font-size:11px;font-weight:800;letter-spacing:.15em}
+    .history-card h1{margin:12px 0 28px;color:#123b72;font-family:Manrope,sans-serif;font-size:clamp(32px,5vw,48px);line-height:1.15}
+    .history-item{display:flex;gap:22px;align-items:flex-start;padding:22px 0;border-top:1px solid #e8eef4}
+    .history-year{flex:0 0 84px;padding:9px 12px;border-radius:6px;background:#eaf4ee;color:#197143;text-align:center;font-weight:800}
+    .history-item p{margin:2px 0 0;color:#46566b;font-size:16px;line-height:1.8}
+    @media(max-width:520px){.history-page{padding:45px 0 60px}.history-item{gap:13px}.history-year{flex-basis:68px;padding:8px 6px}.history-item p{font-size:14px}}
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="container topbar-inner"><span>Kugiji, Kaiama LGA, Kwara State, Nigeria</span><span class="topbar-motto">Self Help Is The Best</span></div></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html#home" aria-label="GSS Kugiji home">
+        <img class="school-crest" src="assets/gss-kugiji-badge.webp" alt="Official Government Secondary School Kugiji badge">
+        <span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="index.html#home">Home</a>
+        <a class="active" href="about.html" aria-current="page">About</a>
+        <a href="academic-activities.html">Academics</a>
+        <a href="index.html#admissions">Admissions</a>
+        <a href="student-portal.html">Student Portal</a>
+        <a href="admin.html">Administration</a>
+        <a href="news.html">News</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="history-page">
+      <div class="container">
+        <article class="history-card">
+          <span class="history-kicker">ABOUT OUR SCHOOL</span>
+          <h1>Our History</h1>
+          <div class="history-item"><span class="history-year">1998</span><p>Government Secondary School Kugiji was established in 1998 to provide secondary education for the community and its neighbouring areas.</p></div>
+          <div class="history-item"><span class="history-year">2011</span><p>The UBE school was established in 2011, further supporting access to basic education in Kugiji.</p></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-main"><a class="brand footer-brand" href="index.html#home"><img class="school-crest" src="assets/gss-kugiji-badge.webp" alt="GSS Kugiji school badge"><span class="brand-copy"><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><p>Self Help Is The Best</p></div>
+    <div class="container footer-bottom"><span>© <span id="currentYear">2026</span> Government Secondary School Kugiji. All rights reserved.</span><a href="index.html#home">Back to home ↑</a></div>
+  </footer>
+  <script>
+    const menuToggle=document.getElementById("menuToggle");
+    const mainNav=document.getElementById("mainNav");
+    if(menuToggle&&mainNav){menuToggle.addEventListener("click",()=>{const open=menuToggle.getAttribute("aria-expanded")==="true";menuToggle.setAttribute("aria-expanded",String(!open));menuToggle.setAttribute("aria-label",open?"Open navigation":"Close navigation");mainNav.classList.toggle("is-open",!open);});}
+    document.getElementById("currentYear").textContent=new Date().getFullYear();
+  </script>
+</body>
+</html>
