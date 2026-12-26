@@ -105,7 +105,7 @@ td input,td select{font-size:13px}
 <section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Use the email address and password issued by the school administrator.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Your teacher account must be created and activated by the school administrator.</div></section>
 <section id="workspace" class="hidden">
-<div id="staffAttendancePanel" class="panel hidden"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
+<div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 </div>
@@ -197,7 +197,7 @@ async function start(){
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
- if(!isAdmin){$("staffAttendancePanel").classList.remove("hidden");await loadMyStaffAttendance();}
+ if(!isAdmin){$("staffAttendancePanel").classList.remove("hidden");await loadMyStaffAttendance();}else{$("staffAttendancePanel").classList.remove("hidden");$("staffAttendanceState").textContent="Teacher check-in is available when you sign in with an active teacher account."; $("staffCheckInBtn").textContent="Teacher account required"; $("staffCheckInBtn").disabled=true;}
 }
 
 
