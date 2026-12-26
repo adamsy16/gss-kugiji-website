@@ -200,6 +200,71 @@ async function start(){
  if(!isAdmin){$("staffAttendancePanel").classList.remove("hidden");await loadMyStaffAttendance();}
 }
 
+
+function schoolAttendanceDate(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=type=>parts.find(x=>x.type===type)?.value||"";
+ return part("year")+"-"+part("month")+"-"+part("day");
+}
+async function loadMyStaffAttendance(){
+ const btn=$("staffCheckInBtn"),state=$("staffAttendanceState");
+ btn.disabled=true;state.textContent="Checking today's attendance…";
+ try{
+  const date=schoolAttendanceDate();
+  const {data:record,error}=await db.from("staff_attendance")
+   .select("id,attendance_date,check_in_at,status,verified_at")
+   .eq("teacher_id",teacher.id).eq("attendance_date",date).maybeSingle();
+  if(error)throw error;
+  if(record){
+   if(record.check_in_at){
+    const time=new Date(record.check_in_at).toLocaleTimeString("en-NG",{timeZone:"Africa/Lagos",hour:"2-digit",minute:"2-digit"});
+    state.textContent="You checked in today at "+time+". Attendance status: "+(record.status||"pending")+".";
+    btn.textContent="Already checked in";btn.disabled=true;
+   }else if(["absent","excused"].includes(record.status)){
+    state.textContent="The principal has recorded you as "+record.status+" for today. Please contact the principal if this is incorrect.";
+    btn.textContent="Check-in unavailable";btn.disabled=true;
+   }else{
+    state.textContent="An attendance record already exists for today. Please contact the principal.";
+    btn.textContent="Attendance recorded";btn.disabled=true;
+   }
+  }else{
+   state.textContent="You have not checked in today. Select the button when you arrive at school.";
+   btn.textContent="Check in for today";btn.disabled=false;
+  }
+ }catch(error){
+  state.textContent="Could not load today's attendance: "+(error.message||"Please try again.");
+  btn.disabled=true;
+ }
+}
+async function submitStaffCheckIn(){
+ const btn=$("staffCheckInBtn"),state=$("staffAttendanceState");
+ if(!teacher?.id||!user?.id)return;
+ btn.disabled=true;state.textContent="Recording your check-in…";
+ try{
+  const date=schoolAttendanceDate();
+  const {data:existing,error:lookupError}=await db.from("staff_attendance")
+   .select("id,check_in_at,status").eq("teacher_id",teacher.id).eq("attendance_date",date).maybeSingle();
+  if(lookupError)throw lookupError;
+  if(existing){
+   if(existing.check_in_at)throw new Error("You have already checked in today.");
+   if(["absent","excused"].includes(existing.status))throw new Error("The principal has already recorded your attendance as "+existing.status+". Please contact the principal.");
+   throw new Error("An attendance record already exists for today. Please contact the principal.");
+  }
+  const {error:insertError}=await db.from("staff_attendance").insert({
+   teacher_id:teacher.id,user_id:user.id,attendance_date:date,
+   check_in_at:new Date().toISOString(),status:"pending"
+  });
+  if(insertError)throw insertError;
+  state.textContent="Check-in successful! Your arrival has been recorded and is awaiting principal verification.";
+  btn.textContent="Already checked in";btn.disabled=true;
+ }catch(error){
+  state.textContent=error.message||"Could not record your check-in. Please try again.";
+  btn.disabled=false;
+  await loadMyStaffAttendance();
+ }
+}
+$("staffCheckInBtn").addEventListener("click",submitStaffCheckIn);
+
 async function loadResultStudents(){
  const a=selectedResultAssignment(),year=$("resultYear").value,term=$("term").value;
  resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Loading students…</td></tr>';
