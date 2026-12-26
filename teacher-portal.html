@@ -175,6 +175,9 @@ async function start(){
   const year=activeAcademicSettings.academic_year;
   assignments=[];for(const c of (classes||[])){for(const sub of (subjects||[])){assignments.push({id:"admin:"+c.id+":"+sub.id,class_id:c.id,subject_id:sub.id,academic_year:year,classes:{class_name:c.class_name,arm:c.arm},subjects:{subject_name:sub.subject_name}});}}
   staffId="GSS-ADMIN-001";
+  const {data:adminStaff,error:adminStaffError}=await db.from("teachers").select("id,employee_number,status").eq("profile_id",u.id).maybeSingle();
+  if(adminStaffError)throw new Error("Could not check administrator staff profile: "+adminStaffError.message);
+  if(adminStaff&&adminStaff.status==="active")teacher=adminStaff;
  }else{
   const {data:t,error:te}=await db.from("teachers").select("id,employee_number,phone,qualification,status").eq("profile_id",u.id).single();
   if(te)throw new Error("Could not load your teacher profile: "+te.message);
@@ -197,7 +200,7 @@ async function start(){
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
- if(!isAdmin){$("staffAttendancePanel").classList.remove("hidden");await loadMyStaffAttendance();}else{$("staffAttendancePanel").classList.remove("hidden");$("staffAttendanceState").textContent="Teacher check-in is available when you sign in with an active teacher account."; $("staffCheckInBtn").textContent="Teacher account required"; $("staffCheckInBtn").disabled=true;}
+ $("staffAttendancePanel").classList.remove("hidden");if(teacher?.id){$("staffCheckInBtn").textContent="Check in for today";await loadMyStaffAttendance();}else if(isAdmin){$("staffAttendanceState").textContent="You are signed in as School Administrator. The button is clickable, but an active staff profile must be linked to this administrator account before attendance can be saved."; $("staffCheckInBtn").textContent="Check in as administrator";$("staffCheckInBtn").disabled=false;}else{await loadMyStaffAttendance();}
 }
 
 
@@ -238,7 +241,8 @@ async function loadMyStaffAttendance(){
 }
 async function submitStaffCheckIn(){
  const btn=$("staffCheckInBtn"),state=$("staffAttendanceState");
- if(!teacher?.id||!user?.id)return;
+ if(!user?.id)return;
+ if(!teacher?.id){state.textContent="Attendance cannot be saved yet: this administrator account does not have an active staff profile linked in the Teachers section. Ask the school administrator to link/create the staff profile first.";return;}
  btn.disabled=true;state.textContent="Recording your check-in…";
  try{
   const date=schoolAttendanceDate();
@@ -260,7 +264,7 @@ async function submitStaffCheckIn(){
  }catch(error){
   state.textContent=error.message||"Could not record your check-in. Please try again.";
   btn.disabled=false;
-  await loadMyStaffAttendance();
+  if(teacher?.id)await loadMyStaffAttendance();
  }
 }
 $("staffCheckInBtn").addEventListener("click",submitStaffCheckIn);
