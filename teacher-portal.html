@@ -118,6 +118,32 @@ button,.button{border-radius:9px;min-height:45px}
 #staffAttendancePanel{border-left:4px solid var(--green);background:linear-gradient(110deg,#fff,#f6fbf7)}
 @media(max-width:700px){.wrap{padding:22px 13px 42px}.panel{padding:17px;border-radius:12px}.login{padding:20px}.tiles{gap:9px}}
 
+
+/* Branded split-screen portal sign-in inspired by the supplied reference */
+.portal-login-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:22px;align-items:stretch;max-width:1120px;margin:18px auto 38px}
+.portal-welcome{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:500px;padding:34px;border-radius:18px;background:linear-gradient(145deg,#f3fbf6 0%,#fff 58%,#edf7f1 100%);border:1px solid #dcebe1;box-shadow:0 12px 32px rgba(17,70,42,.07)}
+.portal-welcome:before,.portal-welcome:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.portal-welcome:before{width:230px;height:230px;top:-145px;left:-95px;background:#d8f1e2}
+.portal-welcome:after{width:180px;height:180px;bottom:-115px;right:-75px;background:#e4f4ea}
+.portal-welcome-brand{position:relative;z-index:1;display:flex;align-items:center;gap:13px;margin-bottom:22px}
+.portal-welcome-crest{width:68px;height:68px;display:grid;place-items:center;flex:0 0 68px;border-radius:15px;background:linear-gradient(145deg,#123b72,#0b2b52);border-bottom:5px solid #17834b;color:white;font-weight:900;font-size:19px;box-shadow:0 7px 17px #123b7224}
+.portal-welcome-brand strong{display:block;color:#102f57;font:800 19px Manrope,Arial,sans-serif;line-height:1.2}
+.portal-welcome-brand small{display:block;margin-top:5px;color:#17834b;font-size:10px;font-weight:900;letter-spacing:.15em}
+.portal-welcome h2{position:relative;z-index:1;color:#102f57;font:800 clamp(26px,3vw,36px) Manrope,Arial,sans-serif;line-height:1.12;margin:0 0 8px}
+.portal-welcome>p{position:relative;z-index:1;color:#68798d;font-size:13px;line-height:1.65;margin:0 0 23px;max-width:500px}
+.portal-feature-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.portal-feature{min-height:105px;padding:14px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;border:1px solid #e2efe6;border-radius:12px;background:rgba(255,255,255,.88);color:#174b32;box-shadow:0 4px 13px rgba(20,80,48,.035)}
+.portal-feature-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:#e9f7ee;color:#16834b;font-size:20px;font-weight:800}
+.portal-feature strong{font-size:11px;line-height:1.35;color:#183b2b}
+.portal-welcome-quote{position:relative;z-index:1;margin-top:22px;padding-top:14px;border-top:1px solid #dcebe1;color:#47745a;font-size:12px;font-style:italic}
+.portal-login-layout #loginPanel{width:100%;max-width:none;min-width:0;margin:0;align-self:center;border-radius:17px;border-top:5px solid #17834b;padding:30px;box-shadow:0 14px 36px rgba(16,47,87,.09);background:#fff}
+.portal-login-layout #loginPanel h2,.portal-login-layout #loginPanel h1{font-size:23px}
+.portal-login-layout input{min-height:46px;border-radius:8px}
+.portal-login-layout button{min-height:46px;border-radius:8px}
+.portal-login-layout #loginForm .actions button{width:100%}
+@media(max-width:820px){.portal-login-layout{grid-template-columns:1fr;max-width:620px;gap:14px;margin:14px auto 30px}.portal-welcome{min-height:0;padding:24px}.portal-feature{min-height:88px}.portal-login-layout #loginPanel{padding:23px}}
+@media(max-width:480px){.portal-login-layout{margin:12px auto 25px;gap:12px}.portal-welcome{padding:20px 16px;border-radius:14px}.portal-welcome-brand{gap:10px;margin-bottom:17px}.portal-welcome-crest{width:54px;height:54px;flex-basis:54px;font-size:16px}.portal-welcome-brand strong{font-size:14px}.portal-welcome-brand small{font-size:8px}.portal-welcome h2{font-size:25px}.portal-feature-grid{gap:7px}.portal-feature{min-height:82px;padding:9px 5px;gap:6px}.portal-feature-icon{width:31px;height:31px;font-size:17px}.portal-feature strong{font-size:9px}.portal-welcome-quote{margin-top:15px;font-size:11px}.portal-login-layout #loginPanel{padding:20px 16px;border-radius:14px}}
+
 </style><link rel="stylesheet" href="assets/loading.css">
 </head>
 <body>
@@ -125,8 +151,9 @@ button,.button{border-radius:9px;min-height:45px}
 <header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
 <main class="wrap">
 <div class="intro"><span class="eyebrow">STAFF DIGITAL SERVICES</span><h1>Teacher Portal</h1><p>Manage your assigned classes and enter examination results.</p></div>
+<div id="portalLoginLayout" class="portal-login-layout"><aside class="portal-welcome"><div class="portal-welcome-brand"><span class="portal-welcome-crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></div><h2>Manage your teaching workspace</h2><p>Access your assigned classes, record attendance and manage examination results securely.</p><div class="portal-feature-grid"><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">♟</span><strong>Staff Attendance</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▤</span><strong>My Classes</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▥</span><strong>Upload Results</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">✓</span><strong>Verify Records</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▦</span><strong>Class Duties</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▧</span><strong>Student Progress</strong></div></div><div class="portal-welcome-quote">“Knowledge • Discipline • Excellence” · Self Help Is The Best</div></aside>
 <section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Use the email address and password issued by the school administrator.</p>
-<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Your teacher account must be created and activated by the school administrator.</div></section>
+<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Your teacher account must be created and activated by the school administrator.</div></section></div>
 <section id="workspace" class="hidden">
 <div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
@@ -222,7 +249,7 @@ async function start(){
  $("teacherMeta").textContent=(isAdmin?"Administrator access":"Staff ID: "+staffId)+(qualification?" · "+qualification:"");
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
- setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
+ setupResultSelectors();$("portalLoginLayout").classList.add("hidden");$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
  $("staffAttendancePanel").classList.remove("hidden");if(teacher?.id){$("staffCheckInBtn").textContent="Check in for today";await loadMyStaffAttendance();}else if(isAdmin){$("staffAttendanceState").textContent="You are signed in as School Administrator. The button is clickable, but an active staff profile must be linked to this administrator account before attendance can be saved."; $("staffCheckInBtn").textContent="Check in as administrator";$("staffCheckInBtn").disabled=false;}else{await loadMyStaffAttendance();}
 }
 
@@ -313,7 +340,7 @@ $("resultSubject").addEventListener("change",()=>{resultStudents=[];$("resultRow
 $("resultYear").addEventListener("change",()=>{resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Click Load students to view the class list.</td></tr>';});
 $("term").addEventListener("change",()=>{resultStudents=[];$("resultRows").innerHTML='<tr><td colspan="5">Click Load students to view the class list.</td></tr>';});
 $("saveResults").addEventListener("click",async()=>{const a=selectedResultAssignment();if(!a||!resultStudents.length){message("resultsMsg","Select class, subject, academic year and term, then load students first.","error");return;}const btn=$("saveResults");btn.disabled=true;try{const year=$("resultYear").value.trim();if(!year||!$("term").value)throw new Error("Select the academic year and term.");const rows=[...document.querySelectorAll("#resultRows tr[data-student]")].map(tr=>{const ca=tr.querySelector(".ca").value,ex=tr.querySelector(".exam").value;if(ca===""&&ex==="")return null;const c=Number(ca),x=Number(ex);if(c<0||c>40||x<0||x>60||!Number.isFinite(c)||!Number.isFinite(x))throw new Error("Scores must be CA 0–40 and examination 0–60.");return {student_id:tr.dataset.student,academic_year:year,term:$("term").value,subject:a.subjects.subject_name,ca_score:c,exam_score:x,entered_by:user.id};}).filter(Boolean);if(!rows.length)throw new Error("Enter at least one student's score.");const {error}=await db.from("results").upsert(rows,{onConflict:"student_id,academic_year,term,subject"});if(error)throw error;message("resultsMsg",rows.length+" result record(s) saved successfully.");}catch(e){message("resultsMsg",e.message,"error");}finally{btn.disabled=false;}});
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("portalLoginLayout").classList.remove("hidden");$("loginPanel").classList.remove("hidden");});
 // Require a fresh manual sign-in whenever this portal is opened.
 </script><script src="assets/loading.js"></script>
   <script src="loading-navigation.js?v=1"></script>
