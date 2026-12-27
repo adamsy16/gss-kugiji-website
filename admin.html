@@ -95,6 +95,21 @@ button{border-radius:9px;min-height:44px}
 @media(max-width:760px){main{padding:22px 14px 42px}.panel{padding:18px;border-radius:12px}}
 @media(max-width:480px){main{padding:17px 12px 36px}.panel{padding:15px}}
 
+
+/* Live school overview statistics */
+.dashboard-overview{margin:0 0 18px}
+.dashboard-overview h2{font-size:19px;margin:0 0 5px}
+.dashboard-overview .section-note{font-size:12px;color:var(--muted);margin:0 0 13px}
+.dashboard-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dashboard-stat{display:flex;align-items:center;gap:11px;min-width:0;padding:15px;background:linear-gradient(145deg,#fff,#f8fbfe);border:1px solid #e1e9f1;border-radius:12px;box-shadow:0 4px 14px rgba(18,59,114,.035)}
+.dashboard-stat-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:12px;background:#eaf7ef;color:var(--green);font-size:20px}
+.dashboard-stat-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dashboard-stat-copy small{font-size:10px;line-height:1.35;font-weight:800;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.dashboard-stat-copy strong{font-size:23px;font-weight:800;color:var(--navy);line-height:1.1}
+.dashboard-stat-copy em{font-style:normal;font-size:9px;color:var(--muted)}
+@media(max-width:760px){.dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.dashboard-stat-grid{gap:8px}.dashboard-stat{padding:11px;gap:8px}.dashboard-stat-icon{flex-basis:34px;width:34px;height:34px;font-size:17px}.dashboard-stat-copy small{font-size:8px}.dashboard-stat-copy strong{font-size:20px}}
+
 </style>
 </head>
 <body><div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
@@ -116,6 +131,17 @@ button{border-radius:9px;min-height:44px}
 <div class="actions"><button id="saveAcademicSettingsBtn" type="submit">Activate New Term</button></div>
 <div id="academicSettingsMsg" class="notice" role="status">Loading current academic settings…</div>
 </form>
+</section>
+<section class="panel dashboard-overview" id="dashboardOverview" aria-label="School dashboard overview">
+<h2>School at a glance</h2>
+<p class="section-note">Live figures from the school's current records.</p>
+<div class="dashboard-stat-grid">
+<div class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">♙</span><span class="dashboard-stat-copy"><small>Total students</small><strong id="statTotalStudents">—</strong><em>Registered records</em></span></div>
+<div class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">✓</span><span class="dashboard-stat-copy"><small>Active students</small><strong id="statActiveStudents">—</strong><em>Currently active</em></span></div>
+<div class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">▦</span><span class="dashboard-stat-copy"><small>Classes</small><strong id="statClasses">—</strong><em>School class groups</em></span></div>
+<div class="dashboard-stat"><span class="dashboard-stat-icon" aria-hidden="true">◷</span><span class="dashboard-stat-copy"><small>Pending accounts</small><strong id="statPendingAccounts">—</strong><em>Awaiting administrator review</em></span></div>
+</div>
+<div id="dashboardStatsMsg" class="muted" role="status" style="margin:10px 0 0">Loading school statistics…</div>
 </section>
 <section id="adminTools" class="panel admin-shortcuts" aria-label="Administrator dashboard shortcuts">
 <h2>Administration shortcuts</h2>
@@ -189,6 +215,25 @@ $("academicSettingsForm").addEventListener("submit",async e=>{
  finally{btn.disabled=false;}
 });
 function note(el,msg,type="success"){el.textContent=msg;el.className="notice "+type;}
+async function loadDashboardStats(){
+ const msg=$("dashboardStatsMsg");
+ try{
+  const [totalResult,activeResult]=await Promise.all([
+   db.from("students").select("id",{count:"exact",head:true}),
+   db.from("students").select("id",{count:"exact",head:true}).eq("status","active")
+  ]);
+  if(totalResult.error)throw totalResult.error;
+  if(activeResult.error)throw activeResult.error;
+  $("statTotalStudents").textContent=Number(totalResult.count||0).toLocaleString();
+  $("statActiveStudents").textContent=Number(activeResult.count||0).toLocaleString();
+  $("statClasses").textContent=Number(classes.length||0).toLocaleString();
+  $("statPendingAccounts").textContent=Number(window.gssPendingAccountCount||0).toLocaleString();
+  msg.textContent="Statistics updated from the school's records.";
+ }catch(error){
+  msg.textContent="Some statistics could not be loaded. Please refresh and try again.";
+  console.warn("Dashboard statistics could not be loaded:",error);
+ }
+}
 function clean(v){return v==null?"":String(v);}
 function selectedClass(){return classes.find(c=>c.id===$("classId").value);}
 function updatePathway(){const c=selectedClass(),senior=c&&c.class_name.startsWith("SSS");$("pathway").disabled=!senior;if(!senior)$("pathway").value="";}
@@ -225,6 +270,8 @@ async function loadAccountRequests(){
  const {data,error}=await db.functions.invoke("student-account-review",{body:{action:"list"}});
  if(error)throw new Error(data?.error||error.message||"Could not load account requests.");
  const rows=data?.requests||[];
+  window.gssPendingAccountCount=rows.length;
+  const pendingCount=$("statPendingAccounts");if(pendingCount)pendingCount.textContent=rows.length.toLocaleString();
  if(!rows.length){$("requestsMsg").textContent="There are no pending student account requests.";return;}
  $("requestsMsg").textContent=rows.length+" pending request(s).";
  rows.forEach(r=>{
@@ -297,7 +344,7 @@ function renderStudents(){
 $("search").addEventListener("input",renderStudents);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
 async function startWorkspace(){
- await verifyAdmin();await loadAcademicSettings();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
+ await verifyAdmin();await loadAcademicSettings();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
 }
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
