@@ -110,13 +110,40 @@ button{border-radius:9px;min-height:44px}
 @media(max-width:760px){.dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.dashboard-stat-grid{gap:8px}.dashboard-stat{padding:11px;gap:8px}.dashboard-stat-icon{flex-basis:34px;width:34px;height:34px;font-size:17px}.dashboard-stat-copy small{font-size:8px}.dashboard-stat-copy strong{font-size:20px}}
 
+
+/* Branded split-screen portal sign-in inspired by the supplied reference */
+.portal-login-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:22px;align-items:stretch;max-width:1120px;margin:18px auto 38px}
+.portal-welcome{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:500px;padding:34px;border-radius:18px;background:linear-gradient(145deg,#f3fbf6 0%,#fff 58%,#edf7f1 100%);border:1px solid #dcebe1;box-shadow:0 12px 32px rgba(17,70,42,.07)}
+.portal-welcome:before,.portal-welcome:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.portal-welcome:before{width:230px;height:230px;top:-145px;left:-95px;background:#d8f1e2}
+.portal-welcome:after{width:180px;height:180px;bottom:-115px;right:-75px;background:#e4f4ea}
+.portal-welcome-brand{position:relative;z-index:1;display:flex;align-items:center;gap:13px;margin-bottom:22px}
+.portal-welcome-crest{width:68px;height:68px;display:grid;place-items:center;flex:0 0 68px;border-radius:15px;background:linear-gradient(145deg,#123b72,#0b2b52);border-bottom:5px solid #17834b;color:white;font-weight:900;font-size:19px;box-shadow:0 7px 17px #123b7224}
+.portal-welcome-brand strong{display:block;color:#102f57;font:800 19px Manrope,Arial,sans-serif;line-height:1.2}
+.portal-welcome-brand small{display:block;margin-top:5px;color:#17834b;font-size:10px;font-weight:900;letter-spacing:.15em}
+.portal-welcome h2{position:relative;z-index:1;color:#102f57;font:800 clamp(26px,3vw,36px) Manrope,Arial,sans-serif;line-height:1.12;margin:0 0 8px}
+.portal-welcome>p{position:relative;z-index:1;color:#68798d;font-size:13px;line-height:1.65;margin:0 0 23px;max-width:500px}
+.portal-feature-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.portal-feature{min-height:105px;padding:14px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;border:1px solid #e2efe6;border-radius:12px;background:rgba(255,255,255,.88);color:#174b32;box-shadow:0 4px 13px rgba(20,80,48,.035)}
+.portal-feature-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:#e9f7ee;color:#16834b;font-size:20px;font-weight:800}
+.portal-feature strong{font-size:11px;line-height:1.35;color:#183b2b}
+.portal-welcome-quote{position:relative;z-index:1;margin-top:22px;padding-top:14px;border-top:1px solid #dcebe1;color:#47745a;font-size:12px;font-style:italic}
+.portal-login-layout #loginPanel{width:100%;max-width:none;min-width:0;margin:0;align-self:center;border-radius:17px;border-top:5px solid #17834b;padding:30px;box-shadow:0 14px 36px rgba(16,47,87,.09);background:#fff}
+.portal-login-layout #loginPanel h2,.portal-login-layout #loginPanel h1{font-size:23px}
+.portal-login-layout input{min-height:46px;border-radius:8px}
+.portal-login-layout button{min-height:46px;border-radius:8px}
+.portal-login-layout #loginForm .actions button{width:100%}
+@media(max-width:820px){.portal-login-layout{grid-template-columns:1fr;max-width:620px;gap:14px;margin:14px auto 30px}.portal-welcome{min-height:0;padding:24px}.portal-feature{min-height:88px}.portal-login-layout #loginPanel{padding:23px}}
+@media(max-width:480px){.portal-login-layout{margin:12px auto 25px;gap:12px}.portal-welcome{padding:20px 16px;border-radius:14px}.portal-welcome-brand{gap:10px;margin-bottom:17px}.portal-welcome-crest{width:54px;height:54px;flex-basis:54px;font-size:16px}.portal-welcome-brand strong{font-size:14px}.portal-welcome-brand small{font-size:8px}.portal-welcome h2{font-size:25px}.portal-feature-grid{gap:7px}.portal-feature{min-height:82px;padding:9px 5px;gap:6px}.portal-feature-icon{width:31px;height:31px;font-size:17px}.portal-feature strong{font-size:9px}.portal-welcome-quote{margin-top:15px;font-size:11px}.portal-login-layout #loginPanel{padding:20px 16px;border-radius:14px}}
+
 </style>
 </head>
 <body><div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <main>
 <div class="head"><div class="brand"><span class="crest">GSS</span><span><strong>GSS KUGIJI</strong><small>ADMINISTRATOR WORKSPACE</small></span></div><span id="signedBadge" class="tag hidden">ADMINISTRATOR</span></div>
+<div id="portalLoginLayout" class="portal-login-layout"><aside class="portal-welcome"><div class="portal-welcome-brand"><span class="portal-welcome-crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></div><h2>Manage your school smarter</h2><p>Manage school records, admissions, payments, attendance and academic reports from one place.</p><div class="portal-feature-grid"><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">♙</span><strong>Manage Students</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">♟</span><strong>Manage Teachers</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">✓</span><strong>Track Attendance</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">₦</span><strong>Fees & Payments</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▥</span><strong>View Reports</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">⚙</span><strong>System Settings</strong></div></div><div class="portal-welcome-quote">“Knowledge • Discipline • Excellence” · Self Help Is The Best</div></aside>
 <section id="loginPanel" class="panel" style="max-width:520px;margin:35px auto"><h1>Administrator sign in</h1><p class="muted">Sign in with the administrator email and password you created in Supabase Authentication.</p>
-<form id="loginForm" autocomplete="off"><div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="off" required></div><div class="field" style="margin-top:12px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="new-password" required></div><div class="actions"><button id="loginBtn">Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
+<form id="loginForm" autocomplete="off"><div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="off" required></div><div class="field" style="margin-top:12px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="new-password" required></div><div class="actions"><button id="loginBtn">Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section></div>
 <div id="workspace" class="hidden">
 <section class="panel" id="academicSettingsPanel">
 <h2>Academic Session &amp; Term Settings</h2>
@@ -344,9 +371,9 @@ function renderStudents(){
 $("search").addEventListener("input",renderStudents);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
 async function startWorkspace(){
- await verifyAdmin();await loadAcademicSettings();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
+ await verifyAdmin();await loadAcademicSettings();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("portalLoginLayout").classList.add("hidden");$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
 }
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("portalLoginLayout").classList.remove("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
 $("resetBtn").addEventListener("click",()=>{$("studentForm").reset();$("studentId").value="";$("nationality").value="Nigerian";updatePathway();$("formMsg").classList.add("hidden");});
 $("studentForm").addEventListener("submit",async e=>{
