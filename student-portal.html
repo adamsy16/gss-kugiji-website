@@ -239,6 +239,32 @@ input{border-radius:9px}
 .section h2:before{content:"";display:inline-block;width:5px;height:21px;border-radius:5px;background:var(--green)}
 @media(max-width:620px){.login{max-width:100%;padding:20px 17px}.panel{border-radius:12px}.nav a{min-height:46px}}
 
+
+/* Branded split-screen portal sign-in inspired by the supplied reference */
+.portal-login-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:22px;align-items:stretch;max-width:1120px;margin:18px auto 38px}
+.portal-welcome{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;min-height:500px;padding:34px;border-radius:18px;background:linear-gradient(145deg,#f3fbf6 0%,#fff 58%,#edf7f1 100%);border:1px solid #dcebe1;box-shadow:0 12px 32px rgba(17,70,42,.07)}
+.portal-welcome:before,.portal-welcome:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.portal-welcome:before{width:230px;height:230px;top:-145px;left:-95px;background:#d8f1e2}
+.portal-welcome:after{width:180px;height:180px;bottom:-115px;right:-75px;background:#e4f4ea}
+.portal-welcome-brand{position:relative;z-index:1;display:flex;align-items:center;gap:13px;margin-bottom:22px}
+.portal-welcome-crest{width:68px;height:68px;display:grid;place-items:center;flex:0 0 68px;border-radius:15px;background:linear-gradient(145deg,#123b72,#0b2b52);border-bottom:5px solid #17834b;color:white;font-weight:900;font-size:19px;box-shadow:0 7px 17px #123b7224}
+.portal-welcome-brand strong{display:block;color:#102f57;font:800 19px Manrope,Arial,sans-serif;line-height:1.2}
+.portal-welcome-brand small{display:block;margin-top:5px;color:#17834b;font-size:10px;font-weight:900;letter-spacing:.15em}
+.portal-welcome h2{position:relative;z-index:1;color:#102f57;font:800 clamp(26px,3vw,36px) Manrope,Arial,sans-serif;line-height:1.12;margin:0 0 8px}
+.portal-welcome>p{position:relative;z-index:1;color:#68798d;font-size:13px;line-height:1.65;margin:0 0 23px;max-width:500px}
+.portal-feature-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.portal-feature{min-height:105px;padding:14px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;border:1px solid #e2efe6;border-radius:12px;background:rgba(255,255,255,.88);color:#174b32;box-shadow:0 4px 13px rgba(20,80,48,.035)}
+.portal-feature-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:#e9f7ee;color:#16834b;font-size:20px;font-weight:800}
+.portal-feature strong{font-size:11px;line-height:1.35;color:#183b2b}
+.portal-welcome-quote{position:relative;z-index:1;margin-top:22px;padding-top:14px;border-top:1px solid #dcebe1;color:#47745a;font-size:12px;font-style:italic}
+.portal-login-layout #loginPanel{width:100%;max-width:none;min-width:0;margin:0;align-self:center;border-radius:17px;border-top:5px solid #17834b;padding:30px;box-shadow:0 14px 36px rgba(16,47,87,.09);background:#fff}
+.portal-login-layout #loginPanel h2,.portal-login-layout #loginPanel h1{font-size:23px}
+.portal-login-layout input{min-height:46px;border-radius:8px}
+.portal-login-layout button{min-height:46px;border-radius:8px}
+.portal-login-layout #loginForm .actions button{width:100%}
+@media(max-width:820px){.portal-login-layout{grid-template-columns:1fr;max-width:620px;gap:14px;margin:14px auto 30px}.portal-welcome{min-height:0;padding:24px}.portal-feature{min-height:88px}.portal-login-layout #loginPanel{padding:23px}}
+@media(max-width:480px){.portal-login-layout{margin:12px auto 25px;gap:12px}.portal-welcome{padding:20px 16px;border-radius:14px}.portal-welcome-brand{gap:10px;margin-bottom:17px}.portal-welcome-crest{width:54px;height:54px;flex-basis:54px;font-size:16px}.portal-welcome-brand strong{font-size:14px}.portal-welcome-brand small{font-size:8px}.portal-welcome h2{font-size:25px}.portal-feature-grid{gap:7px}.portal-feature{min-height:82px;padding:9px 5px;gap:6px}.portal-feature-icon{width:31px;height:31px;font-size:17px}.portal-feature strong{font-size:9px}.portal-welcome-quote{margin-top:15px;font-size:11px}.portal-login-layout #loginPanel{padding:20px 16px;border-radius:14px}}
+
 </style>
 <link rel="stylesheet" href="assets/loading.css">
 </head>
@@ -249,6 +275,7 @@ input{border-radius:9px}
 <div class="intro"><div><span class="eyebrow">GSS KUGIJI · ONLINE STUDENT SERVICES</span><h1>Student Portal</h1><p>Sign in to view your personal details and academic records.</p></div></div>
 <div id="setupNotice" class="notice">Secure sign-in is not configured. Please contact the school administrator. Do not enter your password until this notice disappears.</div>
 <p id="portalDiagnostic" role="status" style="max-width:920px;margin:0 auto 16px;font-size:13px;color:#52647a">Browser check: waiting for JavaScript…</p>
+<div id="portalLoginLayout" class="portal-login-layout"><aside class="portal-welcome"><div class="portal-welcome-brand"><span class="portal-welcome-crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></div><h2>Your learning journey starts here</h2><p>Access your school information, learning resources and academic progress in one secure place.</p><div class="portal-feature-grid"><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">♙</span><strong>My Profile</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▤</span><strong>My Subjects</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▥</span><strong>Results</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▦</span><strong>Timetable</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">✓</span><strong>Attendance</strong></div><div class="portal-feature"><span class="portal-feature-icon" aria-hidden="true">▧</span><strong>Report Cards</strong></div></div><div class="portal-welcome-quote">“Knowledge • Discipline • Excellence” · Self Help Is The Best</div></aside>
 <section id="loginPanel" class="panel login">
 <div class="login-tabs" role="tablist" aria-label="Student account access"><button id="showSignInTab" class="login-tab active" type="button" role="tab" aria-selected="true">Student Sign In</button><button id="showSignUpTab" class="login-tab" type="button" role="tab" aria-selected="false" hidden>Student Sign Up</button></div>
 <div id="loginHeading" class="login-heading"><span class="eyebrow">STUDENT ACCESS</span><h2>Student sign in</h2><p class="sub">First-time login? Enter the admission number recorded by the school and your registered first name as the temporary password. You will be asked to create a private password immediately.</p></div>
@@ -262,7 +289,7 @@ input{border-radius:9px}
 <div class="login-help"><strong>How student login works</strong><p><b>First-time sign-in:</b> If the school has registered you and your student record is Active, enter your admission number and your registered first name as the temporary password. Your portal account will be activated automatically, then you must create a private password.</p><p><b>Already signed in before?</b> Use your admission number and the private password you created.</p><p><b>Forgot your password?</b> Contact the school office so your account can be checked safely.</p></div>
 <div id="signUpArea" class="signup-section hidden"><div class="signup-divider"></div><span class="eyebrow">NEW STUDENT ACCOUNT</span><h2>New student? Request an account</h2><p class="sub">Enter the admission number already issued and entered into the school records. Submit once, then wait for the administrator to approve your account. Do not submit again while your request is pending.</p><form id="signupForm"><label for="admissionSignup">Admission number</label><input id="admissionSignup" type="text" autocapitalize="characters" spellcheck="false" required placeholder="Example: UBE/2027/001"><div class="actions"><button id="signupButton" type="submit" style="width:100%;min-height:52px;opacity:1;pointer-events:auto;touch-action:manipulation;position:relative;z-index:2;background:linear-gradient(135deg,#16834b,#0f7040);color:#fff">Sign up / Submit request</button></div></form></div>
 <div id="loginMessage" class="notice hidden" role="status" aria-live="polite"></div>
-</section>
+</section></div>
 <section id="dashboard" class="hidden"><div id="firstLoginPasswordPanel" class="panel login hidden"><h2>Set your private password</h2><p class="sub">Welcome to GSS Kugiji. Your first-name password is temporary. Create a private password of at least 8 characters before continuing to your dashboard.</p><form id="firstLoginPasswordForm"><label for="firstLoginNewPassword">New password</label><input id="firstLoginNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="firstLoginConfirmPassword">Confirm new password</label><input id="firstLoginConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><div class="actions"><button id="saveFirstLoginPassword" type="submit">Save new password</button></div></form><div id="firstLoginPasswordMessage" class="notice hidden" role="status"></div><button id="firstLoginLogout" type="button" class="secondary">Sign out</button></div><div class="dash" id="studentDashboardLayout">
 <aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#timetable">Class Timetable</a><a href="#attendance">My Attendance</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#schoolFees">School Fees</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
 <div class="content">
@@ -648,10 +675,10 @@ $("loginForm").addEventListener("submit",async event=>{
   finally{button.disabled=false;button.textContent="Sign in";}
 });
 async function showDashboard(){
-  try{await loadDashboard();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("firstLoginPasswordPanel").classList.toggle("hidden",!mustChangePassword);$("studentDashboardLayout").classList.toggle("hidden",mustChangePassword);}
-  catch(error){await db.auth.signOut({scope:"local"});$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");showMessage($("loginMessage"),error.message||"Could not load your dashboard.","error");}
+  try{await loadDashboard();$("portalLoginLayout").classList.add("hidden");$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("firstLoginPasswordPanel").classList.toggle("hidden",!mustChangePassword);$("studentDashboardLayout").classList.toggle("hidden",mustChangePassword);}
+  catch(error){await db.auth.signOut({scope:"local"});$("dashboard").classList.add("hidden");$("portalLoginLayout").classList.remove("hidden");$("loginPanel").classList.remove("hidden");showMessage($("loginMessage"),error.message||"Could not load your dashboard.","error");}
 }
-async function signOutStudent(){if(db)await db.auth.signOut({scope:"local"});mustChangePassword=false;$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").reset();}
+async function signOutStudent(){if(db)await db.auth.signOut({scope:"local"});mustChangePassword=false;$("dashboard").classList.add("hidden");$("portalLoginLayout").classList.remove("hidden");$("loginPanel").classList.remove("hidden");$("loginForm").reset();}
 $("logoutButton").addEventListener("click",signOutStudent);
 $("firstLoginLogout").addEventListener("click",signOutStudent);
 $("firstLoginPasswordForm").addEventListener("submit",async event=>{
