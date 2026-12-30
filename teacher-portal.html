@@ -126,7 +126,7 @@ button,.button{border-radius:9px;min-height:45px}
 <header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
 <main class="wrap">
 <div class="intro"><span class="eyebrow">STAFF DIGITAL SERVICES</span><h1>Teacher Portal</h1><p>Manage your assigned classes and enter examination results.</p></div>
-<section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Sign in with your own teacher email address and password. Administrator and principal accounts use separate portals.</p>
+<section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Teachers can sign in with their teacher account. School administrators can also sign in with their Administration email and password.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button><button id="showTeacherSignup" class="secondary" type="button">Create Teacher Account</button><button id="forgotPasswordBtn" class="secondary" type="button">Forgot Password?</button></div></form><div id="loginMsg" class="notice" role="status">New teachers can create their own account here. No appointment approval is required.</div>
 <div id="teacherSignupPanel" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h2>Create your teacher account</h2><p class="sub">Enter your details. Your account will be ready immediately after registration.</p>
 <form id="teacherSignupForm">
@@ -223,7 +223,7 @@ async function start(){
  user=u;
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",u.id).single();
  if(pe)throw new Error("Could not verify your school account: "+pe.message);
- if(!p||p.role!=="teacher")throw new Error("This is a teacher-only portal. Sign in with your own active teacher account. Administrator and principal accounts must use their separate portals.");
+ if(!p||!["teacher","admin"].includes(p.role))throw new Error("This portal is available to active teacher and administrator accounts. Principal accounts must use the Principal Portal.");
  activeAcademicSettings=await window.GSSAcademicSettings.load(db);
  window.GSSAcademicSettings.applyDefaults(activeAcademicSettings);
  let staffId="GSS-STAFF",qualification="";
@@ -262,7 +262,7 @@ async function start(){
  $("teacherMeta").textContent=(isAdmin?"Administrator access":"Staff ID: "+staffId)+(qualification?" · "+qualification:"");
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
- setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");loadClassTeacherPanel();
+ setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");if(isAdmin){$("classTeacherPanel").classList.add("hidden");}else{loadClassTeacherPanel();}
  $("staffAttendancePanel").classList.remove("hidden");if(teacher?.id){$("staffCheckInBtn").textContent="Check in for today";await loadMyStaffAttendance();}else if(isAdmin){$("staffAttendanceState").textContent="You are signed in as School Administrator. The button is clickable, but an active staff profile must be linked to this administrator account before attendance can be saved."; $("staffCheckInBtn").textContent="Check in as administrator";$("staffCheckInBtn").disabled=false;}else{await loadMyStaffAttendance();}
 }
 
