@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Secure teacher portal for Government Secondary School Kugiji.">
-<meta name="theme-color" content="#123b72"><title>Teacher Portal | GSS Kugiji</title>
+<meta name="theme-color" content="#123b72"><title>Teacher Management | GSS Kugiji</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,7 @@ button,.button{min-height:41px;padding:0 16px;border:0;border-radius:6px;backgro
 .status{font-size:11px;color:var(--muted)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:700px){.wrap{padding:22px 14px 45px}header .inner{padding:10px 14px}.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.panel{padding:16px}.intro p{max-width:600px}}
 
-/* Responsive refinement: Teacher Portal */
+/* Responsive refinement: Teacher Management */
 html{scroll-behavior:smooth}
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a,button,input,select,textarea{-webkit-tap-highlight-color:transparent}
@@ -125,7 +125,7 @@ button,.button{border-radius:9px;min-height:45px}
 <div class="top"><div class="topin"><span>Kugiji, Kaiama LGA, Kwara State</span><span>Self Help Is The Best</span></div></div>
 <header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>KUGIJI · KWARA STATE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
 <main class="wrap">
-<div class="intro"><span class="eyebrow">STAFF DIGITAL SERVICES</span><h1>Teacher Portal</h1><p>Manage your assigned classes and enter examination results.</p></div>
+<div class="intro"><span class="eyebrow">STAFF DIGITAL SERVICES</span><h1>Teacher Management</h1><p>Manage your assigned classes and enter examination results.</p></div>
 <section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Teachers can sign in with their teacher account. School administrators can also sign in with their Administration email and password.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button><button id="showTeacherSignup" class="secondary" type="button">Create Teacher Account</button><button id="forgotPasswordBtn" class="secondary" type="button">Forgot Password?</button></div></form><div id="loginMsg" class="notice" role="status">New teachers can create their own account here. No appointment approval is required.</div>
 <div id="teacherSignupPanel" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h2>Create your teacher account</h2><p class="sub">Enter your details. Your account will be ready immediately after registration.</p>
@@ -206,7 +206,7 @@ $("teacherSignupForm").addEventListener("submit",async e=>{
   if(error)throw error;
   $("teacherSignupForm").reset();$("teacherSignupPanel").classList.add("hidden");
   if(data.session){
-   $("teacherSignupMsg").textContent="Account created successfully. Opening your Teacher Portal…";$("teacherSignupMsg").className="notice success";
+   $("teacherSignupMsg").textContent="Account created successfully. Opening your Teacher Management…";$("teacherSignupMsg").className="notice success";
    await start();
   }else{
    $("email").value=email;
@@ -223,7 +223,7 @@ async function start(){
  user=u;
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",u.id).single();
  if(pe)throw new Error("Could not verify your school account: "+pe.message);
- if(!p||!["teacher","admin"].includes(p.role))throw new Error("This portal is available to active teacher and administrator accounts. Principal accounts must use the Principal Portal.");
+ if(!p||!["teacher","admin"].includes(p.role))throw new Error("This portal is available to active teacher and administrator accounts. Principal accounts must use the Principal Management.");
  activeAcademicSettings=await window.GSSAcademicSettings.load(db);
  window.GSSAcademicSettings.applyDefaults(activeAcademicSettings);
  let staffId="GSS-STAFF",qualification="";
