@@ -89,6 +89,12 @@ label{display:block;font-size:11px;font-weight:700;color:#40556d;margin:0 0 5px}
   <div class="stat"><small>SUBJECTS RECORDED</small><strong id="performanceSubjectCount">—</strong></div>
  </div>
  <div id="performanceMsg" class="status" role="status">Choose a class, academic year and term to view performance.</div>
+ <h3 style="font-size:13px;color:var(--navy);margin:16px 0 8px">Top three positions</h3>
+ <div id="performanceTopThree" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+  <div class="stat"><small>1ST POSITION</small><strong>—</strong><span>Select a class to load results</span></div>
+  <div class="stat"><small>2ND POSITION</small><strong>—</strong><span>Select a class to load results</span></div>
+  <div class="stat"><small>3RD POSITION</small><strong>—</strong><span>Select a class to load results</span></div>
+ </div>
  <h3 style="font-size:13px;color:var(--navy);margin:16px 0 6px">Student performance and class position</h3>
  <div class="tablewrap"><table><thead><tr><th>Position</th><th>Admission number</th><th>Student</th><th>Subjects recorded</th><th>Total score</th><th>Average</th></tr></thead><tbody id="performanceStudentRows"><tr><td colspan="6">Select filters and load performance.</td></tr></tbody></table></div>
  <h3 style="font-size:13px;color:var(--navy);margin:16px 0 6px">Subject performance</h3>
@@ -287,6 +293,7 @@ async function loadAcademicPerformance(){
   const {data:students,error:studentError}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",classId).eq("status","active").order("surname");
   if(studentError)throw studentError;
   if(!students?.length){
+   $("performanceTopThree").innerHTML=[["1ST POSITION"],["2ND POSITION"],["3RD POSITION"]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>—</strong><span>No students found</span></div>').join("");
    putRows("performanceStudentRows",[],"No active students found in this class.",6);
    putRows("performanceSubjectRows",[],"No subject results found.",3);
    ["performanceStudentCount","performanceClassAverage","performanceHighest","performanceSubjectCount"].forEach(id=>$(id).textContent="0");
@@ -310,6 +317,24 @@ async function loadAcademicPerformance(){
    return {...s,records:records.length,total,average:records.length?total/records.length:null};
   }).filter(s=>s.records>0).sort((a,b)=>b.total-a.total);
   let priorTotal=null,priorPosition=0;
+  const podium=ranked.filter(s=>{
+   const position=ranked.findIndex(x=>x.id===s.id)+1;
+   return position<=3 || (position>3 && s.total===ranked[position-2]?.total);
+  });
+  const podiumPositions=[];
+  let podiumLastTotal=null,podiumRank=0;
+  ranked.forEach((s,index)=>{
+   if(index===0||s.total!==podiumLastTotal)podiumRank=index+1;
+   podiumLastTotal=s.total;
+   if(podiumRank<=3)podiumPositions.push({student:s,position:podiumRank});
+  });
+  $("performanceTopThree").innerHTML=[1,2,3].map(position=>{
+   const winners=podiumPositions.filter(x=>x.position===position);
+   const label=position===1?"1ST POSITION":position===2?"2ND POSITION":"3RD POSITION";
+   const names=winners.length?winners.map(x=>esc([x.student.first_name,x.student.middle_name,x.student.surname].filter(Boolean).join(" ")||"Student")).join("<br>"):"—";
+   const scores=winners.length?winners.map(x=>Number(x.student.total).toFixed(1)).join("<br>"):"No student yet";
+   return '<div class="stat"><small>'+label+'</small><strong style="font-size:17px;line-height:1.5">'+names+'</strong><span>Total score: '+scores+'</span></div>';
+  }).join("");
   const display=ranked.map((s,index)=>{
    if(index===0||s.total!==priorTotal)priorPosition=index+1;
    priorTotal=s.total;
