@@ -11,3 +11,31 @@ body.gss-portal table{border-collapse:collapse}
 body.gss-portal th{background:#f1f5f9;color:#24476d}
 body.gss-portal .stat,body.gss-portal .metric,body.gss-portal .feature-card{border-radius:7px;box-shadow:none}
 @media(max-width:700px){body.gss-portal .panel,body.gss-portal .card,body.gss-portal .section-card{border-radius:7px}}
+
+/* Official GSS Kugiji badge across every school portal and admin interface */
+body.gss-portal .crest{
+  display:inline-grid;
+  place-items:center;
+  background-image:url("gss-kugiji-badge.webp")!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:contain!important;
+  background-color:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  color:transparent!important;
+  font-size:0!important;
+  text-shadow:none!important;
+}
+body:not(.gss-portal) .top:before{
+  content:"";
+  display:inline-block;
+  width:42px;
+  height:42px;
+  margin-right:10px;
+  vertical-align:middle;
+  background:url("gss-kugiji-badge.webp") center/contain no-repeat;
+}
+@media(max-width:600px){
+  body:not(.gss-portal) .top:before{width:36px;height:36px}
+}
