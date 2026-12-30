@@ -73,6 +73,27 @@ label{display:block;font-size:11px;font-weight:700;color:#40556d;margin:0 0 5px}
 <div class="panel"><h2>Student and class register</h2><p class="sub">Read-only school records. Student personal details are not displayed here.</p><div class="tablewrap"><table><thead><tr><th>Class</th><th>Arm</th><th>Academic year</th><th>Enrolled students</th></tr></thead><tbody id="classOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
 <div class="panel"><h2>Admission monitoring</h2><p class="sub">Track application activity and admission progress. Decisions remain with authorised administrators.</p><div class="tablewrap"><table><thead><tr><th>Application no.</th><th>Applied class</th><th>Session</th><th>Status</th><th>Date received</th></tr></thead><tbody id="admissionOverviewRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></div>
 <div class="panel"><h2>Examination results review</h2><p class="sub">Review result records and term coverage. This section is read-only; it does not approve, edit or publish results.</p><div class="tablewrap"><table><thead><tr><th>Academic year</th><th>Term</th><th>Subject</th><th>Records</th></tr></thead><tbody id="resultOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
+<div class="panel" id="principalAcademicPerformance">
+ <span class="eyebrow">ACADEMIC OVERSIGHT</span><h2>Academic Performance Monitoring</h2>
+ <p class="sub">Review class examination performance using saved CA and examination scores. This report is read-only and does not change student results.</p>
+ <div class="toolbar">
+  <div><label for="performanceClass">Class</label><select id="performanceClass"><option value="">Select class</option></select></div>
+  <div><label for="performanceYear">Academic year</label><input id="performanceYear" placeholder="e.g. 2026/2027"></div>
+  <div><label for="performanceTerm">Term</label><select id="performanceTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+  <button id="performanceLoadBtn" type="button">Load performance</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>STUDENTS WITH RESULTS</small><strong id="performanceStudentCount">—</strong></div>
+  <div class="stat"><small>CLASS AVERAGE</small><strong id="performanceClassAverage">—</strong></div>
+  <div class="stat"><small>HIGHEST TOTAL</small><strong id="performanceHighest">—</strong></div>
+  <div class="stat"><small>SUBJECTS RECORDED</small><strong id="performanceSubjectCount">—</strong></div>
+ </div>
+ <div id="performanceMsg" class="status" role="status">Choose a class, academic year and term to view performance.</div>
+ <h3 style="font-size:13px;color:var(--navy);margin:16px 0 6px">Student performance and class position</h3>
+ <div class="tablewrap"><table><thead><tr><th>Position</th><th>Admission number</th><th>Student</th><th>Subjects recorded</th><th>Total score</th><th>Average</th></tr></thead><tbody id="performanceStudentRows"><tr><td colspan="6">Select filters and load performance.</td></tr></tbody></table></div>
+ <h3 style="font-size:13px;color:var(--navy);margin:16px 0 6px">Subject performance</h3>
+ <div class="tablewrap"><table><thead><tr><th>Subject</th><th>Students with scores</th><th>Average score</th></tr></thead><tbody id="performanceSubjectRows"><tr><td colspan="3">No report loaded.</td></tr></tbody></table></div>
+</div>
 <div class="panel"><h2>Student attendance monitoring</h2><p class="sub">Summary of attendance records already entered by authorised staff.</p><div class="tablewrap"><table><thead><tr><th>Attendance status</th><th>Number of records</th></tr></thead><tbody id="attendanceOverviewRows"><tr><td colspan="2">Loading…</td></tr></tbody></table></div></div>
 <div class="panel"><h2>School-fees and payment report</h2><p class="sub">Read-only summary of fee schedules and recorded payments. For individual receipts or corrections, use the administrator.</p><div class="tablewrap"><table><thead><tr><th>Academic year</th><th>Term</th><th>Fee items</th><th>Scheduled total</th></tr></thead><tbody id="feeOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
 <div class="panel"><h2>School announcements</h2><p class="sub">View notices published to the school community.</p><div class="tablewrap"><table><thead><tr><th>Notice</th><th>Audience</th><th>Published</th><th>Date</th></tr></thead><tbody id="noticeOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
@@ -242,6 +263,71 @@ async function saveDecision(teacher,record,select,button){
 
 const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{maximumFractionDigits:2});
 function putRows(id,rows,empty,cols){const body=$(id);body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.textContent=empty;tr.append(td);body.append(tr);return;}rows.forEach(row=>{const tr=document.createElement("tr");row.forEach(v=>{const td=document.createElement("td");td.textContent=String(v??"—");tr.append(td);});body.append(tr);});}
+async function initAcademicPerformance(){
+ try{
+  const [{data:classRows,error:classError},{data:settings,error:settingsError}]=await Promise.all([
+   db.from("classes").select("id,class_name,arm,academic_year").order("class_name"),
+   db.from("academic_settings").select("academic_year,term").eq("id",true).maybeSingle()
+  ]);
+  if(classError)throw classError;
+  if(settingsError)throw settingsError;
+  const select=$("performanceClass");
+  select.replaceChildren(new Option("Select class",""));
+  (classRows||[]).forEach(cl=>select.add(new Option((cl.class_name||"Class")+(cl.arm?" "+cl.arm:""),cl.id)));
+  if(settings?.academic_year)$("performanceYear").value=settings.academic_year;
+  if(settings?.term&&["First Term","Second Term","Third Term"].includes(settings.term))$("performanceTerm").value=settings.term;
+ }catch(e){note("performanceMsg","Could not load class/session options: "+(e.message||"Please contact the administrator."),"error");}
+}
+async function loadAcademicPerformance(){
+ const classId=$("performanceClass").value,year=$("performanceYear").value.trim(),term=$("performanceTerm").value;
+ if(!classId||!year||!term){note("performanceMsg","Please select a class, enter the academic year and select a term.","error");return;}
+ const btn=$("performanceLoadBtn");btn.disabled=true;
+ note("performanceMsg","Loading saved examination scores…");
+ try{
+  const {data:students,error:studentError}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",classId).eq("status","active").order("surname");
+  if(studentError)throw studentError;
+  if(!students?.length){
+   putRows("performanceStudentRows",[],"No active students found in this class.",6);
+   putRows("performanceSubjectRows",[],"No subject results found.",3);
+   ["performanceStudentCount","performanceClassAverage","performanceHighest","performanceSubjectCount"].forEach(id=>$(id).textContent="0");
+   note("performanceMsg","No active students were found for this class.","success");return;
+  }
+  const ids=students.map(s=>s.id);
+  const {data:results,error:resultError}=await db.from("results").select("student_id,subject,ca_score,exam_score").in("student_id",ids).eq("academic_year",year).eq("term",term);
+  if(resultError)throw resultError;
+  const byStudent=new Map(),bySubject=new Map();
+  (results||[]).forEach(r=>{
+   const total=(Number(r.ca_score)||0)+(Number(r.exam_score)||0);
+   if(!byStudent.has(r.student_id))byStudent.set(r.student_id,[]);
+   byStudent.get(r.student_id).push({subject:r.subject,total});
+   const key=r.subject||"Unspecified";
+   if(!bySubject.has(key))bySubject.set(key,[]);
+   bySubject.get(key).push(total);
+  });
+  const ranked=students.map(s=>{
+   const records=byStudent.get(s.id)||[];
+   const total=records.reduce((sum,r)=>sum+r.total,0);
+   return {...s,records:records.length,total,average:records.length?total/records.length:null};
+  }).filter(s=>s.records>0).sort((a,b)=>b.total-a.total);
+  let priorTotal=null,priorPosition=0;
+  const display=ranked.map((s,index)=>{
+   if(index===0||s.total!==priorTotal)priorPosition=index+1;
+   priorTotal=s.total;
+   return [priorPosition+"",s.admission_number||"—",[s.first_name,s.middle_name,s.surname].filter(Boolean).join(" ")||"—",s.records,s.total.toFixed(1),s.average.toFixed(1)+"%"];
+  });
+  putRows("performanceStudentRows",display,"No examination results found for this class, year and term.",6);
+  const subjectRows=[...bySubject.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,scores])=>[name,scores.length,(scores.reduce((sum,n)=>sum+n,0)/scores.length).toFixed(1)+"%"]);
+  putRows("performanceSubjectRows",subjectRows,"No subject results found.",3);
+  const totalAverage=ranked.length?ranked.reduce((sum,s)=>sum+s.average,0)/ranked.length:0;
+  $("performanceStudentCount").textContent=ranked.length;
+  $("performanceClassAverage").textContent=ranked.length?totalAverage.toFixed(1)+"%":"—";
+  $("performanceHighest").textContent=ranked.length?ranked[0].total.toFixed(1):"—";
+  $("performanceSubjectCount").textContent=bySubject.size;
+  note("performanceMsg",results.length+" saved subject result record(s) reviewed for "+students.length+" active student(s). Students without results are not ranked.","success");
+ }catch(e){note("performanceMsg","Could not load academic performance: "+(e.message||"Please contact the administrator."),"error");}
+ finally{btn.disabled=false;}
+}
+$("performanceLoadBtn").addEventListener("click",loadAcademicPerformance);
 async function loadOverview(){
  note("overviewMsg","Loading school records…");
  try{
@@ -291,7 +377,7 @@ $("applicantSearch").addEventListener("input",renderPrincipalApplicants);
 $("applicantRefreshBtn").addEventListener("click",loadPrincipalApplicants);
 
 
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadRegister(),loadOverview(),loadPrincipalStudents(),loadPrincipalApplicants()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadRegister(),loadOverview(),loadPrincipalStudents(),loadPrincipalApplicants(),initAcademicPerformance()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
 $("attendanceDate").value=schoolDate();
 $("attendanceDate").addEventListener("change",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
 $("refreshBtn").addEventListener("click",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
