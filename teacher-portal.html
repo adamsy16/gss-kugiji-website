@@ -182,7 +182,7 @@ async function loadStaffNotices(){
    const date=document.createElement("small");date.className="status";date.textContent=item.created_at?new Date(item.created_at).toLocaleString():"";
    const body=document.createElement("p");body.className="notice-body";body.textContent=item.message||"";
    card.append(heading,date,body);
-   if(item.attachment_url&&/^https?:\\/\\//i.test(item.attachment_url)){const link=document.createElement("a");link.href=item.attachment_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="View / download"+(item.attachment_name?" · "+item.attachment_name:"");link.style.cssText="display:inline-block;margin-top:8px;color:var(--green);font-weight:800;font-size:12px;text-decoration:underline";card.append(link);}
+   if(item.attachment_url&&/^https?:\/\//i.test(item.attachment_url)){const link=document.createElement("a");link.href=item.attachment_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="View / download"+(item.attachment_name?" · "+item.attachment_name:"");link.style.cssText="display:inline-block;margin-top:8px;color:var(--green);font-weight:800;font-size:12px;text-decoration:underline";card.append(link);}
    root.append(card);
   });
  }catch(error){const empty=document.createElement("div");empty.className="empty";empty.textContent="School notices are temporarily unavailable. Please try again later.";root.append(empty);}
