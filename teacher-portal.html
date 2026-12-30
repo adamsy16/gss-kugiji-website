@@ -200,15 +200,17 @@ $("teacherSignupForm").addEventListener("submit",async e=>{
   if(password!==confirm)throw new Error("The passwords do not match.");
   if(password.length<8)throw new Error("Your password must contain at least 8 characters.");
   $("teacherSignupMsg").textContent="Creating your teacher account…";$("teacherSignupMsg").className="notice";
-  const {data,error}=await db.functions.invoke("teacher-self-signup",{body:{full_name,email,phone,qualification,password,website:$("signupWebsite").value}});
-  if(error)throw new Error(error.message||"Could not contact the registration service.");
-  if(data?.error)throw new Error(data.error);
-  if(!data?.success)throw new Error("Your account could not be confirmed. Please try again.");
-  $("teacherSignupMsg").textContent="Account created successfully. Signing you in…";$("teacherSignupMsg").className="notice success";
-  const {error:loginError}=await db.auth.signInWithPassword({email,password});
-  if(loginError){$("email").value=email;$("password").value="";$("teacherSignupMsg").textContent="Your account has been created. Please sign in using your email and password.";return;}
-  $("teacherSignupForm").reset();$("teacherSignupPanel").classList.add("hidden");$("loginMsg").textContent="Welcome. Your teacher account is ready."; $("loginMsg").className="notice success";
-  await start();
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{account_type:"teacher_self_signup",full_name,phone,qualification}}});
+  if(error)throw error;
+  $("teacherSignupForm").reset();$("teacherSignupPanel").classList.add("hidden");
+  if(data.session){
+   $("teacherSignupMsg").textContent="Account created successfully. Opening your Teacher Portal…";$("teacherSignupMsg").className="notice success";
+   await start();
+  }else{
+   $("email").value=email;
+   $("loginMsg").textContent="Your account has been created. Check your email for the confirmation link. After confirming, return here and sign in."; $("loginMsg").className="notice success";
+   $("teacherSignupMsg").textContent="Registration complete. Please confirm your email before signing in."; $("teacherSignupMsg").className="notice success";
+  }
  }catch(err){$("teacherSignupMsg").textContent=err.message||"Registration failed. Please try again.";$("teacherSignupMsg").className="notice error";}
  finally{btn.disabled=false;}
 });
