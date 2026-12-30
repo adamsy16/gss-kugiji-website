@@ -1147,3 +1147,25 @@ a:focus-visible, button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .quick-access-card, .school-gallery-item img { transition: none; }
 }
+
+
+/* Consistent, simple public-page finish */
+:root{--public-radius:7px}
+.site-header{box-shadow:0 2px 10px rgba(15,42,75,.06)}
+.value-card,.news-card,.admission-panel,.contact-item,.academic-points>div{border-radius:var(--public-radius)}
+.value-card{box-shadow:none}
+.value-card.featured{box-shadow:none}
+.btn{min-height:44px;border-radius:6px;box-shadow:none}
+.btn:hover{transform:none}
+.section-pad{padding-top:76px;padding-bottom:76px}
+input,select,textarea{max-width:100%;border-radius:6px}
+img{max-width:100%}
+@media(max-width:720px){
+ .section-pad{padding-top:52px;padding-bottom:52px}
+ .welcome-grid,.academics-grid,.contact-grid{grid-template-columns:1fr;gap:28px}
+ .value-grid{grid-template-columns:1fr;gap:14px}
+ .admission-panel{align-items:flex-start;flex-direction:column;padding:26px}
+ .news-heading{align-items:flex-start;flex-direction:column}
+ .news-card{padding:20px;gap:16px}
+ .footer-main,.footer-bottom{align-items:flex-start;flex-direction:column;justify-content:center;padding-top:18px;padding-bottom:18px}
+}
