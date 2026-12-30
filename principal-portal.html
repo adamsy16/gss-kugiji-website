@@ -596,8 +596,6 @@ async function loadOverview(){
   const classRows=classes.map(cl=>[cl.class_name,cl.arm||"—",cl.academic_year||"—",students.filter(s=>s.class_id===cl.id&&s.status==="active").length]);
   putRows("classOverviewRows",classRows,"No class records found.",4);
   putRows("admissionOverviewRows",apps.map(x=>[x.application_number,x.class_applied_for,x.academic_session,x.status,x.created_at?new Date(x.created_at).toLocaleDateString():"—"]),"No applications found.",5);
-  const attGroups={};att.forEach(x=>{const k=x.status||"Unspecified";attGroups[k]=(attGroups[k]||0)+1;});
-  putRows("attendanceOverviewRows",Object.entries(attGroups).map(([k,n])=>[k,n]),"No student attendance records found.",2);
   const feeGroups={};fees.filter(x=>x.is_active).forEach(x=>{const k=[x.academic_year,x.term].join("|");if(!feeGroups[k])feeGroups[k]={count:0,total:0};feeGroups[k].count++;feeGroups[k].total+=Number(x.amount||0);});
   putRows("feeOverviewRows",Object.entries(feeGroups).map(([k,v])=>[...k.split("|"),v.count,money(v.total)]),"No active fee schedules found.",4);
   note("overviewMsg","School overview refreshed successfully. All sections are read-only.","success");
