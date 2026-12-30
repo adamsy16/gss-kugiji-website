@@ -272,7 +272,28 @@ button{font-size:11px;font-weight:700}
  <h3 style="font-size:13px;color:var(--navy);margin:16px 0 6px">Subject performance</h3>
  <div class="tablewrap"><table><thead><tr><th>Subject</th><th>Students with scores</th><th>Average score</th></tr></thead><tbody id="performanceSubjectRows"><tr><td colspan="3">No report loaded.</td></tr></tbody></table></div>
 </div>
-<div class="panel" id="studentAttendance"><h2>Student attendance monitoring</h2><p class="sub">Summary of attendance records already entered by authorised staff.</p><div class="tablewrap"><table><thead><tr><th>Attendance status</th><th>Number of records</th></tr></thead><tbody id="attendanceOverviewRows"><tr><td colspan="2">Loading…</td></tr></tbody></table></div></div>
+<div class="panel" id="studentAttendance">
+ <span class="eyebrow">ATTENDANCE OVERSIGHT</span><h2>Student attendance report</h2>
+ <p class="sub">Review recorded student attendance by date and class. This report is read-only and does not change attendance records.</p>
+ <div class="toolbar">
+  <div><label for="attendanceFrom">From date</label><input id="attendanceFrom" type="date"></div>
+  <div><label for="attendanceTo">To date</label><input id="attendanceTo" type="date"></div>
+  <div><label for="attendanceClass">Class</label><select id="attendanceClass"><option value="">All classes</option></select></div>
+  <button id="attendanceLoadBtn" type="button">Load report</button>
+ </div>
+ <div class="stats" style="margin:14px 0">
+  <div class="stat"><small>TOTAL RECORDS</small><strong id="attendanceReportTotal">—</strong></div>
+  <div class="stat"><small>PRESENT</small><strong id="attendanceReportPresent">—</strong></div>
+  <div class="stat"><small>ABSENT</small><strong id="attendanceReportAbsent">—</strong></div>
+  <div class="stat"><small>LATE</small><strong id="attendanceReportLate">—</strong></div>
+  <div class="stat"><small>EXCUSED</small><strong id="attendanceReportExcused">—</strong></div>
+ </div>
+ <div id="attendanceReportMsg" class="status" role="status">Attendance report will load after sign-in.</div>
+ <h3 style="font-size:13px;color:var(--navy);margin:16px 0 6px">Attendance by class</h3>
+ <div class="tablewrap"><table><thead><tr><th>Class</th><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>Total</th></tr></thead><tbody id="attendanceClassRows"><tr><td colspan="6">Sign in to load attendance.</td></tr></tbody></table></div>
+ <h3 style="font-size:13px;color:var(--navy);margin:16px 0 6px">Other attendance statuses</h3>
+ <div class="tablewrap"><table style="min-width:300px"><thead><tr><th>Status</th><th>Records</th></tr></thead><tbody id="attendanceOtherRows"><tr><td colspan="2">No report loaded.</td></tr></tbody></table></div>
+</div>
 <div class="panel" id="feesPayments"><h2>School-fees and payment report</h2><p class="sub">Read-only summary of fee schedules and recorded payments. For individual receipts or corrections, use the administrator.</p><div class="tablewrap"><table><thead><tr><th>Academic year</th><th>Term</th><th>Fee items</th><th>Scheduled total</th></tr></thead><tbody id="feeOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
 </section>
 </main><footer class="foot">© 2026 GSS Kugiji · Self Help Is The Best</footer>
@@ -484,6 +505,63 @@ async function loadAcademicPerformance(){
  finally{btn.disabled=false;}
 }
 $("performanceLoadBtn").addEventListener("click",loadAcademicPerformance);
+async function initAttendanceReport(){
+ try{
+  const {data,error}=await db.from("classes").select("id,class_name,arm").order("class_name");
+  if(error)throw error;
+  const select=$("attendanceClass");
+  select.replaceChildren(new Option("All classes",""));
+  (data||[]).forEach(cl=>select.add(new Option((cl.class_name||"Class")+(cl.arm?" "+cl.arm:""),cl.id)));
+ }catch(e){note("attendanceReportMsg","Could not load class filters: "+(e.message||"Please contact the administrator."),"error");}
+}
+async function loadAttendanceReport(){
+ const from=$("attendanceFrom").value,to=$("attendanceTo").value,classId=$("attendanceClass").value;
+ if(from&&to&&from>to){note("attendanceReportMsg","The start date cannot be later than the end date.","error");return;}
+ const btn=$("attendanceLoadBtn");btn.disabled=true;
+ note("attendanceReportMsg","Loading attendance report…");
+ try{
+  let attendanceQuery=db.from("attendance").select("student_id,attendance_date,status").order("attendance_date",{ascending:false}).limit(5000);
+  if(from)attendanceQuery=attendanceQuery.gte("attendance_date",from);
+  if(to)attendanceQuery=attendanceQuery.lte("attendance_date",to);
+  const [{data:attendance,error:attendanceError},{data:students,error:studentsError}]=await Promise.all([
+   attendanceQuery,
+   db.from("students").select("id,class_id").limit(5000)
+  ]);
+  if(attendanceError)throw attendanceError;
+  if(studentsError)throw studentsError;
+  const studentClasses=new Map((students||[]).map(s=>[s.id,s.class_id]));
+  const [{data:classes,error:classesError}]=await Promise.all([
+   db.from("classes").select("id,class_name,arm").limit(500)
+  ]);
+  if(classesError)throw classesError;
+  const classNames=new Map((classes||[]).map(cl=>[cl.id,(cl.class_name||"Class")+(cl.arm?" "+cl.arm:"")]));
+  const filtered=(attendance||[]).filter(row=>!classId||studentClasses.get(row.student_id)===classId);
+  const totals={present:0,absent:0,late:0,excused:0};
+  const byClass=new Map(),other=new Map();
+  filtered.forEach(row=>{
+   const status=String(row.status||"unspecified").trim().toLowerCase();
+   const key=status==="present"?"present":status==="absent"?"absent":status==="late"?"late":status==="excused"?"excused":"other";
+   if(key!=="other")totals[key]++;
+   else other.set(status,(other.get(status)||0)+1);
+   const classKey=studentClasses.get(row.student_id)||"unassigned";
+   if(!byClass.has(classKey))byClass.set(classKey,{present:0,absent:0,late:0,excused:0,total:0});
+   const group=byClass.get(classKey);group.total++;
+   if(key!=="other")group[key]++;
+  });
+  $("attendanceReportTotal").textContent=filtered.length;
+  $("attendanceReportPresent").textContent=totals.present;
+  $("attendanceReportAbsent").textContent=totals.absent;
+  $("attendanceReportLate").textContent=totals.late;
+  $("attendanceReportExcused").textContent=totals.excused;
+  const classRows=[...byClass.entries()].sort((a,b)=>(classNames.get(a[0])||"Unassigned").localeCompare(classNames.get(b[0])||"Unassigned")).map(([id,v])=>[classNames.get(id)||"Unassigned",v.present,v.absent,v.late,v.excused,v.total]);
+  putRows("attendanceClassRows",classRows,"No attendance records found for these filters.",6);
+  putRows("attendanceOtherRows",[...other.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([status,count])=>[status,count]),"No other attendance statuses recorded.",2);
+  const range=from||to?(from||"earliest")+" to "+(to||"latest"):"all available dates";
+  note("attendanceReportMsg",filtered.length+" attendance record(s) reviewed for "+range+". The report is read-only.","success");
+ }catch(e){note("attendanceReportMsg","Could not load attendance report: "+(e.message||"Please contact the administrator."),"error");}
+ finally{btn.disabled=false;}
+}
+$("attendanceLoadBtn").addEventListener("click",loadAttendanceReport);
 async function loadOverview(){
  note("overviewMsg","Loading school records…");
  try{
@@ -533,7 +611,7 @@ $("applicantSearch").addEventListener("input",renderPrincipalApplicants);
 $("applicantRefreshBtn").addEventListener("click",loadPrincipalApplicants);
 
 
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadOverview(),loadPrincipalStudents(),loadPrincipalApplicants(),initAcademicPerformance()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadOverview(),loadPrincipalStudents(),loadPrincipalApplicants(),initAcademicPerformance(),initAttendanceReport(),loadAttendanceReport()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 // Require a fresh manual sign-in whenever this portal is opened.
 </script><script src="assets/loading.js"></script>
