@@ -156,7 +156,7 @@ tbody tr:hover{background:#f7f9fc}
 <section id="loginPanel" class="panel login"><h2>Principal sign in</h2><p class="sub">Use the separate principal account issued by the school administrator.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Only authorised principal and administrator accounts can access this page.</div></section>
 <section id="workspace" class="hidden">
-<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">PORTAL MENU</div><a href="#principalDashboard">Dashboard</a><a href="#teacherAttendance">Teacher Attendance</a><a href="#principalStudentRegister">Registered Students</a><a href="#principalApplicantRegister">Admission Applicants</a><a href="#schoolOverview">School Overview</a><a href="#classRegister">Class Register</a><a href="#admissionMonitoring">Admission Monitoring</a><a href="#principalAcademicPerformance">Academic Performance</a><a href="#studentAttendance">Student Attendance</a><a href="#feesPayments">Fees & Payments</a><a href="#announcements">Announcements</a></nav>
+<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">PORTAL MENU</div><a href="#principalDashboard">Dashboard</a><a href="#teacherAttendance">Teacher Attendance</a><a href="#principalStudentRegister">Registered Students</a><a href="#principalApplicantRegister">Admission Applicants</a><a href="#schoolOverview">School Overview</a><a href="#classRegister">Class Register</a><a href="#admissionMonitoring">Admission Monitoring</a><a href="#principalAcademicPerformance">Academic Performance</a><a href="#studentAttendance">Student Attendance</a><a href="#feesPayments">Fees & Payments</a></nav>
 <div class="panel" id="principalDashboard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="eyebrow">WELCOME</span><h2 id="principalName">Principal</h2><p class="sub">Staff attendance overview</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div><button id="refreshBtn" class="secondary" type="button">Refresh attendance</button></div>
 <div class="stats"><div class="stat"><small>REGISTERED STAFF</small><strong id="totalCount">0</strong></div><div class="stat"><small>CHECKED IN</small><strong id="checkinCount">0</strong></div><div class="stat"><small>PRESENT</small><strong id="presentCount">0</strong></div><div class="stat"><small>ABSENT</small><strong id="absentCount">0</strong></div><div class="stat"><small>LATE</small><strong id="lateCount">0</strong></div><div class="stat"><small>NOT CHECKED IN</small><strong id="notCheckedCount">0</strong></div><div class="stat"><small>AWAITING REVIEW</small><strong id="pendingCount">0</strong></div></div>
@@ -229,7 +229,6 @@ tbody tr:hover{background:#f7f9fc}
 </div>
 <div class="panel" id="studentAttendance"><h2>Student attendance monitoring</h2><p class="sub">Summary of attendance records already entered by authorised staff.</p><div class="tablewrap"><table><thead><tr><th>Attendance status</th><th>Number of records</th></tr></thead><tbody id="attendanceOverviewRows"><tr><td colspan="2">Loading…</td></tr></tbody></table></div></div>
 <div class="panel" id="feesPayments"><h2>School-fees and payment report</h2><p class="sub">Read-only summary of fee schedules and recorded payments. For individual receipts or corrections, use the administrator.</p><div class="tablewrap"><table><thead><tr><th>Academic year</th><th>Term</th><th>Fee items</th><th>Scheduled total</th></tr></thead><tbody id="feeOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
-<div class="panel" id="announcements"><h2>School announcements</h2><p class="sub">View notices published to the school community.</p><div class="tablewrap"><table><thead><tr><th>Notice</th><th>Audience</th><th>Published</th><th>Date</th></tr></thead><tbody id="noticeOverviewRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>
 </section>
 </main><footer class="foot">© 2026 GSS Kugiji · Self Help Is The Best</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -496,7 +495,7 @@ $("performanceLoadBtn").addEventListener("click",loadAcademicPerformance);
 async function loadOverview(){
  note("overviewMsg","Loading school records…");
  try{
-  const names=["students","teachers","classes","admission_applications","results","attendance","student_payments","fee_items","announcements","academic_settings"];
+  const names=["students","teachers","classes","admission_applications","results","attendance","student_payments","fee_items","academic_settings"];
   const queries=[
    db.from("students").select("id,class_id,status").limit(5000),
    db.from("teachers").select("id,status").limit(1000),
@@ -506,12 +505,11 @@ async function loadOverview(){
    db.from("attendance").select("id,status,attendance_date").limit(5000),
    db.from("student_payments").select("id,amount_paid,payment_date").limit(5000),
    db.from("fee_items").select("id,fee_name,amount,academic_year,term,is_active").limit(2000),
-   db.from("announcements").select("id,title,audience,published,created_at").eq("published",true).order("created_at",{ascending:false}).limit(12),
    db.from("academic_settings").select("academic_year,term,term_start_date,term_end_date").eq("id",true).maybeSingle()
   ];
   const results=await Promise.all(queries);
   for(let i=0;i<results.length;i++){if(results[i].error)throw new Error(names[i]+": "+results[i].error.message);}
-  const [students,teachers,classes,apps,resultRows,att,payments,fees,notices,settings]=results.map(x=>x.data||[]);
+  const [students,teachers,classes,apps,resultRows,att,payments,fees,settings]=results.map(x=>x.data||[]);
   $("studentTotal").textContent=students.length;
   $("teacherTotal").textContent=teachers.filter(x=>x.status==="active").length;
   $("classTotal").textContent=classes.length;
@@ -528,7 +526,6 @@ async function loadOverview(){
   putRows("attendanceOverviewRows",Object.entries(attGroups).map(([k,n])=>[k,n]),"No student attendance records found.",2);
   const feeGroups={};fees.filter(x=>x.is_active).forEach(x=>{const k=[x.academic_year,x.term].join("|");if(!feeGroups[k])feeGroups[k]={count:0,total:0};feeGroups[k].count++;feeGroups[k].total+=Number(x.amount||0);});
   putRows("feeOverviewRows",Object.entries(feeGroups).map(([k,v])=>[...k.split("|"),v.count,money(v.total)]),"No active fee schedules found.",4);
-  putRows("noticeOverviewRows",notices.map(x=>[x.title,x.audience,x.published?"Published":"Draft",x.created_at?new Date(x.created_at).toLocaleDateString():"—"]),"No published announcements.",4);
   note("overviewMsg","School overview refreshed successfully. All sections are read-only.","success");
  }catch(e){note("overviewMsg","Some school reports could not load: "+(e.message||"Please contact the administrator."),"error");}
 }
