@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b72"><title>Principal Portal | GSS Kugiji</title>
+<meta name="theme-color" content="#123b72"><title>Principal Management | GSS Kugiji</title>
 <link rel="stylesheet" href="assets/loading.css">
 <style>
 :root{--navy:#123b72;--green:#17834b;--ink:#203247;--muted:#6c7b8d;--line:#dce4ec;--bg:#f4f7fb}
@@ -21,7 +21,7 @@ label{display:block;font-size:11px;font-weight:700;color:#40556d;margin:0 0 5px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 12px 35px}.panel{padding:15px}header .inner{padding:12px}.intro h1{font-size:24px}}
 @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.topin{font-size:9px;flex-direction:column}.brand strong{font-size:11px}}
 
-/* Professional Principal Portal visual refresh */
+/* Professional Principal Management visual refresh */
 :root{--navy:#123b72;--green:#17834b;--ink:#203247;--muted:#6c7b8d;--line:#dce5ef;--bg:#f2f6fb}
 body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#eaf1f9 0,#f5f8fc 260px,#f5f8fc 100%);color:var(--ink)}
 .top{background:linear-gradient(105deg,#081f42,#123b72);padding:10px 5%;letter-spacing:.02em}
@@ -101,7 +101,7 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 @media(max-width:760px){.principal-nav{position:sticky;top:0;bottom:auto;left:auto;width:100%;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:8px;margin:0 0 14px;border-radius:10px;white-space:nowrap}.principal-nav .nav-heading{display:none}.principal-nav a{flex:0 0 auto;margin:0;padding:9px 11px;border:1px solid #e1e8f0;border-radius:8px;font-size:10px}.principal-nav a:hover,.principal-nav a:focus{border-color:#17834b}}
 
 
-/* Simple, clean Principal Portal styling */
+/* Simple, clean Principal Management styling */
 body{background:#f7f9fc;font-family:Arial,"Segoe UI",sans-serif}
 .top{background:#123b72;padding:8px 5%}
 header{box-shadow:none}
@@ -146,7 +146,7 @@ tbody tr:hover{background:#f7f9fc}
 }
 
 
-/* Final Principal Portal dashboard design */
+/* Final Principal Management dashboard design */
 :root{--navy:#123b72;--green:#17834b;--ink:#203247;--muted:#6c7b8d;--line:#dce5ef;--bg:#f3f6fa}
 body.gss-portal{background:#f3f6fa;color:#26384d;font-family:Inter,"Segoe UI",Arial,sans-serif}
 .top{background:#0b2850;color:#e8f0fa}
@@ -201,7 +201,7 @@ button{font-size:11px;font-weight:700}
 <div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>PRINCIPAL'S WORKSPACE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
 <main>
-<div class="intro"><span class="eyebrow">SCHOOL LEADERSHIP</span><h1>Principal Portal</h1><p class="sub">A central, read-only workspace for monitoring student records, admissions, attendance, academic performance and school finances.</p></div>
+<div class="intro"><span class="eyebrow">SCHOOL LEADERSHIP</span><h1>Principal Management</h1><p class="sub">A central, read-only workspace for monitoring student records, admissions, attendance, academic performance and school finances.</p></div>
 <section id="loginPanel" class="panel login"><h2>Principal sign in</h2><p class="sub">Use the separate principal account issued by the school administrator.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Only authorised principal and administrator accounts can access this page.</div></section>
 <section id="workspace" class="hidden">
@@ -309,7 +309,7 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 async function verifyAccess(){
  const {data:{user},error}=await db.auth.getUser();if(error)throw error;if(!user)throw new Error("Please sign in again.");currentUser=user;
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",user.id).single();
- if(pe)throw pe;if(!p||!["principal","admin"].includes(p.role))throw new Error("This account is not authorised for the Principal Portal.");
+ if(pe)throw pe;if(!p||!["principal","admin"].includes(p.role))throw new Error("This account is not authorised for the Principal Management.");
  $("principalName").textContent=p.full_name||"School Principal";
 }
 let principalStudents=[],principalApplicants=[];
