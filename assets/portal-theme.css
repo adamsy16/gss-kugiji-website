@@ -1,0 +1,13 @@
+/* Shared GSS Kugiji portal theme — visual styles only */
+body.gss-portal{background:#f6f8fb!important;color:#203247;font-family:"DM Sans","Segoe UI",Arial,sans-serif;line-height:1.55}
+body.gss-portal header,body.gss-portal .head,body.gss-portal .headin{background:#fff}
+body.gss-portal .panel,body.gss-portal .card,body.gss-portal .section-card{border:1px solid #e1e7ef;border-radius:8px;box-shadow:none}
+body.gss-portal h1,body.gss-portal h2,body.gss-portal h3{letter-spacing:0}
+body.gss-portal input,body.gss-portal select,body.gss-portal textarea{border-radius:6px;box-shadow:none}
+body.gss-portal button,body.gss-portal .btn{border-radius:6px;box-shadow:none;transition:background-color .15s ease}
+body.gss-portal button:hover,body.gss-portal .btn:hover{transform:none;box-shadow:none}
+body.gss-portal button.secondary,body.gss-portal .btn-secondary{background:#f0f3f7;color:#123b72;border:1px solid #dce4ed}
+body.gss-portal table{border-collapse:collapse}
+body.gss-portal th{background:#f1f5f9;color:#24476d}
+body.gss-portal .stat,body.gss-portal .metric,body.gss-portal .feature-card{border-radius:7px;box-shadow:none}
+@media(max-width:700px){body.gss-portal .panel,body.gss-portal .card,body.gss-portal .section-card{border-radius:7px}}
