@@ -34,6 +34,20 @@ label{display:block;font-size:11px;font-weight:700;color:#40556d;margin:0 0 5px}
 <div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div><button id="refreshBtn" class="secondary" type="button">Refresh attendance</button></div>
 <div class="stats"><div class="stat"><small>REGISTERED STAFF</small><strong id="totalCount">0</strong></div><div class="stat"><small>CHECKED IN</small><strong id="checkinCount">0</strong></div><div class="stat"><small>PRESENT</small><strong id="presentCount">0</strong></div><div class="stat"><small>ABSENT</small><strong id="absentCount">0</strong></div><div class="stat"><small>LATE</small><strong id="lateCount">0</strong></div><div class="stat"><small>NOT CHECKED IN</small><strong id="notCheckedCount">0</strong></div><div class="stat"><small>AWAITING REVIEW</small><strong id="pendingCount">0</strong></div></div>
 <div id="reportMsg" class="status" role="status">Loading staff attendance…</div></div>
+<div class="panel" id="principalStudentRegister">
+ <span class="eyebrow">STUDENT RECORDS</span><h2>Registered students</h2>
+ <p class="sub">View student records created by the school administration, including admission number, class, passport photograph and registration status. This section is read-only.</p>
+ <div class="toolbar"><div style="flex:1 1 220px"><label for="studentSearch">Search registered students</label><input id="studentSearch" type="search" placeholder="Search name or admission number"></div><div><label for="studentClassFilter">Filter by class</label><select id="studentClassFilter"><option value="">All classes</option></select></div><button id="studentRefreshBtn" class="secondary" type="button">Refresh students</button></div>
+ <div id="studentRegisterMsg" class="status" role="status">Student records will load after sign-in.</div>
+ <div class="tablewrap"><table><thead><tr><th>Passport</th><th>Student name</th><th>Admission number</th><th>Class</th><th>Registration status</th><th>Registered</th></tr></thead><tbody id="principalStudentRows"><tr><td colspan="6">Sign in to load student records.</td></tr></tbody></table></div>
+</div>
+<div class="panel" id="principalApplicantRegister">
+ <span class="eyebrow">ADMISSIONS</span><h2>Admission applicants</h2>
+ <p class="sub">View new and pending admission applications separately from students who have completed registration. Admission decisions remain with authorised administrators.</p>
+ <div class="toolbar"><div style="flex:1 1 220px"><label for="applicantSearch">Search applicants</label><input id="applicantSearch" type="search" placeholder="Search name or application number"></div><button id="applicantRefreshBtn" class="secondary" type="button">Refresh applicants</button></div>
+ <div id="applicantRegisterMsg" class="status" role="status">Admission applications will load after sign-in.</div>
+ <div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Application number</th><th>Class applied for</th><th>Session</th><th>Status</th><th>Date received</th></tr></thead><tbody id="principalApplicantRows"><tr><td colspan="6">Sign in to load admission applications.</td></tr></tbody></table></div>
+</div>
 <div class="panel"><h2>Teacher attendance register</h2><p class="sub">Verify each teacher's check-in. If a teacher has not checked in, the principal can record the teacher as absent or excused.</p>
 <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Staff ID</th><th>Check-in time</th><th>Current status</th><th>Principal decision</th><th>Action</th></tr></thead><tbody id="staffRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
 
@@ -76,6 +90,60 @@ async function verifyAccess(){
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",user.id).single();
  if(pe)throw pe;if(!p||!["principal","admin"].includes(p.role))throw new Error("This account is not authorised for the Principal Portal.");
  $("principalName").textContent=p.full_name||"School Principal";
+}
+let principalStudents=[],principalApplicants=[];
+async function loadPrincipalStudents(){
+ note("studentRegisterMsg","Loading registered students…");
+ try{
+  const {data,error}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,status,passport_url,created_at,classes(class_name,arm)").order("created_at",{ascending:false}).limit(1000);
+  if(error)throw error;
+  principalStudents=data||[];
+  const classSelect=$("studentClassFilter"),previous=classSelect.value;
+  const classNames=[...new Set(principalStudents.map(x=>x.classes?.class_name).filter(Boolean))].sort();
+  classSelect.replaceChildren(new Option("All classes",""),...classNames.map(name=>new Option(name,name)));
+  classSelect.value=classNames.includes(previous)?previous:"";
+  await renderPrincipalStudents();
+  note("studentRegisterMsg",principalStudents.length+" registered student record(s) loaded.","success");
+ }catch(e){note("studentRegisterMsg","Could not load registered students: "+(e.message||"Please contact the administrator."),"error");}
+}
+async function renderPrincipalStudents(){
+ const q=$("studentSearch").value.trim().toLowerCase(),grade=$("studentClassFilter").value;
+ const rows=principalStudents.filter(s=>{
+  const name=[s.first_name,s.middle_name,s.surname].filter(Boolean).join(" ");
+  return (!grade||s.classes?.class_name===grade)&&[name,s.admission_number,s.student_id,s.status,s.classes?.class_name,s.classes?.arm].some(v=>String(v||"").toLowerCase().includes(q));
+ });
+ const body=$("principalStudentRows");body.replaceChildren();
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No registered students match this search.";tr.append(td);body.append(tr);return;}
+ for(const student of rows){
+  const tr=document.createElement("tr"),photoCell=document.createElement("td");
+  if(student.passport_url){
+   const {data,error}=await db.storage.from("student-passports").createSignedUrl(student.passport_url,900);
+   if(!error&&data?.signedUrl){const img=document.createElement("img");img.src=data.signedUrl;img.alt="Student passport";img.loading="lazy";img.style.cssText="width:42px;height:48px;object-fit:cover;border-radius:5px;border:1px solid #dce4ec";photoCell.append(img);}
+   else photoCell.textContent="No photo";
+  }else photoCell.textContent="No photo";
+  tr.append(photoCell);
+  const name=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ")||"—";
+  const cls=(student.classes?.class_name||"Unassigned")+(student.classes?.arm?" · "+student.classes.arm:"");
+  const registered=student.created_at?new Date(student.created_at).toLocaleDateString():"—";
+  [name,student.admission_number||student.student_id||"—",cls,student.status||"—",registered].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});
+  body.append(tr);
+ }
+}
+async function loadPrincipalApplicants(){
+ note("applicantRegisterMsg","Loading admission applications…");
+ try{
+  const {data,error}=await db.from("admission_applications").select("application_number,first_name,middle_name,surname,class_applied_for,academic_session,status,created_at").order("created_at",{ascending:false}).limit(1000);
+  if(error)throw error;
+  principalApplicants=data||[];renderPrincipalApplicants();
+  note("applicantRegisterMsg",principalApplicants.length+" admission application(s) loaded.","success");
+ }catch(e){note("applicantRegisterMsg","Could not load admission applications: "+(e.message||"Please contact the administrator."),"error");}
+}
+function renderPrincipalApplicants(){
+ const q=$("applicantSearch").value.trim().toLowerCase();
+ const rows=principalApplicants.filter(a=>[a.application_number,a.first_name,a.middle_name,a.surname,a.class_applied_for,a.status].some(v=>String(v||"").toLowerCase().includes(q)));
+ const body=$("principalApplicantRows");body.replaceChildren();
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No admission applications match this search.";tr.append(td);body.append(tr);return;}
+ rows.forEach(a=>{const tr=document.createElement("tr");const name=[a.first_name,a.middle_name,a.surname].filter(Boolean).join(" ")||"Applicant";[name,a.application_number||"—",a.class_applied_for||"—",a.academic_session||"—",a.status||"Pending",a.created_at?new Date(a.created_at).toLocaleDateString():"—"].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});body.append(tr);});
 }
 async function loadRegister(){
  const date=$("attendanceDate").value||schoolDate();
@@ -173,8 +241,14 @@ async function loadOverview(){
  }catch(e){note("overviewMsg","Some school reports could not load: "+(e.message||"Please contact the administrator."),"error");}
 }
 $("overviewRefreshBtn").addEventListener("click",loadOverview);
+$("studentSearch").addEventListener("input",renderPrincipalStudents);
+$("studentClassFilter").addEventListener("change",renderPrincipalStudents);
+$("studentRefreshBtn").addEventListener("click",loadPrincipalStudents);
+$("applicantSearch").addEventListener("input",renderPrincipalApplicants);
+$("applicantRefreshBtn").addEventListener("click",loadPrincipalApplicants);
 
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadRegister(),loadOverview()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
+
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadRegister(),loadOverview(),loadPrincipalStudents(),loadPrincipalApplicants()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
 $("attendanceDate").value=schoolDate();
 $("attendanceDate").addEventListener("change",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
 $("refreshBtn").addEventListener("click",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
