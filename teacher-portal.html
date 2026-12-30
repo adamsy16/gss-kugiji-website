@@ -141,6 +141,7 @@ button,.button{border-radius:9px;min-height:45px}
 </form><div id="teacherSignupMsg" class="notice" role="status">Your teacher login is created immediately. Your classes and subjects will appear when they are assigned by the school.</div>
 </div></section>
 <section id="workspace" class="hidden">
+<div class="panel" id="classTeacherPanel"><div class="section-head"><div><span class="eyebrow">CLASS MANAGEMENT</span><h2>Class Teacher & Student Population</h2><p class="sub">Choose an available class to become its class teacher. Only the teacher who claims a class can view its gender statistics.</p></div></div><div class="toolbar"><div><label for="classTeacherSelect">Select an available class</label><select id="classTeacherSelect"><option value="">Loading classes…</option></select></div><div><button id="claimClassTeacherBtn" type="button">Become Class Teacher</button></div></div><p id="classTeacherMsg" class="status" role="status">Loading class teacher options…</p><div id="classTeacherStats" class="tiles" aria-live="polite"></div></div>
 <div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
@@ -261,10 +262,47 @@ async function start(){
  $("teacherMeta").textContent=(isAdmin?"Administrator access":"Staff ID: "+staffId)+(qualification?" · "+qualification:"");
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
- setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");
+ setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");loadClassTeacherPanel();
  $("staffAttendancePanel").classList.remove("hidden");if(teacher?.id){$("staffCheckInBtn").textContent="Check in for today";await loadMyStaffAttendance();}else if(isAdmin){$("staffAttendanceState").textContent="You are signed in as School Administrator. The button is clickable, but an active staff profile must be linked to this administrator account before attendance can be saved."; $("staffCheckInBtn").textContent="Check in as administrator";$("staffCheckInBtn").disabled=false;}else{await loadMyStaffAttendance();}
 }
 
+
+
+async function loadClassTeacherPanel(){
+ const select=$("classTeacherSelect"),btn=$("claimClassTeacherBtn"),stats=$("classTeacherStats");
+ select.innerHTML='<option value="">Loading classes…</option>';btn.disabled=true;stats.innerHTML="";
+ try{
+  const {data,error}=await db.rpc("get_class_teacher_options");
+  if(error)throw error;
+  const options=data||[];
+  select.innerHTML='<option value="">Choose a class</option>'+options.map(x=>'<option value="'+esc(x.id)+'" '+(x.is_mine?'selected':'')+' '+(x.is_taken&&!x.is_mine?'disabled':'')+'>'+esc(x.class_name+(x.arm?' '+x.arm:''))+(x.is_mine?' — My class':x.is_taken?' — Already taken':' — Available')+'</option>').join("");
+  if(!options.length){message("classTeacherMsg","No classes are available for the current academic year.","");return;}
+  const mine=options.filter(x=>x.is_mine);
+  if(mine.length){message("classTeacherMsg","You are the class teacher for "+mine.map(x=>x.class_name+(x.arm?' '+x.arm:'')).join(", ")+". Other teachers cannot claim these classes.","success");await loadMyClassGenderStats();}
+  else message("classTeacherMsg","Select an available class and tap Become Class Teacher. A class can have only one class teacher.");
+  btn.disabled=false;
+ }catch(error){message("classTeacherMsg","Could not load class teacher options: "+(error.message||"Please try again."),"error");}
+}
+async function loadMyClassGenderStats(){
+ const stats=$("classTeacherStats");
+ const {data,error}=await db.rpc("get_my_class_gender_stats");
+ if(error)throw error;
+ const rows=data||[];
+ stats.innerHTML=rows.map(x=>'<div class="tile"><small>'+esc(x.class_name+(x.arm?' '+x.arm:''))+' · BOYS</small><strong>'+Number(x.boys||0)+'</strong></div><div class="tile"><small>'+esc(x.class_name+(x.arm?' '+x.arm:''))+' · GIRLS</small><strong>'+Number(x.girls||0)+'</strong></div><div class="tile"><small>'+esc(x.class_name+(x.arm?' '+x.arm:''))+' · TOTAL STUDENTS</small><strong>'+Number(x.total_students||0)+'</strong></div>').join("");
+ if(!rows.length)stats.innerHTML="";
+}
+$("claimClassTeacherBtn").addEventListener("click",async()=>{
+ const classId=$("classTeacherSelect").value,btn=$("claimClassTeacherBtn");
+ if(!classId){message("classTeacherMsg","Please select an available class first.","error");return;}
+ if(!teacher?.id){message("classTeacherMsg","Your active teacher profile could not be verified. Please sign in again.","error");return;}
+ btn.disabled=true;message("classTeacherMsg","Saving your class teacher selection…");
+ try{
+  const {error}=await db.from("class_teacher_assignments").insert({teacher_id:teacher.id,class_id:classId});
+  if(error){if(error.code==="23505")throw new Error("Another teacher has already claimed this class. Please choose an available class.");throw error;}
+  message("classTeacherMsg","Success! You are now the class teacher for this class.","success");
+  await loadClassTeacherPanel();
+ }catch(error){message("classTeacherMsg",error.message||"Could not save your class selection.","error");btn.disabled=false;await loadClassTeacherPanel();}
+});
 
 function schoolAttendanceDate(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
