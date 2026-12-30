@@ -39,7 +39,8 @@ label{display:block;font-size:11px;font-weight:700;color:#40556d;margin:0 0 5px}
  <p class="sub">View student records created by the school administration, including admission number, class, passport photograph and registration status. This section is read-only.</p>
  <div class="toolbar"><div style="flex:1 1 220px"><label for="studentSearch">Search registered students</label><input id="studentSearch" type="search" placeholder="Search name or admission number"></div><div><label for="studentClassFilter">Filter by class</label><select id="studentClassFilter"><option value="">All classes</option></select></div><button id="studentRefreshBtn" class="secondary" type="button">Refresh students</button></div>
  <div id="studentRegisterMsg" class="status" role="status">Student records will load after sign-in.</div>
- <div class="tablewrap"><table><thead><tr><th>Passport</th><th>Student name</th><th>Admission number</th><th>Class</th><th>Registration status</th><th>Registered</th></tr></thead><tbody id="principalStudentRows"><tr><td colspan="6">Sign in to load student records.</td></tr></tbody></table></div>
+ <div class="tablewrap"><table><thead><tr><th>Passport</th><th>Student name</th><th>Admission number</th><th>Class</th><th>Registration status</th><th>Registered</th><th>Profile</th></tr></thead><tbody id="principalStudentRows"><tr><td colspan="6">Sign in to load student records.</td></tr></tbody></table></div>
+ <div id="studentDetailPanel" class="status hidden" aria-live="polite"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Student profile details</b><button id="closeStudentDetails" class="secondary" type="button">Close details</button></div><div id="studentDetailContent" style="margin-top:12px"></div></div>
 </div>
 <div class="panel" id="principalApplicantRegister">
  <span class="eyebrow">ADMISSIONS</span><h2>Admission applicants</h2>
@@ -113,7 +114,7 @@ async function renderPrincipalStudents(){
   return (!grade||s.classes?.class_name===grade)&&[name,s.admission_number,s.student_id,s.status,s.classes?.class_name,s.classes?.arm].some(v=>String(v||"").toLowerCase().includes(q));
  });
  const body=$("principalStudentRows");body.replaceChildren();
- if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No registered students match this search.";tr.append(td);body.append(tr);return;}
+ if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent="No registered students match this search.";tr.append(td);body.append(tr);return;}
  for(const student of rows){
   const tr=document.createElement("tr"),photoCell=document.createElement("td");
   if(student.passport_url){
@@ -126,9 +127,31 @@ async function renderPrincipalStudents(){
   const cls=(student.classes?.class_name||"Unassigned")+(student.classes?.arm?" · "+student.classes.arm:"");
   const registered=student.created_at?new Date(student.created_at).toLocaleDateString():"—";
   [name,student.admission_number||student.student_id||"—",cls,student.status||"—",registered].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});
+  const profileCell=document.createElement("td"),view=document.createElement("button");view.type="button";view.className="secondary";view.textContent="View details";view.addEventListener("click",()=>showStudentDetails(student));profileCell.append(view);tr.append(profileCell);
   body.append(tr);
  }
 }
+
+async function showStudentDetails(student){
+ const panel=$("studentDetailPanel"),content=$("studentDetailContent");
+ const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ")||"—";
+ const cls=(student.classes?.class_name||"Unassigned")+(student.classes?.arm?" · "+student.classes.arm:"");
+ const fields=[["Full name",fullName],["Admission number",student.admission_number||student.student_id||"—"],["Class",cls],["Registration status",student.status||"—"],["Registration date",student.created_at?new Date(student.created_at).toLocaleString():"—"],["Student record ID",student.id||"—"]];
+ content.replaceChildren();
+ const details=document.createElement("div");details.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px";
+ fields.forEach(([label,value])=>{const item=document.createElement("div");item.style.cssText="background:white;border:1px solid #dce4ec;border-radius:6px;padding:10px";const heading=document.createElement("small");heading.textContent=label;heading.style.cssText="display:block;color:#6c7b8d;font-weight:700;margin-bottom:5px";const val=document.createElement("b");val.textContent=String(value);item.append(heading,val);details.append(item);});
+ content.append(details);
+ if(student.passport_url){
+  const photo=document.createElement("div");photo.style.marginTop="12px";photo.textContent="Loading passport photograph…";content.prepend(photo);
+  const {data,error}=await db.storage.from("student-passports").createSignedUrl(student.passport_url,900);
+  photo.replaceChildren();
+  if(!error&&data?.signedUrl){const img=document.createElement("img");img.src=data.signedUrl;img.alt="Student passport photograph";img.style.cssText="width:100px;height:120px;object-fit:cover;border-radius:6px;border:1px solid #dce4ec";photo.append(img);}else photo.textContent="Passport photograph is unavailable.";
+ }else{const msg=document.createElement("p");msg.textContent="No passport photograph is recorded.";content.prepend(msg);}
+ panel.classList.remove("hidden");
+ panel.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("closeStudentDetails").addEventListener("click",()=>$("studentDetailPanel").classList.add("hidden"));
+
 async function loadPrincipalApplicants(){
  note("applicantRegisterMsg","Loading admission applications…");
  try{
