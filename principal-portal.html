@@ -145,6 +145,55 @@ tbody tr:hover{background:#f7f9fc}
  .principal-nav{border-radius:7px}
 }
 
+
+/* Final Principal Portal dashboard design */
+:root{--navy:#123b72;--green:#17834b;--ink:#203247;--muted:#6c7b8d;--line:#dce5ef;--bg:#f3f6fa}
+body.gss-portal{background:#f3f6fa;color:#26384d;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.top{background:#0b2850;color:#e8f0fa}
+header{background:#fff;border-bottom:1px solid #e1e8f0}
+header .inner{max-width:1320px}
+main{max-width:1320px}
+.intro{background:linear-gradient(112deg,#0d2e5b 0%,#174b84 72%,#1c5b8c 100%);border:0;border-radius:13px;padding:25px 28px;box-shadow:0 10px 24px #123b721c}
+.intro .eyebrow{color:#a9e4be;letter-spacing:.14em}
+.intro h1{color:#fff;font-size:29px;letter-spacing:-.03em}
+.intro .sub{color:#e0eaf6;max-width:720px;font-size:13px}
+.panel{border:1px solid #e1e8f0;border-radius:12px;background:#fff;padding:20px;box-shadow:0 3px 12px #18385a08}
+.panel h2{font-size:17px;color:#173c68}
+#principalDashboard{border-top:3px solid var(--green);padding:21px}
+#principalDashboard>div:first-child{margin-bottom:16px!important}
+#principalDashboard h2{font-size:21px;margin:5px 0}
+.principal-quick-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.principal-quick-stats .stat{position:relative;overflow:hidden;min-height:100px;padding:17px;background:#f8fafc;border:1px solid #e5ebf2;border-radius:10px}
+.principal-quick-stats .stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#17834b}
+.principal-quick-stats .stat:nth-child(2):before{background:#3976b7}
+.principal-quick-stats .stat:nth-child(3):before{background:#8796a8}
+.principal-quick-stats .stat:nth-child(4):before{background:#c18a36}
+.principal-quick-stats .stat small{font-size:9px;letter-spacing:.09em;color:#64758a}
+.principal-quick-stats .stat strong{font-size:28px;color:#123b72;margin-top:10px}
+.principal-nav{top:150px;background:#fff;border:1px solid #dfe7f0;border-radius:12px;box-shadow:0 5px 18px #102f500c}
+.principal-nav .nav-heading{color:#8a98a9}
+.principal-nav a{font-size:11px;padding:11px 12px;color:#40556d}
+.principal-nav a:hover,.principal-nav a:focus{background:#eef5fb;color:#123b72}
+.toolbar{align-items:end}
+.tablewrap{border:1px solid #e5ebf2;border-radius:9px}
+th{background:#f2f6fa;color:#294c72}
+tbody tr:nth-child(even){background:#fafcff}
+.stat{border-radius:9px}
+button{font-size:11px;font-weight:700}
+.foot{color:#7d8b9c}
+@media(min-width:761px){main:has(#principalNav){max-width:1450px;padding-left:245px}.principal-nav{left:max(12px,calc((100vw - 1180px)/2))}}
+@media(max-width:760px){
+ .intro{padding:20px 17px;border-radius:10px}
+ .intro h1{font-size:24px}
+ .panel{padding:15px;border-radius:10px}
+ .principal-quick-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .principal-quick-stats .stat{min-height:86px;padding:13px}
+ .principal-quick-stats .stat strong{font-size:24px}
+ .principal-nav{background:#fff;border:1px solid #e1e8f0;box-shadow:0 3px 10px #102f500a}
+ .principal-nav a{padding:9px 11px}
+}
+@media(max-width:380px){.principal-quick-stats .stat small{font-size:8px}.principal-quick-stats .stat strong{font-size:21px}}
+
 </style>
 <link rel="stylesheet" href="assets/portal-theme.css?v=20261231">
 </head>
@@ -152,14 +201,14 @@ tbody tr:hover{background:#f7f9fc}
 <div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <header><div class="inner"><a class="brand" href="index.html"><span class="crest">GSS</span><span><strong>GOVERNMENT SECONDARY SCHOOL</strong><small>PRINCIPAL'S WORKSPACE</small></span></a><a class="back" href="index.html">← School website</a></div></header>
 <main>
-<div class="intro"><span class="eyebrow">SCHOOL LEADERSHIP</span><h1>Principal Portal</h1><p class="sub">Review staff check-ins, verify attendance and monitor daily staff presence.</p></div>
+<div class="intro"><span class="eyebrow">SCHOOL LEADERSHIP</span><h1>Principal Portal</h1><p class="sub">A central, read-only workspace for monitoring student records, admissions, attendance, academic performance and school finances.</p></div>
 <section id="loginPanel" class="panel login"><h2>Principal sign in</h2><p class="sub">Use the separate principal account issued by the school administrator.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Only authorised principal and administrator accounts can access this page.</div></section>
 <section id="workspace" class="hidden">
-<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">QUICK MENU</div><a href="#principalDashboard">Dashboard</a><a href="#principalStudentRegister">Students</a><a href="#studentAttendance">Attendance</a><a href="#principalApplicantRegister">Admissions</a><a href="#feesPayments">School Fees</a><a href="#schoolOverview">Reports</a></nav>
-<div class="panel" id="principalDashboard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="eyebrow">WELCOME</span><h2 id="principalName">Principal</h2><p class="sub">Staff attendance overview</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
+<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">QUICK MENU</div><a href="#principalDashboard">Dashboard</a><a href="#principalStudentRegister">Students</a><a href="#studentAttendance">Attendance</a><a href="#principalApplicantRegister">Admissions</a><a href="#feesPayments">School Fees</a><a href="#principalAcademicPerformance">Academic</a><a href="#schoolOverview">Reports</a></nav>
+<div class="panel" id="principalDashboard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="eyebrow">LEADERSHIP OVERVIEW</span><h2 id="principalName">Principal</h2><p class="sub">Your school at a glance. Information below is drawn from the school records.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 
-<div class="stats principal-quick-stats"><div class="stat"><small>TOTAL STUDENTS</small><strong id="quickStudentTotal">—</strong></div><div class="stat"><small>ACTIVE TEACHERS</small><strong id="quickTeacherTotal">—</strong></div><div class="stat"><small>CLASSES</small><strong id="quickClassTotal">—</strong></div><div class="stat"><small>ADMISSION APPLICATIONS</small><strong id="quickAdmissionTotal">—</strong></div></div><p class="sub">Use the quick menu to check students, attendance, admissions, staff, fees and school reports.</p></div>
+<div class="stats principal-quick-stats"><div class="stat"><small>TOTAL STUDENTS</small><strong id="quickStudentTotal">—</strong></div><div class="stat"><small>ACTIVE TEACHERS</small><strong id="quickTeacherTotal">—</strong></div><div class="stat"><small>CLASSES</small><strong id="quickClassTotal">—</strong></div><div class="stat"><small>ADMISSION APPLICATIONS</small><strong id="quickAdmissionTotal">—</strong></div></div><p class="sub">Select a section from the navigation to review its detailed records.</p></div>
 <div class="panel" id="principalStudentRegister">
  <span class="eyebrow">STUDENT RECORDS</span><h2>Registered students</h2>
  <p class="sub">View student records created by the school administration, including admission number, class, passport photograph and registration status. This section is read-only.</p>
@@ -488,6 +537,5 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBt
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 // Require a fresh manual sign-in whenever this portal is opened.
 </script><script src="assets/loading.js"></script>
-  <script src="loading-navigation.js?v=1"></script>
   <script src="loading-navigation.js?v=1"></script>
 </body></html>
