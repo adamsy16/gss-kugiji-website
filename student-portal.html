@@ -475,7 +475,7 @@ async function loadStudentNotices(){
    const date=document.createElement("small");date.className="sub";date.textContent=item.created_at?new Date(item.created_at).toLocaleString():"";
    const body=document.createElement("p");body.className="notice-body";body.textContent=item.message||"";
    card.append(heading,date,body);
-   if(item.attachment_url&&/^https?:\\/\\//i.test(item.attachment_url)){const link=document.createElement("a");link.href=item.attachment_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="View / download"+(item.attachment_name?" · "+item.attachment_name:"");link.className="notice-attachment";card.append(link);}
+   if(item.attachment_url&&/^https?:\/\//i.test(item.attachment_url)){const link=document.createElement("a");link.href=item.attachment_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="View / download"+(item.attachment_name?" · "+item.attachment_name:"");link.className="notice-attachment";card.append(link);}
    root.append(card);
   });
  }catch(error){const empty=document.createElement("div");empty.className="empty";empty.textContent="School notices are temporarily unavailable. Please try again later.";root.append(empty);}
