@@ -166,6 +166,7 @@ tbody tr:hover{background:#f7f9fc}
  <p class="sub">View student records created by the school administration, including admission number, class, passport photograph and registration status. This section is read-only.</p>
  <div class="stats" style="margin:14px 0"><div class="stat"><small>TOTAL REGISTERED</small><strong id="principalStudentTotal">0</strong></div><div class="stat"><small>REGISTERED THIS MONTH</small><strong id="principalStudentMonth">0</strong></div><div class="stat"><small>PENDING REGISTRATION</small><strong id="principalStudentPending">0</strong></div><div class="stat"><small>CLASSES WITH STUDENTS</small><strong id="principalStudentClasses">0</strong></div></div>
  <h3 style="font-size:13px;color:var(--navy);margin:14px 0 6px">Students by class</h3><div class="tablewrap"><table style="min-width:300px"><thead><tr><th>Class</th><th>Registered students</th></tr></thead><tbody id="principalClassSummaryRows"><tr><td colspan="2">Loading class summary…</td></tr></tbody></table></div>
+ <h3 style="font-size:13px;color:var(--navy);margin:18px 0 8px">Male and female student ratio</h3><p class="sub">Based on the gender recorded in each registered student profile.</p><div class="stats" style="margin:10px 0"><div class="stat"><small>MALE STUDENTS</small><strong id="principalMaleTotal">0</strong></div><div class="stat"><small>FEMALE STUDENTS</small><strong id="principalFemaleTotal">0</strong></div><div class="stat"><small>GENDER NOT RECORDED</small><strong id="principalGenderUnknown">0</strong></div><div class="stat"><small>MALE : FEMALE</small><strong id="principalGenderRatio">—</strong></div></div><div class="tablewrap"><table style="min-width:430px"><thead><tr><th>Class</th><th>Male</th><th>Female</th><th>Not recorded</th><th>Total</th></tr></thead><tbody id="principalGenderClassRows"><tr><td colspan="5">Loading gender breakdown…</td></tr></tbody></table></div>
  <div class="toolbar"><div style="flex:1 1 220px"><label for="studentSearch">Search registered students</label><input id="studentSearch" type="search" placeholder="Search name or admission number"></div><div><label for="studentClassFilter">Filter by class</label><select id="studentClassFilter"><option value="">All classes</option></select></div><button id="studentRefreshBtn" class="secondary" type="button">Refresh students</button></div>
  <div id="studentRegisterMsg" class="status" role="status">Student records will load after sign-in.</div>
  <div class="tablewrap"><table><thead><tr><th>Passport</th><th>Student name</th><th>Admission number</th><th>Class</th><th>Registration status</th><th>Registered</th><th>Profile</th></tr></thead><tbody id="principalStudentRows"><tr><td colspan="6">Sign in to load student records.</td></tr></tbody></table></div>
@@ -254,22 +255,35 @@ function renderPrincipalStudentSummary(){
  const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
  const thisMonth=principalStudents.filter(s=>s.created_at&&new Date(s.created_at)>=monthStart&&new Date(s.created_at)<=now).length;
  const pending=principalStudents.filter(s=>String(s.status||"").toLowerCase().includes("pending")).length;
- const counts=new Map();
- principalStudents.forEach(s=>{const name=s.classes?.class_name||"Unassigned";counts.set(name,(counts.get(name)||0)+1);});
+ const counts=new Map(),genderCounts=new Map();let male=0,female=0,unknown=0;
+ principalStudents.forEach(s=>{
+  const name=s.classes?.class_name||"Unassigned";counts.set(name,(counts.get(name)||0)+1);
+  if(!genderCounts.has(name))genderCounts.set(name,{male:0,female:0,unknown:0,total:0});
+  const row=genderCounts.get(name);row.total++;
+  const gender=String(s.gender||"").trim().toLowerCase();
+  if(["male","m","boy"].includes(gender)){male++;row.male++;}
+  else if(["female","f","girl"].includes(gender)){female++;row.female++;}
+  else{unknown++;row.unknown++;}
+ });
  $("principalStudentTotal").textContent=principalStudents.length;
  $("principalStudentMonth").textContent=thisMonth;
  $("principalStudentPending").textContent=pending;
  $("principalStudentClasses").textContent=[...counts.keys()].filter(name=>name!=="Unassigned").length;
- const body=$("principalClassSummaryRows");body.replaceChildren();
+ $("principalMaleTotal").textContent=male;$("principalFemaleTotal").textContent=female;
+ $("principalGenderUnknown").textContent=unknown;$("principalGenderRatio").textContent=male+female?male+":"+female:"—";
  const sorted=[...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
- if(!sorted.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.textContent="No student class records found.";tr.append(td);body.append(tr);return;}
- sorted.forEach(([name,count])=>{const tr=document.createElement("tr");[name,count].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});body.append(tr);});
+ const body=$("principalClassSummaryRows");body.replaceChildren();
+ if(!sorted.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=2;td.textContent="No student class records found.";tr.append(td);body.append(tr);}
+ else sorted.forEach(([name,count])=>{const tr=document.createElement("tr");[name,count].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});body.append(tr);});
+ const genderBody=$("principalGenderClassRows");genderBody.replaceChildren();
+ if(!sorted.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No student class records found.";tr.append(td);genderBody.append(tr);}
+ else sorted.forEach(([name])=>{const g=genderCounts.get(name),tr=document.createElement("tr");[name,g.male,g.female,g.unknown,g.total].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});genderBody.append(tr);});
 }
 
 async function loadPrincipalStudents(){
  note("studentRegisterMsg","Loading registered students…");
  try{
-  const {data,error}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,status,passport_url,created_at,classes(class_name,arm)").order("created_at",{ascending:false}).limit(1000);
+  const {data,error}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,gender,status,passport_url,created_at,classes(class_name,arm)").order("created_at",{ascending:false}).limit(1000);
   if(error)throw error;
   principalStudents=data||[];
   renderPrincipalStudentSummary();
