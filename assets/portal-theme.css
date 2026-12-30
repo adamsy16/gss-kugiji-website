@@ -15,6 +15,13 @@ body.gss-portal .stat,body.gss-portal .metric,body.gss-portal .feature-card{bord
 /* Official GSS Kugiji badge across every school portal and admin interface */
 body.gss-portal .crest{
   display:inline-grid;
+  width:54px!important;
+  height:54px!important;
+  min-width:54px!important;
+  min-height:54px!important;
+  flex:0 0 54px!important;
+  padding:0!important;
+  border-radius:8px!important;
   place-items:center;
   background-image:url("gss-kugiji-badge.webp")!important;
   background-repeat:no-repeat!important;
