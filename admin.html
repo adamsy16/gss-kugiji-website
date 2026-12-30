@@ -110,6 +110,14 @@ button{border-radius:9px;min-height:44px}
 @media(max-width:760px){.dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.dashboard-stat-grid{gap:8px}.dashboard-stat{padding:11px;gap:8px}.dashboard-stat-icon{flex-basis:34px;width:34px;height:34px;font-size:17px}.dashboard-stat-copy small{font-size:8px}.dashboard-stat-copy strong{font-size:20px}}
 
+
+/* Organised administrator management categories */
+.admin-management-groups{display:grid;gap:18px}
+.admin-category{min-width:0}
+.admin-category h3{font:800 13px Manrope,Arial,sans-serif;color:var(--navy);margin:0 0 9px;padding-left:10px;border-left:3px solid var(--green)}
+.admin-category-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.admin-category-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.admin-category-cards{gap:8px}}
 </style>
 <link rel="stylesheet" href="assets/portal-theme.css?v=20261231">
 </head>
@@ -144,21 +152,34 @@ button{border-radius:9px;min-height:44px}
 </div>
 <div id="dashboardStatsMsg" class="muted" role="status" style="margin:10px 0 0">Loading school statistics…</div>
 </section>
-<section id="adminTools" class="panel admin-shortcuts" aria-label="Administrator dashboard shortcuts">
-<h2>Administration shortcuts</h2>
-<p class="section-note">Choose a service to manage the school's daily activities.</p>
-<nav class="admin-card-grid" aria-label="Administrator services">
-<a class="admin-card" href="announcements-admin.html"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>School Notices</strong><small>Create and manage notices</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-<a class="admin-card" href="fees-admin.html"><span class="admin-card-icon" aria-hidden="true">₦</span><span class="admin-card-copy"><strong>Fees &amp; Payments</strong><small>Manage school payments</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-<a class="admin-card" href="results-admin.html"><span class="admin-card-icon" aria-hidden="true">▥</span><span class="admin-card-copy"><strong>Results &amp; Report Cards</strong><small>View and print report cards</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-<a class="admin-card" href="attendance-admin.html"><span class="admin-card-icon" aria-hidden="true">✓</span><span class="admin-card-copy"><strong>Attendance Reports</strong><small>Review student attendance</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<section id="adminTools" class="panel admin-shortcuts" aria-label="Administrator management areas">
+<h2>Management Areas</h2>
+<p class="section-note">Select a category to access the school's management services.</p>
+<div class="admin-management-groups">
+<div class="admin-category"><h3>Academic Management</h3><div class="admin-category-cards">
+<a class="admin-card" href="results-admin.html"><span class="admin-card-icon" aria-hidden="true">▥</span><span class="admin-card-copy"><strong>Results &amp; Report Cards</strong><small>Manage results and report cards</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="timetable-admin.html"><span class="admin-card-icon" aria-hidden="true">▦</span><span class="admin-card-copy"><strong>Class Timetable</strong><small>Manage class schedules</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+</div></div>
+<div class="admin-category"><h3>Student Management</h3><div class="admin-category-cards">
+<a class="admin-card" href="#studentRegistration"><span class="admin-card-icon" aria-hidden="true">＋</span><span class="admin-card-copy"><strong>Register New Student</strong><small>Add a student record</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="#registeredStudents"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>Registered Students</strong><small>Search and manage student records</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="#accountRequestsPanel"><span class="admin-card-icon" aria-hidden="true">◷</span><span class="admin-card-copy"><strong>Student Account Requests</strong><small>Review student account requests</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="admission-admin.html"><span class="admin-card-icon" aria-hidden="true">⇥</span><span class="admin-card-copy"><strong>Admission Management</strong><small>Review admission applications</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+</div></div>
+<div class="admin-category"><h3>Staff Management</h3><div class="admin-category-cards">
 <a class="admin-card" href="principal-portal.html"><span class="admin-card-icon" aria-hidden="true">♙</span><span class="admin-card-copy"><strong>Principal Management</strong><small>Principal workspace</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="teacher-portal.html"><span class="admin-card-icon" aria-hidden="true">♧</span><span class="admin-card-copy"><strong>Teacher Management</strong><small>Teacher workspace</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-<a class="admin-card" href="admission-admin.html"><span class="admin-card-icon" aria-hidden="true">＋</span><span class="admin-card-copy"><strong>Admission Management</strong><small>Review admission applications</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-<a class="admin-card" href="timetable-admin.html"><span class="admin-card-icon" aria-hidden="true">▦</span><span class="admin-card-copy"><strong>Class Timetable</strong><small>Manage class schedules</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</nav>
+</div></div>
+<div class="admin-category"><h3>Finance &amp; Attendance Management</h3><div class="admin-category-cards">
+<a class="admin-card" href="fees-admin.html"><span class="admin-card-icon" aria-hidden="true">₦</span><span class="admin-card-copy"><strong>Fees &amp; Payments</strong><small>Manage school payments</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="attendance-admin.html"><span class="admin-card-icon" aria-hidden="true">✓</span><span class="admin-card-copy"><strong>Attendance Reports</strong><small>Review student attendance</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+</div></div>
+<div class="admin-category"><h3>School Communications</h3><div class="admin-category-cards">
+<a class="admin-card" href="announcements-admin.html"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>School Notices</strong><small>Create and manage notices</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+</div></div>
+</div>
 </section>
-<section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1>Student registration</h1><p class="muted">Register learners, assign classes and manage student biodata securely.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
+<section class="panel" id="studentRegistration"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1>Student registration</h1><p class="muted">Register learners, assign classes and manage student biodata securely.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="notice">Student records are stored in your school's Supabase database. Use accurate school admission details. Do not enter real NIN information until you have confirmed the system's access controls and privacy arrangements.</div></section>
 <section class="panel"><h2>Choose registration class</h2><p class="muted">Select a class first. The registration form and student list will show only that class.</p><div id="classTabs" class="actions" style="margin-top:0"><button type="button" class="class-tab" data-grade="JSS1">JSS 1</button><button type="button" class="class-tab" data-grade="JSS2">JSS 2</button><button type="button" class="class-tab" data-grade="JSS3">JSS 3</button><button type="button" class="class-tab" data-grade="SSS1">SSS 1</button><button type="button" class="class-tab" data-grade="SSS2">SSS 2</button><button type="button" class="class-tab" data-grade="SSS3">SSS 3</button><button type="button" class="class-tab secondary" data-grade="ALL">All classes</button></div><div id="classTabMsg" class="muted" style="margin:8px 0 0">Choose JSS 1, JSS 2, JSS 3, SSS 1, SSS 2 or SSS 3 to register students separately.</div></section>
 <section class="panel"><h2 id="formTitle">Register a new student</h2><p class="muted">Fields marked * are required. Student ID is generated automatically.</p>
@@ -181,7 +202,7 @@ button{border-radius:9px;min-height:44px}
 <div class="field span2"><label for="address">Home address</label><input id="address" maxlength="250"></div>
 </div><div class="actions"><button id="saveBtn" type="submit">Save student record</button><button id="resetBtn" class="secondary" type="button">Clear form</button></div></form><div id="formMsg" class="notice hidden" role="status"></div></section>
 <section class="panel" id="accountRequestsPanel"><h2>Student account requests</h2><p class="muted">Review first-time student sign-up requests. Approve only when the admission number belongs to the correct active student.</p><div class="toolbar"><button id="refreshRequestsBtn" class="secondary" type="button">Refresh requests</button></div><div id="requestsMsg" class="muted">Loading pending requests…</div><div class="tablewrap"><table style="min-width:650px"><thead><tr><th>Admission No.</th><th>Student</th><th>Student ID</th><th>Class</th><th>Requested</th><th>Decision</th></tr></thead><tbody id="requestRows"></tbody></table></div></section>
-<section class="panel"><h2>Registered students</h2><p class="muted">Search by student name, ID, admission number or class.</p><div class="toolbar"><input id="search" type="search" placeholder="Search student records…"><button id="refreshBtn" class="secondary" type="button">Refresh list</button></div><div id="listMsg" class="muted">Loading student records…</div><div class="tablewrap"><table><thead><tr><th>Student ID</th><th>Admission No.</th><th>Student name</th><th>Class</th><th>Pathway</th><th>Status</th><th>Admission letter</th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
+<section class="panel" id="registeredStudents"><h2>Registered students</h2><p class="muted">Search by student name, ID, admission number or class.</p><div class="toolbar"><input id="search" type="search" placeholder="Search student records…"><button id="refreshBtn" class="secondary" type="button">Refresh list</button></div><div id="listMsg" class="muted">Loading student records…</div><div class="tablewrap"><table><thead><tr><th>Student ID</th><th>Admission No.</th><th>Student name</th><th>Class</th><th>Pathway</th><th>Status</th><th>Admission letter</th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
 </div></main><footer>© 2026 GSS Kugiji · Self Help Is The Best</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
