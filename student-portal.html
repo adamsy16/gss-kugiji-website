@@ -24,6 +24,7 @@ label{display:block;margin:12px 0 5px;font-size:11px;font-weight:700;color:#4055
 .passport-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;margin:12px 0 16px}.passport-photo{width:112px;height:132px;object-fit:cover;border:1px solid #d5dee8;border-radius:7px;background:white}.passport-placeholder{width:112px;height:132px;display:grid;place-items:center;text-align:center;padding:10px;color:#8291a3;background:#edf2f7;border:1px dashed #cbd6e2;border-radius:7px;font-size:11px}.passport-actions{flex:1;min-width:180px}.passport-actions p{font-size:11px;color:var(--muted);margin:5px 0 10px}.passport-actions input{height:auto;padding:9px;background:white}.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{padding:11px;background:#f7f9fc;border-radius:6px;min-width:0}.field small{display:block;color:var(--muted);font-size:10px}.field strong{display:block;overflow-wrap:anywhere;font-size:12px}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:11px;min-width:520px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--navy);background:#f5f8fb}td{color:#43566c}
 .section{scroll-margin-top:18px;margin-bottom:18px}.section h2{font:800 17px Manrope;color:var(--navy);margin:0 0 12px}.empty{padding:18px;background:#f7f9fc;border:1px dashed #d7e0e9;border-radius:7px;color:var(--muted);font-size:12px}
+.notice-list{display:grid;gap:12px}.notice-item{border:1px solid var(--line);border-radius:9px;padding:15px;display:grid;gap:8px}.notice-item h3{margin:0;color:var(--navy);font:800 15px Manrope}.notice-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:13px;line-height:1.55}.notice-attachment{display:inline-flex;margin-top:4px;color:var(--green);font-weight:800;font-size:12px;text-decoration:underline}
 footer{text-align:center;color:#8291a3;font-size:10px;padding:25px 15px}
 @media(max-width:820px){.dash{grid-template-columns:1fr}.side{position:static}.nav{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:540px){.wrap{padding:22px 14px 45px}.headin{padding:10px 14px}.intro{align-items:flex-start;flex-direction:column}.nav{grid-template-columns:repeat(2,1fr)}.tiles,.data-grid{grid-template-columns:1fr}.student-head{align-items:flex-start;flex-direction:column}.topin{font-size:9px}}
@@ -265,8 +266,9 @@ input{border-radius:9px}
 <div id="loginMessage" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
 <section id="dashboard" class="hidden"><div id="firstLoginPasswordPanel" class="panel login hidden"><h2>Set your private password</h2><p class="sub">Welcome to GSS Kugiji. Your first-name password is temporary. Create a private password of at least 8 characters before continuing to your dashboard.</p><form id="firstLoginPasswordForm"><label for="firstLoginNewPassword">New password</label><input id="firstLoginNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="firstLoginConfirmPassword">Confirm new password</label><input id="firstLoginConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><div class="actions"><button id="saveFirstLoginPassword" type="submit">Save new password</button></div></form><div id="firstLoginPasswordMessage" class="notice hidden" role="status"></div><button id="firstLoginLogout" type="button" class="secondary">Sign out</button></div><div class="dash" id="studentDashboardLayout">
-<aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#timetable">Class Timetable</a><a href="#attendance">My Attendance</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#schoolFees">School Fees</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
+<aside class="side panel no-print"><strong style="color:#123b72;font:800 12px Manrope">STUDENT MENU</strong><nav class="nav" style="margin-top:10px"><a href="#dashboardHome">Dashboard</a><a href="#schoolNotices">School Notices</a><a href="#profile">My Profile</a><a href="#classes">My Subjects</a><a href="#timetable">Class Timetable</a><a href="#attendance">My Attendance</a><a href="#results">My Results</a><a href="#reports">Report Card</a><a href="#schoolFees">School Fees</a><a href="#admission">Admission Letter</a><a href="#security">Account Settings</a></nav><button id="logoutButton" class="secondary" style="width:100%;margin-top:14px">Sign out</button></aside>
 <div class="content">
+<section id="schoolNotices" class="panel section"><h2>School Notices</h2><p class="sub">Official notices for all students and notices addressed specifically to students.</p><div id="studentNoticeList" class="notice-list" aria-live="polite"><div class="empty">Loading school notices…</div></div></section>
 <div id="dashboardHome" class="panel student-head"><div><span class="eyebrow">WELCOME BACK</span><h2 id="studentName">Student</h2><p id="studentMeta">Your personal school dashboard</p><p id="activeTermBanner" class="sub" style="font-weight:800;color:#17834b">Loading current school term…</p></div><span class="notice success" style="margin:0">Signed in securely</span></div>
 <div class="tiles"><div class="tile"><small>STUDENT ID</small><strong id="studentId">—</strong></div><div class="tile"><small>CLASS</small><strong id="studentClass">—</strong></div><div class="tile"><small>SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 <section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div class="passport-box"><div id="passportPreview" class="passport-placeholder">Passport photograph<br>not uploaded</div><div class="passport-actions"><strong style="color:#123b72;font-size:13px">Passport photograph</strong><p>Upload a clear JPG, PNG or WEBP photo. Maximum file size: 2 MB.</p><input id="passportInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button id="passportUploadButton" type="button">Upload passport</button></div><div id="passportMessage" class="notice hidden" role="status"></div></div></div><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
@@ -460,6 +462,24 @@ function printTermReport(student,className,period,rows,positionText) {
   popup.document.close();
   setTimeout(()=>{popup.focus();popup.print();},300);
 }
+async function loadStudentNotices(){
+ const root=$("studentNoticeList");root.replaceChildren();
+ try{
+  const {data,error}=await db.from("announcements").select("id,title,message,created_at,attachment_url,attachment_name").eq("published",true).in("audience",["all","students"]).order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  const rows=data||[];
+  if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="There are no current school notices for students.";root.append(empty);return;}
+  rows.forEach(item=>{
+   const card=document.createElement("article");card.className="notice-item";
+   const heading=document.createElement("h3");heading.textContent=item.title||"School notice";
+   const date=document.createElement("small");date.className="sub";date.textContent=item.created_at?new Date(item.created_at).toLocaleString():"";
+   const body=document.createElement("p");body.className="notice-body";body.textContent=item.message||"";
+   card.append(heading,date,body);
+   if(item.attachment_url&&/^https?:\\/\\//i.test(item.attachment_url)){const link=document.createElement("a");link.href=item.attachment_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="View / download"+(item.attachment_name?" · "+item.attachment_name:"");link.className="notice-attachment";card.append(link);}
+   root.append(card);
+  });
+ }catch(error){const empty=document.createElement("div");empty.className="empty";empty.textContent="School notices are temporarily unavailable. Please try again later.";root.append(empty);}
+}
 async function loadStudentAttendance(studentId){
   const body=$("studentAttendanceRows");body.innerHTML='<tr><td colspan="3">Loading attendance records…</td></tr>';
   const {data,error}=await db.from("attendance").select("attendance_date,status,note").eq("student_id",studentId).order("attendance_date",{ascending:false}).limit(5000);
@@ -533,6 +553,7 @@ async function loadDashboard() {
   await loadStudentFeeSummary(student);
   await loadMyClassTimetable(student.class_id,academicYear);
   await loadStudentAttendance(student.id);
+  await loadStudentNotices();
   $("classData").textContent=student.class_id ? className+(arm?" · Arm "+arm:"")+(academicYear?" · Academic year "+academicYear:"") : "Your class placement has not yet been entered by the school.";
   const {data:allocations,error:allocError}=student.class_id ? await db.from("class_subjects").select("subjects(subject_name)").eq("class_id",student.class_id) : {data:[],error:null};
   $("subjectData").replaceChildren();
