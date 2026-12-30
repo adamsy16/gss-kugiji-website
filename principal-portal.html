@@ -156,11 +156,10 @@ tbody tr:hover{background:#f7f9fc}
 <section id="loginPanel" class="panel login"><h2>Principal sign in</h2><p class="sub">Use the separate principal account issued by the school administrator.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Only authorised principal and administrator accounts can access this page.</div></section>
 <section id="workspace" class="hidden">
-<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">PORTAL MENU</div><a href="#principalDashboard">Dashboard</a><a href="#teacherAttendance">Teacher Attendance</a><a href="#principalStudentRegister">Registered Students</a><a href="#principalApplicantRegister">Admission Applicants</a><a href="#schoolOverview">School Overview</a><a href="#classRegister">Class Register</a><a href="#admissionMonitoring">Admission Monitoring</a><a href="#principalAcademicPerformance">Academic Performance</a><a href="#studentAttendance">Student Attendance</a><a href="#feesPayments">Fees & Payments</a></nav>
+<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">QUICK MENU</div><a href="#principalDashboard">Dashboard</a><a href="#principalStudentRegister">Students</a><a href="#studentAttendance">Attendance</a><a href="#principalApplicantRegister">Admissions</a><a href="#teacherAttendance">Staff</a><a href="#feesPayments">School Fees</a><a href="#schoolOverview">Reports</a></nav>
 <div class="panel" id="principalDashboard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="eyebrow">WELCOME</span><h2 id="principalName">Principal</h2><p class="sub">Staff attendance overview</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div><button id="refreshBtn" class="secondary" type="button">Refresh attendance</button></div>
-<div class="stats"><div class="stat"><small>REGISTERED STAFF</small><strong id="totalCount">0</strong></div><div class="stat"><small>CHECKED IN</small><strong id="checkinCount">0</strong></div><div class="stat"><small>PRESENT</small><strong id="presentCount">0</strong></div><div class="stat"><small>ABSENT</small><strong id="absentCount">0</strong></div><div class="stat"><small>LATE</small><strong id="lateCount">0</strong></div><div class="stat"><small>NOT CHECKED IN</small><strong id="notCheckedCount">0</strong></div><div class="stat"><small>AWAITING REVIEW</small><strong id="pendingCount">0</strong></div></div>
-<div id="reportMsg" class="status" role="status">Loading staff attendance…</div></div>
+<div class="stats principal-quick-stats"><div class="stat"><small>TOTAL STUDENTS</small><strong id="quickStudentTotal">—</strong></div><div class="stat"><small>ACTIVE TEACHERS</small><strong id="quickTeacherTotal">—</strong></div><div class="stat"><small>CLASSES</small><strong id="quickClassTotal">—</strong></div><div class="stat"><small>ADMISSION APPLICATIONS</small><strong id="quickAdmissionTotal">—</strong></div></div><p class="sub">Use the quick menu to check students, attendance, admissions, staff, fees and school reports.</p></div>
 <div class="panel" id="principalStudentRegister">
  <span class="eyebrow">STUDENT RECORDS</span><h2>Registered students</h2>
  <p class="sub">View student records created by the school administration, including admission number, class, passport photograph and registration status. This section is read-only.</p>
@@ -179,7 +178,7 @@ tbody tr:hover{background:#f7f9fc}
  <div id="applicantRegisterMsg" class="status" role="status">Admission applications will load after sign-in.</div>
  <div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Application number</th><th>Class applied for</th><th>Session</th><th>Status</th><th>Date received</th></tr></thead><tbody id="principalApplicantRows"><tr><td colspan="6">Sign in to load admission applications.</td></tr></tbody></table></div>
 </div>
-<div class="panel" id="teacherAttendance"><h2>Teacher attendance register</h2><p class="sub">Verify each teacher's check-in. If a teacher has not checked in, the principal can record the teacher as absent or excused.</p>
+<div class="panel" id="teacherAttendance"><h2>Staff attendance</h2><p class="sub">Check staff presence and verify teacher attendance.</p><div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div><button id="refreshBtn" class="secondary" type="button">Refresh attendance</button></div><div class="stats"><div class="stat"><small>REGISTERED STAFF</small><strong id="totalCount">0</strong></div><div class="stat"><small>CHECKED IN</small><strong id="checkinCount">0</strong></div><div class="stat"><small>PRESENT</small><strong id="presentCount">0</strong></div><div class="stat"><small>ABSENT</small><strong id="absentCount">0</strong></div><div class="stat"><small>LATE</small><strong id="lateCount">0</strong></div><div class="stat"><small>NOT CHECKED IN</small><strong id="notCheckedCount">0</strong></div><div class="stat"><small>AWAITING REVIEW</small><strong id="pendingCount">0</strong></div></div><div id="reportMsg" class="status" role="status">Loading staff attendance…</div>
 <div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Staff ID</th><th>Check-in time</th><th>Current status</th><th>Principal decision</th><th>Action</th></tr></thead><tbody id="staffRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
 
 <div class="panel" id="schoolOverview">
@@ -514,6 +513,10 @@ async function loadOverview(){
   $("teacherTotal").textContent=teachers.filter(x=>x.status==="active").length;
   $("classTotal").textContent=classes.length;
   $("admissionTotal").textContent=apps.length;
+  $("quickStudentTotal").textContent=students.length;
+  $("quickTeacherTotal").textContent=teachers.filter(x=>x.status==="active").length;
+  $("quickClassTotal").textContent=classes.length;
+  $("quickAdmissionTotal").textContent=apps.length;
   $("resultTotal").textContent=resultRows.length;
   $("studentAttendanceTotal").textContent=att.length;
   $("paymentTotal").textContent=payments.length;
