@@ -127,7 +127,19 @@ button,.button{border-radius:9px;min-height:45px}
 <main class="wrap">
 <div class="intro"><span class="eyebrow">STAFF DIGITAL SERVICES</span><h1>Teacher Portal</h1><p>Manage your assigned classes and enter examination results.</p></div>
 <section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Sign in with your own teacher email address and password. Administrator and principal accounts use separate portals.</p>
-<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Your teacher account must be created and activated by the school administrator.</div></section>
+<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button><button id="showTeacherSignup" class="secondary" type="button">Create Teacher Account</button></div></form><div id="loginMsg" class="notice" role="status">New teachers can create their own account here. No appointment approval is required.</div>
+<div id="teacherSignupPanel" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h2>Create your teacher account</h2><p class="sub">Enter your details. Your account will be ready immediately after registration.</p>
+<form id="teacherSignupForm">
+<label for="signupFullName">Full name</label><input id="signupFullName" maxlength="120" autocomplete="name" required>
+<label for="signupEmail">Email address</label><input id="signupEmail" type="email" maxlength="254" autocomplete="email" required>
+<label for="signupPhone">Phone number (optional)</label><input id="signupPhone" type="tel" maxlength="30" autocomplete="tel">
+<label for="signupQualification">Qualification (optional)</label><input id="signupQualification" maxlength="120" placeholder="e.g. NCE, B.Ed.">
+<label for="signupPassword">Create password</label><input id="signupPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+<label for="signupConfirmPassword">Confirm password</label><input id="signupConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+<div style="position:absolute;left:-10000px" aria-hidden="true"><label for="signupWebsite">Leave this field empty</label><input id="signupWebsite" tabindex="-1" autocomplete="off"></div>
+<div class="actions"><button id="teacherSignupBtn" type="submit">Create Account</button><button id="hideTeacherSignup" class="secondary" type="button">Cancel</button></div>
+</form><div id="teacherSignupMsg" class="notice" role="status">Your teacher login is created immediately. Your classes and subjects will appear when they are assigned by the school.</div>
+</div></section>
 <section id="workspace" class="hidden">
 <div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
@@ -177,6 +189,29 @@ function updateResultSubjects(){
 }
 async function signIn(e){e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}}
 $("loginForm").addEventListener("submit",signIn);
+$("showTeacherSignup").addEventListener("click",()=>{$("teacherSignupPanel").classList.remove("hidden");$("teacherSignupMsg").textContent="Your teacher login is created immediately. Your classes and subjects will appear when they are assigned by the school.";});
+$("hideTeacherSignup").addEventListener("click",()=>{$("teacherSignupPanel").classList.add("hidden");});
+$("teacherSignupForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("teacherSignupBtn");btn.disabled=true;
+ const full_name=$("signupFullName").value.trim(),email=$("signupEmail").value.trim().toLowerCase(),phone=$("signupPhone").value.trim(),qualification=$("signupQualification").value.trim(),password=$("signupPassword").value,confirm=$("signupConfirmPassword").value;
+ try{
+  if($("signupWebsite").value)throw new Error("Registration could not be completed.");
+  if(password!==confirm)throw new Error("The passwords do not match.");
+  if(password.length<8)throw new Error("Your password must contain at least 8 characters.");
+  $("teacherSignupMsg").textContent="Creating your teacher account…";$("teacherSignupMsg").className="notice";
+  const {data,error}=await db.functions.invoke("teacher-self-signup",{body:{full_name,email,phone,qualification,password,website:$("signupWebsite").value}});
+  if(error)throw new Error(error.message||"Could not contact the registration service.");
+  if(data?.error)throw new Error(data.error);
+  if(!data?.success)throw new Error("Your account could not be confirmed. Please try again.");
+  $("teacherSignupMsg").textContent="Account created successfully. Signing you in…";$("teacherSignupMsg").className="notice success";
+  const {error:loginError}=await db.auth.signInWithPassword({email,password});
+  if(loginError){$("email").value=email;$("password").value="";$("teacherSignupMsg").textContent="Your account has been created. Please sign in using your email and password.";return;}
+  $("teacherSignupForm").reset();$("teacherSignupPanel").classList.add("hidden");$("loginMsg").textContent="Welcome. Your teacher account is ready."; $("loginMsg").className="notice success";
+  await start();
+ }catch(err){$("teacherSignupMsg").textContent=err.message||"Registration failed. Please try again.";$("teacherSignupMsg").className="notice error";}
+ finally{btn.disabled=false;}
+});
 async function start(){
  const {data:{user:u},error:authError}=await db.auth.getUser();
  if(authError)throw authError;
