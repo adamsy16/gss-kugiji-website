@@ -156,7 +156,7 @@ tbody tr:hover{background:#f7f9fc}
 <section id="loginPanel" class="panel login"><h2>Principal sign in</h2><p class="sub">Use the separate principal account issued by the school administrator.</p>
 <form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button></div></form><div id="loginMsg" class="notice" role="status">Only authorised principal and administrator accounts can access this page.</div></section>
 <section id="workspace" class="hidden">
-<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">QUICK MENU</div><a href="#principalDashboard">Dashboard</a><a href="#principalStudentRegister">Students</a><a href="#studentAttendance">Attendance</a><a href="#principalApplicantRegister">Admissions</a><a href="#teacherAttendance">Staff</a><a href="#feesPayments">School Fees</a><a href="#schoolOverview">Reports</a></nav>
+<nav id="principalNav" class="principal-nav" aria-label="Principal portal navigation"><div class="nav-heading">QUICK MENU</div><a href="#principalDashboard">Dashboard</a><a href="#principalStudentRegister">Students</a><a href="#studentAttendance">Attendance</a><a href="#principalApplicantRegister">Admissions</a><a href="#feesPayments">School Fees</a><a href="#schoolOverview">Reports</a></nav>
 <div class="panel" id="principalDashboard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><span class="eyebrow">WELCOME</span><h2 id="principalName">Principal</h2><p class="sub">Staff attendance overview</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 
 <div class="stats principal-quick-stats"><div class="stat"><small>TOTAL STUDENTS</small><strong id="quickStudentTotal">—</strong></div><div class="stat"><small>ACTIVE TEACHERS</small><strong id="quickTeacherTotal">—</strong></div><div class="stat"><small>CLASSES</small><strong id="quickClassTotal">—</strong></div><div class="stat"><small>ADMISSION APPLICATIONS</small><strong id="quickAdmissionTotal">—</strong></div></div><p class="sub">Use the quick menu to check students, attendance, admissions, staff, fees and school reports.</p></div>
@@ -178,9 +178,6 @@ tbody tr:hover{background:#f7f9fc}
  <div id="applicantRegisterMsg" class="status" role="status">Admission applications will load after sign-in.</div>
  <div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Application number</th><th>Class applied for</th><th>Session</th><th>Status</th><th>Date received</th></tr></thead><tbody id="principalApplicantRows"><tr><td colspan="6">Sign in to load admission applications.</td></tr></tbody></table></div>
 </div>
-<div class="panel" id="teacherAttendance"><h2>Staff attendance</h2><p class="sub">Check staff presence and verify teacher attendance.</p><div class="toolbar"><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div><button id="refreshBtn" class="secondary" type="button">Refresh attendance</button></div><div class="stats"><div class="stat"><small>REGISTERED STAFF</small><strong id="totalCount">0</strong></div><div class="stat"><small>CHECKED IN</small><strong id="checkinCount">0</strong></div><div class="stat"><small>PRESENT</small><strong id="presentCount">0</strong></div><div class="stat"><small>ABSENT</small><strong id="absentCount">0</strong></div><div class="stat"><small>LATE</small><strong id="lateCount">0</strong></div><div class="stat"><small>NOT CHECKED IN</small><strong id="notCheckedCount">0</strong></div><div class="stat"><small>AWAITING REVIEW</small><strong id="pendingCount">0</strong></div></div><div id="reportMsg" class="status" role="status">Loading staff attendance…</div>
-<div class="tablewrap"><table><thead><tr><th>Teacher</th><th>Staff ID</th><th>Check-in time</th><th>Current status</th><th>Principal decision</th><th>Action</th></tr></thead><tbody id="staffRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div>
-
 <div class="panel" id="schoolOverview">
  <span class="eyebrow">SCHOOL-WIDE OVERVIEW</span><h2>School performance dashboard</h2>
  <p class="sub" id="overviewSession">Loading current academic session…</p>
@@ -236,8 +233,7 @@ tbody tr:hover{background:#f7f9fc}
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id);let currentUser=null,teachers=[],profiles=[],attendance=[];
-function schoolDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+const $=id=>document.getElementById(id);let currentUser=null;
 function note(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function verifyAccess(){
@@ -353,58 +349,6 @@ function renderPrincipalApplicants(){
  if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No admission applications match this search.";tr.append(td);body.append(tr);return;}
  rows.forEach(a=>{const tr=document.createElement("tr");const name=[a.first_name,a.middle_name,a.surname].filter(Boolean).join(" ")||"Applicant";[name,a.application_number||"—",a.class_applied_for||"—",a.academic_session||"—",a.status||"Pending",a.created_at?new Date(a.created_at).toLocaleDateString():"—"].forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});body.append(tr);});
 }
-async function loadRegister(){
- const date=$("attendanceDate").value||schoolDate();
- note("reportMsg","Loading attendance for "+date+"…");
- const [{data:t,error:te},{data:a,error:ae},{data:p,error:pe}]=await Promise.all([
-  db.from("teachers").select("id,profile_id,employee_number,status").order("employee_number"),
-  db.from("staff_attendance").select("id,teacher_id,user_id,attendance_date,check_in_at,status,verified_at").eq("attendance_date",date),
-  db.from("profiles").select("id,full_name").eq("role","teacher")
- ]);
- if(te)throw te;if(ae)throw ae;if(pe)throw pe;
- teachers=t||[];attendance=a||[];profiles=p||[];
- const profileMap=new Map(profiles.map(x=>[x.id,x.full_name]));
- const attendanceMap=new Map(attendance.map(x=>[x.teacher_id,x]));
- const rows=$("staffRows");rows.replaceChildren();
- let checked=0,pending=0,present=0,absent=0,late=0,notChecked=0;
- teachers.forEach(teacher=>{
-  const record=attendanceMap.get(teacher.id);
-  if(record){if(record.check_in_at||["pending","present","late"].includes(record.status))checked++;}
-  else notChecked++;
-  if(record?.status==="pending")pending++;
-  if(record?.status==="present")present++;
-  if(record?.status==="absent")absent++;
-  if(record?.status==="late")late++;
-  const tr=document.createElement("tr");
-  const name=profileMap.get(teacher.profile_id)||"Teacher";
-  const time=record?.check_in_at?new Date(record.check_in_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"—";
-  const status=record?.status||"Not checked in";
-  const cells=[name,teacher.employee_number,time,status];
-  cells.forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});
-  const decisionCell=document.createElement("td"),select=document.createElement("select");
-  const options=record?["present","late","absent","excused"]:["absent","excused"];
-  options.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);if(record?.status===value)option.selected=true;decisionCell.appendChild(option);});
-  tr.append(decisionCell);
-  const actionCell=document.createElement("td"),save=document.createElement("button");save.type="button";save.textContent=record?.verified_at?"Update":"Verify";
-  save.addEventListener("click",()=>saveDecision(teacher,record,select,save));
-  actionCell.append(save);tr.append(actionCell);rows.append(tr);
- });
- $("totalCount").textContent=teachers.length;$("checkinCount").textContent=checked;$("pendingCount").textContent=pending;$("presentCount").textContent=present;$("absentCount").textContent=absent;$("lateCount").textContent=late;$("notCheckedCount").textContent=notChecked;
- note("reportMsg","Live attendance loaded for "+date+". Last updated "+new Date().toLocaleTimeString()+".");
-}
-async function saveDecision(teacher,record,select,button){
- button.disabled=true;const status=select.value;
- try{
-  const verified={status,verified_by:currentUser.id,verified_at:new Date().toISOString()};
-  let result;
-  if(record){result=await db.from("staff_attendance").update(verified).eq("id",record.id);}
-  else{result=await db.from("staff_attendance").insert({teacher_id:teacher.id,user_id:teacher.profile_id,attendance_date:$("attendanceDate").value||schoolDate(),check_in_at:null,...verified});}
-  if(result.error)throw result.error;
-  note("reportMsg","Attendance decision saved for "+(teacher.employee_number||"teacher")+".","success");
-  await loadRegister();
- }catch(e){note("reportMsg",e.message||"Could not save attendance decision.","error");button.disabled=false;}
-}
-
 const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{maximumFractionDigits:2});
 function putRows(id,rows,empty,cols){const body=$(id);body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.textContent=empty;tr.append(td);body.append(tr);return;}rows.forEach(row=>{const tr=document.createElement("tr");row.forEach(v=>{const td=document.createElement("td");td.textContent=String(v??"—");tr.append(td);});body.append(tr);});}
 async function initAcademicPerformance(){
@@ -540,12 +484,8 @@ $("applicantSearch").addEventListener("input",renderPrincipalApplicants);
 $("applicantRefreshBtn").addEventListener("click",loadPrincipalApplicants);
 
 
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadRegister(),loadOverview(),loadPrincipalStudents(),loadPrincipalApplicants(),initAcademicPerformance()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
-$("attendanceDate").value=schoolDate();
-$("attendanceDate").addEventListener("change",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
-$("refreshBtn").addEventListener("click",()=>loadRegister().catch(e=>note("reportMsg",e.message,"error")));
-const liveRefresh=setInterval(()=>{if(!$("workspace").classList.contains("hidden"))loadRegister().catch(e=>note("reportMsg",e.message,"error"));},30000);
-$("logoutBtn").addEventListener("click",async()=>{clearInterval(liveRefresh);await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAccess();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");await Promise.all([loadOverview(),loadPrincipalStudents(),loadPrincipalApplicants(),initAcademicPerformance()]);}catch(err){note("loginMsg",err.message,"error");}finally{$("loginBtn").disabled=false;}});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");});
 // Require a fresh manual sign-in whenever this portal is opened.
 </script><script src="assets/loading.js"></script>
   <script src="loading-navigation.js?v=1"></script>
