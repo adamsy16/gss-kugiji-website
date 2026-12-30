@@ -100,6 +100,51 @@ html{scroll-behavior:smooth;scroll-padding-top:24px}
 @media(min-width:761px){main:has(#principalNav){max-width:1450px;padding-left:245px}.principal-nav{left:max(12px,calc((100vw - 1180px)/2))}}
 @media(max-width:760px){.principal-nav{position:sticky;top:0;bottom:auto;left:auto;width:100%;display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding:8px;margin:0 0 14px;border-radius:10px;white-space:nowrap}.principal-nav .nav-heading{display:none}.principal-nav a{flex:0 0 auto;margin:0;padding:9px 11px;border:1px solid #e1e8f0;border-radius:8px;font-size:10px}.principal-nav a:hover,.principal-nav a:focus{border-color:#17834b}}
 
+
+/* Simple, clean Principal Portal styling */
+body{background:#f7f9fc;font-family:Arial,"Segoe UI",sans-serif}
+.top{background:#123b72;padding:8px 5%}
+header{box-shadow:none}
+header .inner{padding:11px 20px}
+.crest{width:40px;height:40px;border-radius:7px;box-shadow:none;background:#123b72}
+main{margin:18px auto;padding-bottom:35px}
+.intro{background:#fff;color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px;padding:17px 20px;box-shadow:none}
+.intro:after{display:none}
+.intro .eyebrow{color:var(--green)}
+.intro h1{color:var(--navy);font-size:24px;margin:5px 0}
+.intro .sub{color:var(--muted);font-size:12px}
+.panel{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px;box-shadow:none}
+.panel h2{font-size:16px;margin:3px 0 6px}
+.sub{font-size:12px;line-height:1.5}
+.stats{gap:8px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:7px;padding:11px;min-height:0;box-shadow:none;transition:none}
+.stat:hover{transform:none;box-shadow:none}
+.stat small{font-size:9px;letter-spacing:.035em}
+.stat strong{font-size:21px;margin-top:5px}
+input,select{border-radius:6px;box-shadow:none}
+input:focus,select:focus{box-shadow:0 0 0 2px #3d78b71a}
+button{background:var(--green);border-radius:6px;box-shadow:none;transition:none}
+button:hover{transform:none;box-shadow:none}
+button.secondary{background:#f1f4f8;border:1px solid var(--line);box-shadow:none}
+.notice,.status{border-radius:6px;padding:10px 12px}
+.tablewrap{border-radius:7px;box-shadow:none}
+th{background:#f3f6fa}
+tbody tr:nth-child(even){background:#fff}
+tbody tr:hover{background:#f7f9fc}
+.pill{border-radius:5px}
+.principal-nav{border-radius:8px;box-shadow:none;padding:10px 8px}
+.principal-nav a{border-radius:5px;font-size:10px;padding:9px}
+@media(min-width:761px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+ main{margin:12px auto;padding:0 12px 30px}
+ .intro{padding:15px;border-radius:7px}
+ .intro h1{font-size:22px}
+ .panel{padding:13px;border-radius:7px}
+ .stat{padding:10px}
+ .stat strong{font-size:20px}
+ .principal-nav{border-radius:7px}
+}
+
 </style>
 </head>
 <body>
