@@ -31,4 +31,5 @@ $("search").addEventListener("input",render);$("searchBtn").addEventListener("cl
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{await verifyAdmin();$("loginPanel").classList.add("hidden");$("searchPanel").classList.remove("hidden");$("studentsPanel").classList.remove("hidden");$("previewPanel").classList.remove("hidden");await loadStudents();}catch(e){msg(e.message,true);}}})();
 </script>  <script src="loading-navigation.js?v=1"></script>
   <script src="loading-navigation.js?v=1"></script>
+  <script src="assets/brand-logo.js?v=20261231"></script>
 </body></html>
