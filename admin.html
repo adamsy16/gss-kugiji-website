@@ -250,6 +250,7 @@ button{border-radius:9px;min-height:44px}
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
 const $=id=>document.getElementById(id);let classes=[],students=[],activeGrade="ALL";
 async function loadAcademicSettings(){
  const {data,error}=await db.from("academic_settings").select("academic_year,term,term_start_date,term_end_date").eq("id",true).single();
@@ -523,7 +524,7 @@ function renderStudents(){
  $("listMsg").textContent=rows.length+" student record(s) shown"+(students.length>=500?" · Showing latest 500":"")+".";
 }
 $("search").addEventListener("input",renderStudents);
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
+
 async function startWorkspace(){
  await verifyAdmin();await loadAcademicSettings();await loadAcademicHistory();await loadCalendarEvents();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
 }
