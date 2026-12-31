@@ -249,9 +249,9 @@ button{border-radius:9px;min-height:44px}
 "use strict";
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("loginBtn"),msg=$("loginMsg");btn.disabled=true;btn.textContent="Signing in...";note(msg,"Connecting securely to the school account...","info");try{if(!window.supabase)throw new Error("The sign-in service did not load. Refresh the page or check your internet connection.");const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password)throw new Error("Enter your administrator email and password.");const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error("Sign-in did not create a session. Please try again.");note(msg,"Login successful. Opening administrator workspace...","success");await startWorkspace();}catch(err){console.error("Administrator sign-in failed:",err);note(msg,err?.message||"Sign-in failed. Please try again.","error");}finally{btn.disabled=false;btn.textContent="Sign in";}});
 let classes=[],students=[],activeGrade="ALL";
 async function loadAcademicSettings(){
  const {data,error}=await db.from("academic_settings").select("academic_year,term,term_start_date,term_end_date").eq("id",true).single();
