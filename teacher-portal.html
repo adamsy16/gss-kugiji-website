@@ -300,7 +300,7 @@ async function loadMyClassHeadPanel(){
   panel.classList.remove("hidden");
   for(const head of classHeads){
    const {data:students,error}=await db.from("students")
-    .select("admission_number,first_name,middle_name,surname,gender,date_of_birth,guardian_name,guardian_phone,phone,email,address,nationality")
+    .select("admission_number,first_name,middle_name,surname,gender")
     .eq("class_id",head.class_id).eq("status","active")
     .order("surname",{ascending:true});
    if(error)throw error;
@@ -314,14 +314,13 @@ async function loadMyClassHeadPanel(){
    summary.innerHTML='<div class="tile"><small>TOTAL STUDENTS</small><strong>'+rows.length+'</strong></div><div class="tile"><small>BOYS</small><strong>'+boys+'</strong></div><div class="tile"><small>GIRLS</small><strong>'+girls+'</strong></div><div class="tile"><small>OTHER / NOT RECORDED</small><strong>'+other+'</strong></div>';section.append(summary);
    const wrap=document.createElement("div");wrap.className="table-wrap";
    const table=document.createElement("table");
-   table.innerHTML='<thead><tr><th>Admission No.</th><th>Student name</th><th>Gender</th><th>Date of birth</th><th>Guardian</th><th>Guardian phone</th><th>Student phone</th><th>Email</th><th>Address</th><th>Nationality</th></tr></thead>';
+   table.innerHTML='<thead><tr><th>S/N</th><th>Admission No.</th><th>Student name</th><th>Gender</th></tr></thead>';
    const tbody=document.createElement("tbody");
-   if(!rows.length){const tr=document.createElement("tr");tr.innerHTML='<td colspan="10">No active students are currently registered in this class.</td>';tbody.append(tr);}
-   rows.forEach(student=>{
+   if(!rows.length){const tr=document.createElement("tr");tr.innerHTML='<td colspan="4">No active students are currently registered in this class.</td>';tbody.append(tr);}
+   rows.forEach((student,index)=>{
     const tr=document.createElement("tr");
     const name=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
-    const dob=student.date_of_birth?new Date(student.date_of_birth+"T00:00:00").toLocaleDateString():"—";
-    const values=[student.admission_number,name,student.gender,dob,student.guardian_name,student.guardian_phone,student.phone,student.email,student.address,student.nationality];
+    const values=[index+1,student.admission_number,name,student.gender];
     tr.innerHTML=values.map(value=>'<td>'+esc(value||"—")+'</td>').join("");tbody.append(tr);
    });
    table.append(tbody);wrap.append(table);section.append(wrap);root.append(section);
