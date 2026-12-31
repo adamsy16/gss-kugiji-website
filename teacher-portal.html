@@ -129,8 +129,8 @@ button,.button{border-radius:9px;min-height:45px}
 <main class="wrap">
 <div class="intro"><span class="eyebrow">STAFF DIGITAL SERVICES</span><h1>Teacher Management</h1><p>Manage your assigned classes and enter examination results.</p></div>
 <section id="loginPanel" class="panel login"><h2>Teacher sign in</h2><p class="sub">Teachers can sign in with their teacher account. School administrators can also sign in with their Administration email and password.</p>
-<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button><button id="showTeacherSignup" class="secondary" type="button">Create Teacher Account</button><button id="forgotPasswordBtn" class="secondary" type="button">Forgot Password?</button></div></form><div id="loginMsg" class="notice" role="status">New teachers can create their own account here. No appointment approval is required.</div>
-<div id="teacherSignupPanel" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h2>Create your teacher account</h2><p class="sub">Enter your details. Your account will be ready immediately after registration.</p>
+<form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button id="loginBtn" type="submit">Sign in securely</button><button id="showTeacherSignup" class="secondary" type="button">Create Teacher Account</button><button id="forgotPasswordBtn" class="secondary" type="button">Forgot Password?</button></div></form><div id="loginMsg" class="notice" role="status">New teachers can register here. School administrator approval is required before portal access.</div>
+<div id="teacherSignupPanel" class="hidden" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h2>Create your teacher account</h2><p class="sub">Enter your details to submit a teacher registration request. Your account requires school administrator approval.</p>
 <form id="teacherSignupForm">
 <label for="signupFullName">Full name</label><input id="signupFullName" maxlength="120" autocomplete="name" required>
 <label for="signupEmail">Email address</label><input id="signupEmail" type="email" maxlength="254" autocomplete="email" required>
@@ -140,7 +140,7 @@ button,.button{border-radius:9px;min-height:45px}
 <label for="signupConfirmPassword">Confirm password</label><input id="signupConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
 <div style="position:absolute;left:-10000px" aria-hidden="true"><label for="signupWebsite">Leave this field empty</label><input id="signupWebsite" tabindex="-1" autocomplete="off"></div>
 <div class="actions"><button id="teacherSignupBtn" type="submit">Create Account</button><button id="hideTeacherSignup" class="secondary" type="button">Cancel</button></div>
-</form><div id="teacherSignupMsg" class="notice" role="status">Your teacher login is created immediately. Your classes and subjects will appear when they are assigned by the school.</div>
+</form><div id="teacherSignupMsg" class="notice" role="status">Your registration will remain pending until a school administrator approves it.</div>
 </div></section>
 <section id="workspace" class="hidden">
 <div class="panel" id="classTeacherPanel"><div class="section-head"><div><span class="eyebrow">CLASS MANAGEMENT</span><h2>Class Teacher & Student Population</h2><p class="sub">Choose an available class to become its class teacher. Only the teacher who claims a class can view its gender statistics.</p></div></div><div class="toolbar"><div><label for="classTeacherSelect">Select an available class</label><select id="classTeacherSelect"><option value="">Loading classes…</option></select></div><div><button id="claimClassTeacherBtn" type="button">Become Class Teacher</button></div></div><p id="classTeacherMsg" class="status" role="status">Loading class teacher options…</p><div id="classTeacherStats" class="tiles" aria-live="polite"></div></div>
@@ -213,7 +213,7 @@ function updateResultSubjects(){
 async function signIn(e){e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await start();}catch(err){$("loginMsg").textContent=err.message;$("loginMsg").className="notice error";}finally{$("loginBtn").disabled=false;}}
 $("loginForm").addEventListener("submit",signIn);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("email").value.trim();if(!email){$("loginMsg").textContent="Enter your teacher email address first, then tap Forgot Password again.";$("loginMsg").className="notice error";$("email").focus();return;}const btn=$("forgotPasswordBtn");btn.disabled=true;try{const redirectTo="https://adamsy16.github.io/gss-kugiji-website/teacher-reset-password.html";const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;$("loginMsg").textContent="If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.";$("loginMsg").className="notice success";}catch(err){$("loginMsg").textContent=err.message||"Could not send the reset email. Please try again.";$("loginMsg").className="notice error";}finally{btn.disabled=false;}});
-$("showTeacherSignup").addEventListener("click",()=>{$("teacherSignupPanel").classList.remove("hidden");$("teacherSignupMsg").textContent="Your teacher login is created immediately. Your classes and subjects will appear when they are assigned by the school.";});
+$("showTeacherSignup").addEventListener("click",()=>{$("teacherSignupPanel").classList.remove("hidden");$("teacherSignupMsg").textContent="Your registration will remain pending until a school administrator approves it.";});
 $("hideTeacherSignup").addEventListener("click",()=>{$("teacherSignupPanel").classList.add("hidden");});
 $("teacherSignupForm").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -227,14 +227,14 @@ $("teacherSignupForm").addEventListener("submit",async e=>{
   const {data,error}=await db.auth.signUp({email,password,options:{data:{account_type:"teacher_self_signup",full_name,phone,qualification}}});
   if(error)throw error;
   $("teacherSignupForm").reset();$("teacherSignupPanel").classList.add("hidden");
-  if(data.session){
-   $("teacherSignupMsg").textContent="Account created successfully. Opening your Teacher Management…";$("teacherSignupMsg").className="notice success";
-   await start();
-  }else{
-   $("email").value=email;
-   $("loginMsg").textContent="Your account has been created. Check your email for the confirmation link. After confirming, return here and sign in."; $("loginMsg").className="notice success";
-   $("teacherSignupMsg").textContent="Registration complete. Please confirm your email before signing in."; $("teacherSignupMsg").className="notice success";
-  }
+  if(data.session) await db.auth.signOut({scope:"local"});
+  $("email").value=email;
+  $("loginMsg").textContent=data.session
+   ?"Your teacher registration has been submitted and is awaiting school administrator approval. You can sign in after your account is approved."
+   :"Your registration has been submitted. Please confirm your email, then wait for school administrator approval before signing in.";
+  $("loginMsg").className="notice success";
+  $("teacherSignupMsg").textContent="Registration submitted successfully. Your account is pending administrator approval.";
+  $("teacherSignupMsg").className="notice success";
  }catch(err){$("teacherSignupMsg").textContent=err.message||"Registration failed. Please try again.";$("teacherSignupMsg").className="notice error";}
  finally{btn.disabled=false;}
 });
@@ -266,7 +266,7 @@ async function start(){
  }else{
   const {data:t,error:te}=await db.from("teachers").select("id,employee_number,phone,qualification,status").eq("profile_id",u.id).single();
   if(te)throw new Error("Could not load your teacher profile: "+te.message);
-  if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");
+  if(t.status==="pending")throw new Error("Your teacher registration is awaiting administrator approval. Please contact the school administrator.");\n  if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");
   teacher=t;staffId=t.employee_number||"GSS-STAFF";qualification=t.qualification||"";
   const {data:a,error:ae}=await db.from("teacher_assignments").select("id,class_id,subject_id,academic_year,classes(class_name,arm),subjects(subject_name)").eq("teacher_id",t.id).order("academic_year",{ascending:false});
   if(ae)throw new Error("Could not load your teaching assignments: "+ae.message);
