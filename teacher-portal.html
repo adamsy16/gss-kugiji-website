@@ -135,6 +135,7 @@ button,.button{border-radius:9px;min-height:45px}
 <div class="panel hidden" id="myClassHeadPanel"><div class="section-head"><div><span class="eyebrow">CLASS LEADERSHIP</span><h2>My Class — Student Demography</h2><p class="sub">Confidential student information for the class assigned to you by the school administrator.</p></div></div><div id="classHeadDemography" aria-live="polite"><p class="status">Loading your class records…</p></div></div>
 <div id="staffNoticesPanel" class="panel"><div class="section-head"><div><h2>School Notices</h2><p class="sub">Official school updates and notices addressed to staff.</p></div></div><div id="staffNoticeList" class="notice-list" aria-live="polite"><div class="empty">Loading school notices…</div></div></div>
 <div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
+<div id="studentAttendancePanel" class="panel hidden"><div class="section-head"><div><span class="eyebrow">FORM MASTER DUTIES</span><h2>Student Attendance Management</h2><p class="sub">Only the class(es) officially allocated to you as Form Master are available here.</p></div></div><div class="two"><div><label for="attendanceClass">Allocated class</label><select id="attendanceClass"><option value="">Select your allocated class</option></select></div><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div></div><div class="actions"><button id="loadStudentAttendance" type="button">Load class register</button><button id="markAllPresent" class="secondary" type="button">Mark all present</button></div><p id="studentAttendanceMsg" class="status" role="status">Select an allocated class and date to load its attendance register.</p><div class="table-wrap"><table><thead><tr><th>S/N</th><th>Admission No.</th><th>Student name</th><th>Attendance status</th><th>Note (optional)</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="5">No class register loaded.</td></tr></tbody></table></div><div class="actions"><button id="saveStudentAttendance" type="button">Save attendance</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 </div>
@@ -157,7 +158,7 @@ button,.button{border-radius:9px;min-height:45px}
 const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],resultStudents=[],isAdmin=false,activeAcademicSettings=null;
+const $=id=>document.getElementById(id);let user=null,teacher=null,assignments=[],resultStudents=[],formMasterClasses=[],isAdmin=false,activeAcademicSettings=null;
 function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="status "+type;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function loadStaffNotices(){
@@ -252,7 +253,7 @@ async function start(){
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  await loadStaffNotices();
  await loadTeacherPassport();
- setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");if(isAdmin){$("myClassHeadPanel").classList.add("hidden");}else{await loadMyClassHeadPanel();}
+ setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");if(isAdmin){$("myClassHeadPanel").classList.add("hidden");$("studentAttendancePanel").classList.add("hidden");}else{await loadMyClassHeadPanel();await loadFormMasterAttendancePanel();}
  $("staffAttendancePanel").classList.remove("hidden");if(teacher?.id){$("staffCheckInBtn").textContent="Check in for today";await loadMyStaffAttendance();}else if(isAdmin){$("staffAttendanceState").textContent="You are signed in as School Administrator. The button is clickable, but an active staff profile must be linked to this administrator account before attendance can be saved."; $("staffCheckInBtn").textContent="Check in as administrator";$("staffCheckInBtn").disabled=false;}else{await loadMyStaffAttendance();}
 }
 
@@ -288,6 +289,69 @@ $("teacherPassportFile").addEventListener("change",async()=>{
  }catch(error){state.textContent=error.message||"Passport upload failed. Please try again.";}
  finally{btn.disabled=false;$("teacherPassportFile").value="";}
 });
+
+function schoolAttendanceDate(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=type=>parts.find(x=>x.type===type)?.value||"";
+ return part("year")+"-"+part("month")+"-"+part("day");
+}
+async function loadFormMasterAttendancePanel(){
+ const panel=$("studentAttendancePanel");panel.classList.add("hidden");
+ if(!teacher?.id||!user?.id||isAdmin)return;
+ try{
+  const {data,error}=await db.from("class_teacher_assignments").select("class_id,classes(class_name,arm,academic_year)").eq("teacher_id",teacher.id);
+  if(error)throw error;
+  formMasterClasses=data||[];
+  if(!formMasterClasses.length)return;
+  $("attendanceClass").innerHTML='<option value="">Select your allocated class</option>'+formMasterClasses.map(x=>{const c=x.classes||{};return '<option value="'+esc(x.class_id)+'">'+esc((c.class_name||"Class")+(c.arm?" "+c.arm:"")+(c.academic_year?" · "+c.academic_year:""))+'</option>';}).join("");
+  $("attendanceDate").value=schoolAttendanceDate();panel.classList.remove("hidden");
+  message("studentAttendanceMsg","You can manage attendance only for classes allocated to you as Form Master.");
+ }catch(error){message("studentAttendanceMsg","Could not load your Form Master allocation: "+(error.message||"Please try again."),"error");panel.classList.remove("hidden");}
+}
+async function loadStudentAttendanceRegister(){
+ const classId=$("attendanceClass").value,date=$("attendanceDate").value,body=$("studentAttendanceRows");
+ body.innerHTML='<tr><td colspan="5">Loading class register…</td></tr>';
+ if(!classId||!date)throw new Error("Select your allocated class and an attendance date.");
+ if(!formMasterClasses.some(x=>String(x.class_id)===String(classId)))throw new Error("You are not allocated as Form Master for this class.");
+ const {data:students,error:studentError}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",classId).eq("status","active").order("surname");
+ if(studentError)throw studentError;
+ const rows=students||[];let saved={};
+ if(rows.length){
+  const {data:attendance,error:attendanceError}=await db.from("attendance").select("student_id,status,note").eq("attendance_date",date).in("student_id",rows.map(s=>s.id));
+  if(attendanceError)throw attendanceError;(attendance||[]).forEach(r=>saved[r.student_id]=r);
+ }
+ body.innerHTML=rows.map((s,i)=>{
+  const old=saved[s.id]||{},name=[s.first_name,s.middle_name,s.surname].filter(Boolean).join(" ");
+  const opts=["present","absent","late","excused"].map(v=>'<option value="'+v+'" '+(old.status===v?"selected":"")+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>').join("");
+  return '<tr data-student="'+esc(s.id)+'"><td>'+(i+1)+'</td><td>'+esc(s.admission_number||"—")+'</td><td>'+esc(name)+'</td><td><select class="attendance-status" aria-label="Attendance status"><option value="">Select status</option>'+opts+'</select></td><td><input class="attendance-note" type="text" maxlength="250" value="'+esc(old.note||"")+'" placeholder="Optional note"></td></tr>';
+ }).join("")||'<tr><td colspan="5">No active students are registered in this class.</td></tr>';
+ message("studentAttendanceMsg",rows.length+" active student(s) loaded for "+$("attendanceClass").selectedOptions[0].textContent+" on "+date+".");
+}
+$("loadStudentAttendance").addEventListener("click",()=>loadStudentAttendanceRegister().catch(e=>message("studentAttendanceMsg",e.message||"Could not load attendance.","error")));
+$("attendanceClass").addEventListener("change",()=>{$("studentAttendanceRows").innerHTML='<tr><td colspan="5">Click Load class register.</td></tr>';});
+$("attendanceDate").addEventListener("change",()=>{$("studentAttendanceRows").innerHTML='<tr><td colspan="5">Click Load class register.</td></tr>';});
+$("markAllPresent").addEventListener("click",()=>{
+ const selects=[...document.querySelectorAll("#studentAttendanceRows .attendance-status")];
+ if(!selects.length){message("studentAttendanceMsg","Load a class register first.","error");return;}
+ selects.forEach(s=>s.value="present");
+ message("studentAttendanceMsg","All students are marked Present. Change any student who is absent, late or excused before saving.");
+});
+$("saveStudentAttendance").addEventListener("click",async()=>{
+ const btn=$("saveStudentAttendance"),classId=$("attendanceClass").value,date=$("attendanceDate").value;
+ if(!classId||!date||!formMasterClasses.some(x=>String(x.class_id)===String(classId))){message("studentAttendanceMsg","Select a valid allocated class and date.","error");return;}
+ const trs=[...document.querySelectorAll("#studentAttendanceRows tr[data-student]")];
+ if(!trs.length){message("studentAttendanceMsg","Load the class register first.","error");return;}
+ if(trs.some(tr=>!tr.querySelector(".attendance-status").value)){message("studentAttendanceMsg","Select a status for every student before saving.","error");return;}
+ const records=trs.map(tr=>({student_id:tr.dataset.student,attendance_date:date,status:tr.querySelector(".attendance-status").value,note:tr.querySelector(".attendance-note").value.trim()||null,marked_by:user.id}));
+ btn.disabled=true;message("studentAttendanceMsg","Saving attendance securely…");
+ try{
+  const {error}=await db.from("attendance").upsert(records,{onConflict:"student_id,attendance_date"});
+  if(error)throw error;
+  message("studentAttendanceMsg","Attendance saved successfully for "+records.length+" student(s).");
+ }catch(error){message("studentAttendanceMsg","Attendance was not saved: "+(error.message||"Please try again."),"error");}
+ finally{btn.disabled=false;}
+});
+
 async function loadMyClassHeadPanel(){
  const panel=$("myClassHeadPanel"),root=$("classHeadDemography");
  panel.classList.add("hidden");root.innerHTML="";
