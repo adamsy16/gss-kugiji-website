@@ -143,7 +143,7 @@ function exportAdmissionsCSV(){
  $("msg").textContent="Exported "+records.length+" admission record(s) using the current filters.";
 }
 $("exportAdmissions").addEventListener("click",exportAdmissionsCSV);
-$("printAdmissionReport").addEventListener("click",printAdmissionReport);$("sessionFilter").addEventListener("change",()=>{renderAdmissionOverview();renderApplications();});$("appSearch").addEventListener("input",renderApplications);$("statusFilter").addEventListener("change",renderApplications);$("classFilter").addEventListener("change",renderApplications);$("clearFilters").addEventListener("click",()=>{$("appSearch").value="";$ ("statusFilter").value="";$ ("classFilter").value="";renderApplications();});
+$("printAdmissionReport").addEventListener("click",printAdmissionReport);$("sessionFilter").addEventListener("change",()=>{renderAdmissionOverview();renderApplications();});$("appSearch").addEventListener("input",renderApplications);$("statusFilter").addEventListener("change",renderApplications);$("classFilter").addEventListener("change",renderApplications);$("clearFilters").addEventListener("click",()=>{$("appSearch").value="";$("statusFilter").value="";$("classFilter").value="";$("sessionFilter").value="";renderAdmissionOverview();renderApplications();});
 $("appNo").addEventListener("input",()=>{if(selected&&$("appNo").value.trim()!==selected.application_number){selected=null;$("admissionNo").value="";}});
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("refresh").onclick=load;$("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
