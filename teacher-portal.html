@@ -144,7 +144,7 @@ button,.button{border-radius:9px;min-height:45px}
 </form><div id="teacherSignupMsg" class="notice" role="status">Your registration will remain pending until a school administrator approves it.</div>
 </div></section>
 <section id="workspace" class="hidden">
-<div class="panel" id="classTeacherPanel"><div class="section-head"><div><span class="eyebrow">CLASS MANAGEMENT</span><h2>Class Teacher & Student Population</h2><p class="sub">Choose an available class to become its class teacher. Only the teacher who claims a class can view its gender statistics.</p></div></div><div class="toolbar"><div><label for="classTeacherSelect">Select an available class</label><select id="classTeacherSelect"><option value="">Loading classes…</option></select></div><div><button id="claimClassTeacherBtn" type="button">Become Class Teacher</button></div></div><p id="classTeacherMsg" class="status" role="status">Loading class teacher options…</p><div id="classTeacherStats" class="tiles" aria-live="polite"></div></div>
+<div class="panel hidden" id="myClassHeadPanel"><div class="section-head"><div><span class="eyebrow">CLASS LEADERSHIP</span><h2>My Class — Student Demography</h2><p class="sub">Confidential student information for the class assigned to you by the school administrator.</p></div></div><div id="classHeadDemography" aria-live="polite"><p class="status">Loading your class records…</p></div></div>
 <div id="staffNoticesPanel" class="panel"><div class="section-head"><div><h2>School Notices</h2><p class="sub">Official school updates and notices addressed to staff.</p></div></div><div id="staffNoticeList" class="notice-list" aria-live="polite"><div class="empty">Loading school notices…</div></div></div>
 <div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
@@ -288,7 +288,7 @@ async function start(){
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  await loadStaffNotices();
  await loadTeacherPassport();
- setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");if(isAdmin){$("classTeacherPanel").classList.add("hidden");}else{loadClassTeacherPanel();}
+ setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");if(isAdmin){$("myClassHeadPanel").classList.add("hidden");}else{await loadMyClassHeadPanel();}
  $("staffAttendancePanel").classList.remove("hidden");if(teacher?.id){$("staffCheckInBtn").textContent="Check in for today";await loadMyStaffAttendance();}else if(isAdmin){$("staffAttendanceState").textContent="You are signed in as School Administrator. The button is clickable, but an active staff profile must be linked to this administrator account before attendance can be saved."; $("staffCheckInBtn").textContent="Check in as administrator";$("staffCheckInBtn").disabled=false;}else{await loadMyStaffAttendance();}
 }
 
@@ -324,41 +324,49 @@ $("teacherPassportFile").addEventListener("change",async()=>{
  }catch(error){state.textContent=error.message||"Passport upload failed. Please try again.";}
  finally{btn.disabled=false;$("teacherPassportFile").value="";}
 });
-async function loadClassTeacherPanel(){
- const select=$("classTeacherSelect"),btn=$("claimClassTeacherBtn"),stats=$("classTeacherStats");
- select.innerHTML='<option value="">Loading classes…</option>';btn.disabled=true;stats.innerHTML="";
+async function loadMyClassHeadPanel(){
+ const panel=$("myClassHeadPanel"),root=$("classHeadDemography");
+ panel.classList.add("hidden");root.innerHTML="";
+ if(!teacher?.id||!user?.id||isAdmin)return;
  try{
-  const {data,error}=await db.rpc("get_class_teacher_options");
-  if(error)throw error;
-  const options=data||[];
-  select.innerHTML='<option value="">Choose a class</option>'+options.map(x=>'<option value="'+esc(x.id)+'" '+(x.is_mine?'selected':'')+' '+(x.is_taken&&!x.is_mine?'disabled':'')+'>'+esc(x.class_name+(x.arm?' '+x.arm:''))+(x.is_mine?' — My class':x.is_taken?' — Already taken':' — Available')+'</option>').join("");
-  if(!options.length){message("classTeacherMsg","No classes are available for the current academic year.","");return;}
-  const mine=options.filter(x=>x.is_mine);
-  if(mine.length){message("classTeacherMsg","You are the class teacher for "+mine.map(x=>x.class_name+(x.arm?' '+x.arm:'')).join(", ")+". Other teachers cannot claim these classes.","success");await loadMyClassGenderStats();}
-  else message("classTeacherMsg","Select an available class and tap Become Class Teacher. A class can have only one class teacher.");
-  btn.disabled=false;
- }catch(error){message("classTeacherMsg","Could not load class teacher options: "+(error.message||"Please try again."),"error");}
+  const {data:heads,error:headError}=await db.rpc("get_my_class_gender_stats");
+  if(headError)throw headError;
+  const classHeads=heads||[];
+  if(!classHeads.length)return;
+  panel.classList.remove("hidden");
+  for(const head of classHeads){
+   const {data:students,error}=await db.from("students")
+    .select("admission_number,first_name,middle_name,surname,gender,date_of_birth,guardian_name,guardian_phone,phone,email,address,nationality")
+    .eq("class_id",head.class_id).eq("status","active")
+    .order("surname",{ascending:true});
+   if(error)throw error;
+   const rows=students||[];
+   const boys=rows.filter(x=>String(x.gender||"").toLowerCase()==="male").length;
+   const girls=rows.filter(x=>String(x.gender||"").toLowerCase()==="female").length;
+   const other=rows.length-boys-girls;
+   const section=document.createElement("section");section.className="class-head-group";
+   const title=document.createElement("h3");title.textContent=(head.class_name||"Class")+(head.arm?" "+head.arm:"")+" · "+(head.academic_year||"");section.append(title);
+   const summary=document.createElement("div");summary.className="tiles";
+   summary.innerHTML='<div class="tile"><small>TOTAL STUDENTS</small><strong>'+rows.length+'</strong></div><div class="tile"><small>BOYS</small><strong>'+boys+'</strong></div><div class="tile"><small>GIRLS</small><strong>'+girls+'</strong></div><div class="tile"><small>OTHER / NOT RECORDED</small><strong>'+other+'</strong></div>';section.append(summary);
+   const wrap=document.createElement("div");wrap.className="table-wrap";
+   const table=document.createElement("table");
+   table.innerHTML='<thead><tr><th>Admission No.</th><th>Student name</th><th>Gender</th><th>Date of birth</th><th>Guardian</th><th>Guardian phone</th><th>Student phone</th><th>Email</th><th>Address</th><th>Nationality</th></tr></thead>';
+   const tbody=document.createElement("tbody");
+   if(!rows.length){const tr=document.createElement("tr");tr.innerHTML='<td colspan="10">No active students are currently registered in this class.</td>';tbody.append(tr);}
+   rows.forEach(student=>{
+    const tr=document.createElement("tr");
+    const name=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
+    const dob=student.date_of_birth?new Date(student.date_of_birth+"T00:00:00").toLocaleDateString():"—";
+    const values=[student.admission_number,name,student.gender,dob,student.guardian_name,student.guardian_phone,student.phone,student.email,student.address,student.nationality];
+    tr.innerHTML=values.map(value=>'<td>'+esc(value||"—")+'</td>').join("");tbody.append(tr);
+   });
+   table.append(tbody);wrap.append(table);section.append(wrap);root.append(section);
+  }
+ }catch(error){
+  panel.classList.remove("hidden");
+  root.innerHTML='<p class="status error">Could not load your class student records: '+esc(error.message||"Please try again.")+'</p>';
+ }
 }
-async function loadMyClassGenderStats(){
- const stats=$("classTeacherStats");
- const {data,error}=await db.rpc("get_my_class_gender_stats");
- if(error)throw error;
- const rows=data||[];
- stats.innerHTML=rows.map(x=>'<div class="tile"><small>'+esc(x.class_name+(x.arm?' '+x.arm:''))+' · BOYS</small><strong>'+Number(x.boys||0)+'</strong></div><div class="tile"><small>'+esc(x.class_name+(x.arm?' '+x.arm:''))+' · GIRLS</small><strong>'+Number(x.girls||0)+'</strong></div><div class="tile"><small>'+esc(x.class_name+(x.arm?' '+x.arm:''))+' · TOTAL STUDENTS</small><strong>'+Number(x.total_students||0)+'</strong></div>').join("");
- if(!rows.length)stats.innerHTML="";
-}
-$("claimClassTeacherBtn").addEventListener("click",async()=>{
- const classId=$("classTeacherSelect").value,btn=$("claimClassTeacherBtn");
- if(!classId){message("classTeacherMsg","Please select an available class first.","error");return;}
- if(!teacher?.id){message("classTeacherMsg","Your active teacher profile could not be verified. Please sign in again.","error");return;}
- btn.disabled=true;message("classTeacherMsg","Saving your class teacher selection…");
- try{
-  const {error}=await db.from("class_teacher_assignments").insert({teacher_id:teacher.id,class_id:classId});
-  if(error){if(error.code==="23505")throw new Error("Another teacher has already claimed this class. Please choose an available class.");throw error;}
-  message("classTeacherMsg","Success! You are now the class teacher for this class.","success");
-  await loadClassTeacherPanel();
- }catch(error){message("classTeacherMsg",error.message||"Could not save your class selection.","error");btn.disabled=false;await loadClassTeacherPanel();}
-});
 
 function schoolAttendanceDate(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
