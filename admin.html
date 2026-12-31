@@ -148,6 +148,30 @@ button{border-radius:9px;min-height:44px}
 <div class="table-wrap"><table><thead><tr><th>Academic session</th><th>Term</th><th>Opening date</th><th>Closing date</th><th>Archived on</th><th>Record</th></tr></thead><tbody id="academicHistoryRows"><tr><td colspan="6">Loading academic history…</td></tr></tbody></table></div>
 <div id="academicHistoryMsg" class="muted" role="status"></div>
 </section>
+<section class="panel" id="academicCalendarPanel">
+  <div class="section-heading"><div><h2>School Academic Calendar</h2><p class="section-note">Create and manage important school dates. Only published events appear on the public academic calendar.</p></div><a href="academic-calendar.html" target="_blank" rel="noopener" style="font-size:12px;font-weight:800;color:var(--green)">View public calendar ↗</a></div>
+  <form id="calendarEventForm">
+    <input id="calendarEventId" type="hidden">
+    <div class="grid">
+      <div class="field span2"><label for="calendarEventTitle">Event title *</label><input id="calendarEventTitle" maxlength="160" required placeholder="e.g. First Term Resumption"></div>
+      <div class="field"><label for="calendarEventType">Event category *</label><select id="calendarEventType" required><option value="resumption">Resumption</option><option value="examination">Examination</option><option value="holiday">Holiday</option><option value="school_event" selected>School event</option><option value="deadline">Deadline</option><option value="other">Other</option></select></div>
+      <div class="field"><label for="calendarEventYear">Academic session *</label><input id="calendarEventYear" maxlength="20" required placeholder="e.g. 2026/2027"></div>
+      <div class="field"><label for="calendarEventTerm">Term</label><select id="calendarEventTerm"><option value="">All / not specified</option><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
+      <div class="field"><label for="calendarEventStart">Start date *</label><input id="calendarEventStart" type="date" required></div>
+      <div class="field"><label for="calendarEventEnd">End date</label><input id="calendarEventEnd" type="date"></div>
+      <div class="field"><label for="calendarEventStartTime">Start time (optional)</label><input id="calendarEventStartTime" type="time"></div>
+      <div class="field"><label for="calendarEventEndTime">End time (optional)</label><input id="calendarEventEndTime" type="time"></div>
+      <div class="field"><label for="calendarEventLocation">Venue / location</label><input id="calendarEventLocation" maxlength="160" placeholder="e.g. School assembly ground"></div>
+      <div class="field span2"><label for="calendarEventDescription">Description</label><input id="calendarEventDescription" maxlength="1000" placeholder="Add useful details for students, parents and staff"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:9px;margin-top:13px;font-size:12px;font-weight:700"><input id="calendarEventPublished" type="checkbox" style="width:17px;height:17px"> Publish this event on the public calendar</label>
+    <div class="actions"><button id="saveCalendarEventBtn" type="submit">Save Calendar Event</button><button id="cancelCalendarEditBtn" type="button" class="secondary">Clear Form</button></div>
+    <div id="calendarEventFormMsg" class="notice" role="status">Add an event to begin building the school calendar.</div>
+  </form>
+  <div class="toolbar"><strong style="font-size:12px;color:var(--navy)">Calendar Events</strong><button type="button" class="secondary" id="refreshCalendarEventsBtn">Refresh events</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Event</th><th>Category</th><th>Date</th><th>Session / term</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="calendarEventRows"><tr><td colspan="6">Loading calendar events…</td></tr></tbody></table></div>
+  <div id="calendarEventsMsg" class="muted" role="status"></div>
+</section>
 <section class="panel dashboard-overview" id="dashboardOverview" aria-label="School dashboard overview">
 <h2>School at a glance</h2>
 <p class="section-note">Live figures from the school's current records.</p>
@@ -168,6 +192,7 @@ button{border-radius:9px;min-height:44px}
 <a class="admin-card" href="results-admin.html"><span class="admin-card-icon" aria-hidden="true">▥</span><span class="admin-card-copy"><strong>Results &amp; Report Cards</strong><small>Manage results and report cards</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="timetable-admin.html"><span class="admin-card-icon" aria-hidden="true">▦</span><span class="admin-card-copy"><strong>Class Timetable</strong><small>Manage class schedules</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#academicSettingsPanel"><span class="admin-card-icon" aria-hidden="true">◷</span><span class="admin-card-copy"><strong>Academic Session &amp; Term</strong><small>Set the active school year and term</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="#academicCalendarPanel"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>School Academic Calendar</strong><small>Schedule resumption, examinations, holidays and school events</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 </div></div>
 <div class="admin-category"><h3>Student Management</h3><div class="admin-category-cards">
 <a class="admin-card" href="#studentRegistration"><span class="admin-card-icon" aria-hidden="true">＋</span><span class="admin-card-copy"><strong>Register New Student</strong><small>Add a student record</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
@@ -288,6 +313,81 @@ async function loadAcademicHistory(){
  $("academicHistoryMsg").textContent="Showing the latest "+data.length+" archived record(s). This history is read-only.";
 }
 $("refreshAcademicHistoryBtn").addEventListener("click",loadAcademicHistory);
+
+let calendarEvents=[],calendarEditingId=null;
+function calendarDate(value){if(!value)return "—";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?value:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});}
+function calendarCategory(value){return ({resumption:"Resumption",examination:"Examination",holiday:"Holiday",school_event:"School event",deadline:"Deadline",other:"Other"})[value]||"Other";}
+function clearCalendarEventForm(){
+ $("calendarEventForm").reset();calendarEditingId=null;$("calendarEventId").value="";
+ $("saveCalendarEventBtn").textContent="Save Calendar Event";
+ $("calendarEventFormMsg").className="notice";
+ $("calendarEventFormMsg").textContent="Add an event to begin building the school calendar.";
+}
+async function loadCalendarEvents(){
+ const body=$("calendarEventRows");body.replaceChildren();
+ const {data,error}=await db.from("school_calendar_events").select("id,title,description,event_type,start_date,end_date,start_time,end_time,location,academic_year,term,published").order("start_date",{ascending:true}).limit(300);
+ if(error){body.innerHTML='<tr><td colspan="6">Could not load calendar events.</td></tr>';$("calendarEventsMsg").textContent=error.message;return;}
+ calendarEvents=data||[];
+ if(!calendarEvents.length){body.innerHTML='<tr><td colspan="6">No calendar events have been added yet.</td></tr>';$("calendarEventsMsg").textContent="";return;}
+ calendarEvents.forEach(event=>{
+  const tr=document.createElement("tr");
+  const dateText=calendarDate(event.start_date)+(event.end_date&&event.end_date!==event.start_date?" – "+calendarDate(event.end_date):"");
+  const values=[event.title,calendarCategory(event.event_type),dateText,event.academic_year+" · "+(event.term||"All / not specified"),event.published?"Published":"Draft"];
+  values.forEach(value=>{const td=document.createElement("td");td.textContent=String(value??"—");tr.append(td);});
+  const actions=document.createElement("td");
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>editCalendarEvent(event.id));
+  const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.style.marginLeft="6px";remove.textContent="Delete";remove.addEventListener("click",()=>deleteCalendarEvent(event.id));
+  actions.append(edit,remove);tr.append(actions);body.append(tr);
+ });
+ $("calendarEventsMsg").textContent="Showing "+calendarEvents.length+" event(s). Draft events are visible only to administrators.";
+}
+function editCalendarEvent(id){
+ const event=calendarEvents.find(item=>item.id===id);if(!event)return;
+ calendarEditingId=id;$("calendarEventId").value=id;$("calendarEventTitle").value=event.title||"";
+ $("calendarEventType").value=event.event_type||"school_event";$("calendarEventYear").value=event.academic_year||"";
+ $("calendarEventTerm").value=event.term||"";$("calendarEventStart").value=event.start_date||"";
+ $("calendarEventEnd").value=event.end_date||"";$("calendarEventStartTime").value=event.start_time?String(event.start_time).slice(0,5):"";
+ $("calendarEventEndTime").value=event.end_time?String(event.end_time).slice(0,5):"";
+ $("calendarEventLocation").value=event.location||"";$("calendarEventDescription").value=event.description||"";
+ $("calendarEventPublished").checked=!!event.published;$("saveCalendarEventBtn").textContent="Update Calendar Event";
+ $("calendarEventFormMsg").className="notice";$("calendarEventFormMsg").textContent="Editing: "+event.title+". Save your changes when ready.";
+ $("calendarCalendarPanel");$("calendarEventTitle").focus();
+}
+async function deleteCalendarEvent(id){
+ const event=calendarEvents.find(item=>item.id===id);if(!event)return;
+ if(!window.confirm("Delete the calendar event “"+event.title+"”? This cannot be undone."))return;
+ try{const {error}=await db.from("school_calendar_events").delete().eq("id",id);if(error)throw error;
+  if(calendarEditingId===id)clearCalendarEventForm();await loadCalendarEvents();
+  $("calendarEventsMsg").textContent="Calendar event deleted.";
+ }catch(error){$("calendarEventsMsg").textContent=error.message||"Could not delete the event.";}
+}
+$("calendarEventForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("saveCalendarEventBtn");btn.disabled=true;
+ try{
+  const start=$("calendarEventStart").value,end=$("calendarEventEnd").value||null;
+  if(end&&end<start)throw new Error("The event end date cannot be earlier than its start date.");
+  const startTime=$("calendarEventStartTime").value||null,endTime=$("calendarEventEndTime").value||null;
+  if(startTime&&endTime&&endTime<=startTime)throw new Error("The event end time must be later than its start time.");
+  const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user)throw new Error("Administrator session expired. Sign in again.");
+  const record={title:$("calendarEventTitle").value.trim(),event_type:$("calendarEventType").value,
+   academic_year:$("calendarEventYear").value.trim(),term:$("calendarEventTerm").value||null,
+   start_date:start,end_date:end,start_time:startTime,end_time:endTime,
+   location:$("calendarEventLocation").value.trim()||null,description:$("calendarEventDescription").value.trim()||null,
+   published:$("calendarEventPublished").checked,updated_at:new Date().toISOString()};
+  if(!record.title||!record.academic_year||!start)throw new Error("Complete the event title, academic session and start date.");
+  let result;
+  if(calendarEditingId)result=await db.from("school_calendar_events").update(record).eq("id",calendarEditingId);
+  else result=await db.from("school_calendar_events").insert({...record,created_by:user.id});
+  if(result.error)throw result.error;
+  clearCalendarEventForm();$("calendarEventFormMsg").className="notice success";
+  $("calendarEventFormMsg").textContent=calendarEditingId?"Calendar event updated.":"Calendar event saved.";
+  await loadCalendarEvents();
+ }catch(error){$("calendarEventFormMsg").className="notice error";$("calendarEventFormMsg").textContent=error.message||"Could not save the calendar event.";}
+ finally{btn.disabled=false;}
+});
+$("cancelCalendarEditBtn").addEventListener("click",clearCalendarEventForm);
+$("refreshCalendarEventsBtn").addEventListener("click",loadCalendarEvents);
+
 function note(el,msg,type="success"){el.textContent=msg;el.className="notice "+type;}
 async function loadDashboardStats(){
  const msg=$("dashboardStatsMsg");
@@ -418,7 +518,7 @@ function renderStudents(){
 $("search").addEventListener("input",renderStudents);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
 async function startWorkspace(){
- await verifyAdmin();await loadAcademicSettings();await loadAcademicHistory();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
+ await verifyAdmin();await loadAcademicSettings();await loadAcademicHistory();await loadCalendarEvents();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
 }
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
