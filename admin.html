@@ -379,8 +379,8 @@ $("calendarEventForm").addEventListener("submit",async e=>{
   if(calendarEditingId)result=await db.from("school_calendar_events").update(record).eq("id",calendarEditingId);
   else result=await db.from("school_calendar_events").insert({...record,created_by:user.id});
   if(result.error)throw result.error;
-  clearCalendarEventForm();$("calendarEventFormMsg").className="notice success";
-  $("calendarEventFormMsg").textContent=calendarEditingId?"Calendar event updated.":"Calendar event saved.";
+  const wasEditing=!!calendarEditingId;clearCalendarEventForm();$("calendarEventFormMsg").className="notice success";
+  $("calendarEventFormMsg").textContent=wasEditing?"Calendar event updated.":"Calendar event saved.";
   await loadCalendarEvents();
  }catch(error){$("calendarEventFormMsg").className="notice error";$("calendarEventFormMsg").textContent=error.message||"Could not save the calendar event.";}
  finally{btn.disabled=false;}
