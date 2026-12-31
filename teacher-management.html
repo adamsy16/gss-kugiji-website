@@ -102,7 +102,7 @@ function callTeacherManager(payload){return db.functions.invoke("manage-teacher-
 function showEditMessage(text,error=false){const el=$("editTeacherMsg");el.textContent=text;el.className="notice "+(error?"error":"success");}
 $("cancelTeacherEdit").addEventListener("click",()=> $("teacherEditDialog").close());
 $("teacherEditForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("saveTeacherEdit");btn.disabled=true;try{const payload={action:"update",teacher_id:$("editTeacherId").value,full_name:$("editTeacherName").value.trim(),email:$("editTeacherEmail").value.trim(),employee_number:$("editTeacherEmployee").value.trim(),phone:$("editTeacherPhone").value.trim(),qualification:$("editTeacherQualification").value.trim(),class_head_class_id:$("editTeacherClassHead").value,subject_assignments:[...$("editTeacherAssignments").querySelectorAll("select[data-edit-assignment-id]")].map(sel=>({id:sel.dataset.editAssignmentId,subject_id:sel.value}))};const {data,error}=await callTeacherManager(payload);if(error)throw new Error(error.message||"Could not update teacher details.");if(data?.error||!data?.success)throw new Error(data?.error||"Could not confirm the teacher update.");$("teacherEditDialog").close();msg("teacherMsg",data.message||"Teacher details updated successfully.","success");await loadAll();}catch(err){showEditMessage(err.message||"Could not save changes.",true)}finally{btn.disabled=false}});
-$("teacherRows").addEventListener("click",async e=>{
+document.addEventListener("click",async e=>{
  const toggle=e.target.closest("[data-teacher-menu-toggle]");
  if(toggle){const id=toggle.getAttribute("data-teacher-menu-toggle");document.querySelectorAll("[data-teacher-menu]").forEach(m=>m.classList.toggle("hidden",m.getAttribute("data-teacher-menu")!==id||!m.classList.contains("hidden")));toggle.setAttribute("aria-expanded",String(!document.querySelector('[data-teacher-menu="'+id+'"]').classList.contains("hidden")));return;}
  const edit=e.target.closest("[data-edit-teacher]");
@@ -122,7 +122,7 @@ $("teacherRows").addEventListener("click",async e=>{
   msg("teacherMsg","Teacher account approved. The teacher can now sign in; assign classes and subjects when ready.","success");
   await loadAll();
  }catch(e){msg("teacherMsg",e.message||"Could not approve teacher account.","error");btn.disabled=false;btn.textContent="Approve";}
-});
+},{capture:true});
 $("refresh").addEventListener("click",()=>loadAll().catch(e=>msg("teacherMsg",e.message,"error")));$("reload").addEventListener("click",()=>loadAll().catch(e=>msg("teacherMsg",e.message,"error")));$("logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 db.auth.getSession().then(async({data})=>{if(data.session)try{await boot()}catch(e){msg("loginMsg",e.message,"error")}});
 </script><script src="assets/loading.js"></script>
