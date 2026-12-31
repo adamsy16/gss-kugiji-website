@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Configuration | GSS Kugiji</title>
+<link rel="stylesheet" href="assets/portal-theme.css?v=20261231">
+<link rel="stylesheet" href="compact-layout.css?v=20261231-1">
+<style>
+:root{--navy:#173b63;--green:#16834b}body{font-family:Arial,sans-serif;background:#f4f7fa;color:#243447;margin:0}.top{background:#173b63;color:#fff;padding:14px 18px}.topin{max-width:1080px;margin:auto}.wrap{max-width:850px;margin:24px auto;padding:0 14px}.panel{background:#fff;border:1px solid #e0e7ed;border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 3px 12px #183b6310}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:10px;color:var(--navy);font-weight:800}.crest{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e7f5ed;color:var(--green);font-weight:900}.muted{color:#687787;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-weight:700;font-size:14px}input{width:100%;box-sizing:border-box;border:1px solid #ccd6df;border-radius:9px;padding:13px;font:inherit;background:#fff}button{border:0;border-radius:9px;background:#176caa;color:white;font-weight:700;padding:12px 18px;font:inherit;cursor:pointer}.secondary{background:#eaf1f6;color:#173b63}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.notice{padding:12px;border-radius:9px;background:#edf5fb;color:#244968;margin-top:12px}.hidden{display:none!important}h1,h2{color:#173b63}h1{font-size:24px}h2{font-size:19px}@media(max-width:560px){.grid{grid-template-columns:1fr}.panel{padding:17px}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin"><strong>GSS KUGIJI · SCHOOL MANAGEMENT</strong></div></div>
+<main class="wrap">
+<div class="head"><div class="brand"><span class="crest">GSS</span><span>School Configuration</span></div><a href="admin.html">← Admin Dashboard</a></div>
+<section class="panel" id="loginPanel"><h1>Administrator sign in</h1><p class="muted">Only an authorised school administrator can change school configuration.</p>
+<form id="loginForm"><div class="grid"><div class="field full"><label for="email">Administrator email</label><input id="email" type="email" autocomplete="username" required></div><div class="field full"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div></div><div class="actions"><button type="submit" id="loginBtn">Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
+<section class="panel hidden" id="settingsPanel"><h1>School identity and contact details</h1><p class="muted">Keep these details accurate. They identify the school on official pages and communications.</p>
+<form id="settingsForm"><div class="grid">
+<div class="field full"><label for="schoolName">Official school name *</label><input id="schoolName" maxlength="160" required></div>
+<div class="field"><label for="motto">School motto *</label><input id="motto" maxlength="160" required></div>
+<div class="field"><label for="schoolType">School type *</label><input id="schoolType" maxlength="100" required></div>
+<div class="field full"><label for="address">School address *</label><input id="address" maxlength="240" required></div>
+<div class="field"><label for="phone">Official phone number</label><input id="phone" type="tel" maxlength="40"></div>
+<div class="field"><label for="schoolEmail">Official email</label><input id="schoolEmail" type="email" maxlength="160"></div>
+<div class="field"><label for="principalName">Principal's full name</label><input id="principalName" maxlength="160"></div>
+<div class="field"><label for="logoUrl">School badge/logo image URL</label><input id="logoUrl" type="url" maxlength="500" placeholder="https://..."></div>
+</div><div class="actions"><button id="saveBtn" type="submit">Save School Details</button><button class="secondary" type="button" id="reloadBtn">Reload saved details</button></div><div id="saveMsg" class="notice" role="status">Loading school details…</div></form></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://xbdhfrxfylqaxukgjvew.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+function message(id,text,isError=false){$(id).textContent=text;$(id).style.background=isError?"#fff0ef":"#edf5fb";$(id).style.color=isError?"#a12c25":"#244968";}
+async function verifyAdmin(){const {data:{user},error}=await db.auth.getUser();if(error||!user)return false;const {data,error:pe}=await db.from("profiles").select("role").eq("id",user.id).single();if(pe||data.role!=="admin"){await db.auth.signOut({scope:"local"});throw new Error("This account is not authorised to manage school configuration.");}return true;}
+async function loadSettings(){const {data,error}=await db.from("school_profile_settings").select("school_name,motto,school_type,address,phone,email,principal_name,logo_url").eq("id",true).single();if(error)throw error;$("schoolName").value=data.school_name||"";$("motto").value=data.motto||"";$("schoolType").value=data.school_type||"";$("address").value=data.address||"";$("phone").value=data.phone||"";$("schoolEmail").value=data.email||"";$("principalName").value=data.principal_name||"";$("logoUrl").value=data.logo_url||"";message("saveMsg","School details loaded. Review and save any changes.");}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verifyAdmin();$("loginPanel").classList.add("hidden");$("settingsPanel").classList.remove("hidden");await loadSettings();}catch(err){message("loginMsg",err.message||"Sign-in failed.",true);}finally{$("loginBtn").disabled=false;}});
+$("settingsForm").addEventListener("submit",async e=>{e.preventDefault();$("saveBtn").disabled=true;try{await verifyAdmin();const {data:{user}}=await db.auth.getUser();const row={id:true,school_name:$("schoolName").value.trim(),motto:$("motto").value.trim(),school_type:$("schoolType").value.trim(),address:$("address").value.trim(),phone:$("phone").value.trim(),email:$("schoolEmail").value.trim(),principal_name:$("principalName").value.trim(),logo_url:$("logoUrl").value.trim()||null,updated_by:user.id,updated_at:new Date().toISOString()};const {error}=await db.from("school_profile_settings").upsert(row,{onConflict:"id"});if(error)throw error;message("saveMsg","School configuration saved successfully.");}catch(err){message("saveMsg",err.message||"Could not save school details.",true);}finally{$("saveBtn").disabled=false;}});
+$("reloadBtn").addEventListener("click",async()=>{try{await loadSettings();}catch(err){message("saveMsg",err.message,true);}});
+</script>
+</body></html>
