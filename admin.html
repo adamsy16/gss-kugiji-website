@@ -129,7 +129,8 @@ button{border-radius:9px;min-height:44px}
 <div id="workspace" class="hidden">
 <section class="panel" id="academicSettingsPanel">
 <h2>Academic Session &amp; Term Settings</h2>
-<p class="muted">Set the current school session and term once. The student, teacher, results, fees and timetable pages will use these settings as their defaults.</p>
+<p class="muted">Manage the school's active academic session and term. Changes apply across school pages only after you confirm activation.</p>
+<div id="academicActiveStatus" class="notice success" role="status">Loading active academic term…</div>
 <form id="academicSettingsForm">
 <div class="grid">
 <div class="field"><label for="activeAcademicYear">Academic session *</label><input id="activeAcademicYear" required maxlength="20" placeholder="e.g. 2026/2027"></div>
@@ -137,7 +138,7 @@ button{border-radius:9px;min-height:44px}
 <div class="field"><label for="activeTermStart">Term opening date</label><input id="activeTermStart" type="date"></div>
 <div class="field"><label for="activeTermEnd">Term closing date</label><input id="activeTermEnd" type="date"></div>
 </div>
-<div class="actions"><button id="saveAcademicSettingsBtn" type="submit">Activate New Term</button></div>
+<div class="actions"><button id="saveAcademicSettingsBtn" type="submit">Activate New Term</button><button id="prepareNextTermBtn" class="secondary" type="button">Prepare Next Term</button></div>
 <div id="academicSettingsMsg" class="notice" role="status">Loading current academic settings…</div>
 </form>
 <div class="section-note" style="margin-top:14px">Previous academic sessions and terms are kept below for reference. Activating a different session or term will archive the settings that were active before the change.</div>
@@ -226,8 +227,33 @@ async function loadAcademicSettings(){
  $("activeAcademicTerm").value=data.term||"First Term";
  $("activeTermStart").value=data.term_start_date||"";
  $("activeTermEnd").value=data.term_end_date||"";
+ $("academicActiveStatus").textContent="ACTIVE NOW · "+data.academic_year+" · "+data.term;
  $("academicSettingsMsg").textContent="Current active session: "+data.academic_year+" · "+data.term+".";
+ $("saveAcademicSettingsBtn").textContent="Activate New Term";
 }
+$("prepareNextTermBtn").addEventListener("click",async()=>{
+ try{
+  const {data,error}=await db.from("academic_settings").select("academic_year,term").eq("id",true).single();
+  if(error)throw error;
+  const terms=["First Term","Second Term","Third Term"];
+  const currentIndex=terms.indexOf(data.term);
+  if(currentIndex<0)throw new Error("The current term is not recognised. Please check the term setting.");
+  let nextYear=data.academic_year||"";
+  let nextTerm;
+  if(currentIndex===2){
+   nextTerm=terms[0];
+   const match=nextYear.match(/^(\d{4})\/(\d{4})$/);
+   if(match)nextYear=(Number(match[1])+1)+"/"+(Number(match[2])+1);
+  }else nextTerm=terms[currentIndex+1];
+  $("activeAcademicYear").value=nextYear;
+  $("activeAcademicTerm").value=nextTerm;
+  $("activeTermStart").value="";
+  $("activeTermEnd").value="";
+  $("saveAcademicSettingsBtn").textContent="Confirm & Activate Prepared Term";
+  $("academicSettingsMsg").className="notice";
+  $("academicSettingsMsg").textContent="Draft prepared only. The active term is still "+data.academic_year+" · "+data.term+". Enter the new term dates, then confirm activation to apply this change.";
+ }catch(error){$("academicSettingsMsg").className="notice error";$("academicSettingsMsg").textContent=error.message||"Could not prepare the next term.";}
+});
 $("academicSettingsForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const btn=$("saveAcademicSettingsBtn");btn.disabled=true;
@@ -237,11 +263,18 @@ $("academicSettingsForm").addEventListener("submit",async e=>{
   if(start&&end&&end<start)throw new Error("The term closing date cannot be earlier than the opening date.");
   const update={academic_year:$("activeAcademicYear").value.trim(),term:$("activeAcademicTerm").value,term_start_date:start,term_end_date:end,updated_at:new Date().toISOString(),updated_by:user.id};
   if(!update.academic_year)throw new Error("Enter the academic session.");
+  const {data:current,error:currentError}=await db.from("academic_settings").select("academic_year,term,term_start_date,term_end_date").eq("id",true).single();
+  if(currentError)throw currentError;
+  const changed=update.academic_year!==current.academic_year||update.term!==current.term||start!==(current.term_start_date||null)||end!==(current.term_end_date||null);
+  if(!changed){$("academicSettingsMsg").className="notice";$("academicSettingsMsg").textContent="No changes detected. The active academic term remains unchanged.";return;}
+  const summary="Current: "+current.academic_year+" · "+current.term+"\nNew: "+update.academic_year+" · "+update.term+"\nOpening: "+(start||"Not set")+"\nClosing: "+(end||"Not set")+"\n\nConfirm activation? This will update the active term used by school pages and archive the previous settings.";
+  if(!window.confirm(summary)){$("academicSettingsMsg").className="notice";$("academicSettingsMsg").textContent="Activation cancelled. The active term remains "+current.academic_year+" · "+current.term+".";return;}
   const {error}=await db.from("academic_settings").update(update).eq("id",true);
   if(error)throw error;
   await loadAcademicSettings();
   await loadAcademicHistory();
-  $("academicSettingsMsg").textContent="New academic term activated successfully. School portals will now use "+update.academic_year+" · "+update.term+".";
+  $("academicSettingsMsg").className="notice success";
+  $("academicSettingsMsg").textContent="Academic term activated successfully. School pages will now use "+update.academic_year+" · "+update.term+".";
  }catch(error){$("academicSettingsMsg").textContent=error.message||"Could not update academic settings.";$("academicSettingsMsg").className="notice error";}
  finally{btn.disabled=false;}
 });
