@@ -64,7 +64,7 @@ function exportAdmissionsCSV(){
  const columns=["Application number","Admission number","Applicant name","Phone number","Class applied for","Admitted class","Reporting date","Senior secondary pathway","Selected subjects","Admission status","Previous result uploaded","Application date"];
  const csvCell=value=>{
   let s=String(value??"");
-  if(/^[=+@\\-\\t\\r]/.test(s))s="'"+s;
+  if(/^[=+@\-\t\r]/.test(s))s="'"+s;
   return '"'+s.replace(/"/g,'""')+'"';
  };
  const rows=[columns,...records.map(a=>[
@@ -74,7 +74,7 @@ function exportAdmissionsCSV(){
   a.status||"Admission in Progress",a.previous_result_path?"Yes":"No",
   a.created_at?new Date(a.created_at).toISOString():""
  ])];
- const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+ const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="GSS-Kugiji-Admission-Records-"+new Date().toISOString().slice(0,10)+".csv";
