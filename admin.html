@@ -125,14 +125,14 @@ button{border-radius:9px;min-height:44px}
 
 @media(max-width:760px){.admin-category-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.admin-category-cards{gap:8px}}
-</style>
+.topin{align-items:center}.top-brand{display:flex;align-items:center;gap:10px;min-width:0}.top-brand img{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px;padding:2px}.top-brand b{font-size:11px;letter-spacing:.04em}.topin>span{margin-left:auto;text-align:right}@media(max-width:480px){.top-brand{gap:8px}.top-brand img{flex-basis:36px;width:36px;height:36px}.top-brand b{font-size:10px}.topin>span{margin-left:0;text-align:left}}</style>
 <link rel="stylesheet" href="assets/portal-theme.css?v=20261231">
   <link rel="stylesheet" href="compact-layout.css?v=20261231-1">
   <link rel="stylesheet" href="compact-layout.css">
 </head>
-<body class="gss-portal"><div class="top"><div class="topin"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
+<body class="gss-portal"><div class="top"><div class="topin"><div class="top-brand"><img src="assets/gss-kugiji-badge.webp" alt="Government Secondary School Kugiji badge" width="42" height="42"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b></div><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <main>
-<div class="head"><div class="brand"><img class="crest school-crest" src="assets/gss-kugiji-badge.webp" alt="Government Secondary School Kugiji official badge" width="50" height="50" style="display:block;width:50px;height:50px;object-fit:contain;background:#fff;padding:3px;border:1px solid #e2e9f0;border-bottom:4px solid var(--green);"><span><strong>GSS KUGIJI</strong><small>ADMINISTRATOR WORKSPACE</small></span></div><span id="signedBadge" class="tag hidden">ADMINISTRATOR</span></div>
+<div class="head"><div class="brand"><span><strong>GSS KUGIJI</strong><small>ADMINISTRATOR WORKSPACE</small></span></div><span id="signedBadge" class="tag hidden">ADMINISTRATOR</span></div>
 <section id="loginPanel" class="panel" style="max-width:520px;margin:35px auto"><h1>Administrator sign in</h1><p class="muted">Sign in with the administrator email and password you created in Supabase Authentication.</p>
 <form id="loginForm" autocomplete="off"><div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="off" required></div><div class="field" style="margin-top:12px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="new-password" required></div><div class="actions"><button id="loginBtn">Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
 <div id="workspace" class="hidden">
