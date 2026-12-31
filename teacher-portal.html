@@ -266,7 +266,8 @@ async function start(){
  }else{
   const {data:t,error:te}=await db.from("teachers").select("id,employee_number,phone,qualification,status").eq("profile_id",u.id).single();
   if(te)throw new Error("Could not load your teacher profile: "+te.message);
-  if(t.status==="pending")throw new Error("Your teacher registration is awaiting administrator approval. Please contact the school administrator.");\n  if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");
+  if(t.status==="pending")throw new Error("Your teacher registration is awaiting administrator approval. Please contact the school administrator.");
+  if(t.status!=="active")throw new Error("Your teacher account is inactive. Contact the school administrator.");
   teacher=t;staffId=t.employee_number||"GSS-STAFF";qualification=t.qualification||"";
   const {data:a,error:ae}=await db.from("teacher_assignments").select("id,class_id,subject_id,academic_year,classes(class_name,arm),subjects(subject_name)").eq("teacher_id",t.id).order("academic_year",{ascending:false});
   if(ae)throw new Error("Could not load your teaching assignments: "+ae.message);
