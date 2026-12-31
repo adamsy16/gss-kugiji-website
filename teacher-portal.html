@@ -149,7 +149,8 @@ button,.button{border-radius:9px;min-height:45px}
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 </div>
-<div class="panel"><div class="section-head"><div><h2>Upload Examination Results</h2><p class="sub">Follow the steps below: select your class, subject, academic year and school term. Then load the students, enter their scores and save the results.</p></div></div>
+<div class="panel hidden" id="teacherPassportPanel"><div class="section-head"><div><h2>My Passport Photograph</h2><p class="sub">Upload a clear, recent passport photograph for your official school staff record. Only you and authorised school administrators can access it.</p></div></div><div class="two" style="align-items:center"><div><img id="teacherPassportPreview" alt="Your staff passport photograph" class="hidden" style="width:120px;height:145px;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:#f5f8fb"><p id="teacherPassportState" class="status">No passport photograph uploaded yet.</p></div><div><input id="teacherPassportFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="actions"><button id="teacherPassportUploadBtn" type="button">Upload / Change Passport</button></div><p class="status">Accepted formats: JPG, PNG or WEBP. Maximum size: 2 MB.</p></div></div></div>
+<div class="panel"><div class="section-head"><div><h2>Upload Examination Results/h2><p class="sub">Follow the steps below: select your class, subject, academic year and school term. Then load the students, enter their scores and save the results.</p></div></div>
 <div class="two">
 <div><label for="resultClass">Step 1: Select class</label><select id="resultClass"><option value="">Select class</option></select></div>
 <div><label for="resultSubject">Step 2: Select subject</label><select id="resultSubject"><option value="">Select class first</option></select></div>
@@ -284,12 +285,43 @@ async function start(){
  $("classCount").textContent=new Set(assignments.map(x=>x.class_id)).size;
  $("subjectCount").textContent=new Set(assignments.map(x=>x.subject_id)).size;
  await loadStaffNotices();
+ await loadTeacherPassport();
  setupResultSelectors();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");if(isAdmin){$("classTeacherPanel").classList.add("hidden");}else{loadClassTeacherPanel();}
  $("staffAttendancePanel").classList.remove("hidden");if(teacher?.id){$("staffCheckInBtn").textContent="Check in for today";await loadMyStaffAttendance();}else if(isAdmin){$("staffAttendanceState").textContent="You are signed in as School Administrator. The button is clickable, but an active staff profile must be linked to this administrator account before attendance can be saved."; $("staffCheckInBtn").textContent="Check in as administrator";$("staffCheckInBtn").disabled=false;}else{await loadMyStaffAttendance();}
 }
 
 
 
+async function loadTeacherPassport(){
+ const panel=$("teacherPassportPanel"),preview=$("teacherPassportPreview"),state=$("teacherPassportState");
+ if(!teacher?.id||!user?.id){panel.classList.add("hidden");return;}
+ panel.classList.remove("hidden");preview.classList.add("hidden");
+ const path=user.id+"/"+teacher.id+"/passport";
+ try{
+  const {data,error}=await db.storage.from("teacher-passports").createSignedUrl(path,3600);
+  if(error){if(/not found|object not found/i.test(error.message||"")){state.textContent="No passport photograph uploaded yet.";return;}throw error;}
+  preview.src=data.signedUrl;preview.classList.remove("hidden");state.textContent="Your passport photograph is uploaded. You can replace it at any time.";
+ }catch(error){state.textContent="Could not load your passport photograph: "+(error.message||"Please try again.");}
+}
+$("teacherPassportUploadBtn").addEventListener("click",()=>$("teacherPassportFile").click());
+$("teacherPassportFile").addEventListener("change",async()=>{
+ const file=$("teacherPassportFile").files?.[0];if(!file)return;
+ const state=$("teacherPassportState"),btn=$("teacherPassportUploadBtn");
+ try{
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPG, PNG or WEBP image.");
+  if(file.size>2*1024*1024)throw new Error("The passport photograph must not exceed 2 MB.");
+  if(!teacher?.id||!user?.id)throw new Error("Your active teacher record could not be verified. Contact the school administrator.");
+  btn.disabled=true;state.textContent="Uploading your passport photograph…";
+  const path=user.id+"/"+teacher.id+"/passport";
+  const {error}=await db.storage.from("teacher-passports").upload(path,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+  if(error)throw error;
+  const {data,error:signedError}=await db.storage.from("teacher-passports").createSignedUrl(path,3600);
+  if(signedError)throw signedError;
+  $("teacherPassportPreview").src=data.signedUrl;$("teacherPassportPreview").classList.remove("hidden");
+  state.textContent="Passport photograph uploaded successfully.";
+ }catch(error){state.textContent=error.message||"Passport upload failed. Please try again.";}
+ finally{btn.disabled=false;$("teacherPassportFile").value="";}
+});
 async function loadClassTeacherPanel(){
  const select=$("classTeacherSelect"),btn=$("claimClassTeacherBtn"),stats=$("classTeacherStats");
  select.innerHTML='<option value="">Loading classes…</option>';btn.disabled=true;stats.innerHTML="";
