@@ -1,0 +1,30 @@
+/* GSS KUGIJI — CONSISTENT COMPACT PAGE WIDTHS
+   Screen-only rules: printed receipts, reports and admission letters remain unchanged. */
+@media screen {
+  html, body { max-width: 100%; overflow-x: clip; }
+  main, main.wrap, .wrap {
+    width: min(1080px, calc(100% - 40px));
+    max-width: 1080px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .topin, header .inner, .headin, .header-inner, .container {
+    max-width: 1080px;
+  }
+  .panel, .card, section { min-width: 0; }
+  .tablewrap, .table-wrap, .table-responsive, [style*="overflow:auto"], [style*="overflow: auto"] {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  img, video, iframe { max-width: 100%; }
+}
+@media screen and (max-width: 720px) {
+  main, main.wrap, .wrap {
+    width: calc(100% - 28px);
+  }
+  .panel, .card { padding-left: 15px; padding-right: 15px; }
+  .topin, header .inner, .headin, .header-inner {
+    width: calc(100% - 28px);
+  }
+}
