@@ -16,7 +16,7 @@
       crest.replaceChildren(makeImage());
       crest.classList.add('gss-logo-holder');
     } else {
-      const brand = document.querySelector('.brand, header .inner, header .headin, header, .head');
+      const brand = document.querySelector('.brand, header .inner, header .headin, header, .head, .topin, .top, main');
       if (!brand) return;
       const img = makeImage();
       img.classList.add('gss-logo-standalone');
@@ -25,6 +25,7 @@
         brand.style.display = 'flex';
         brand.style.alignItems = 'center';
         brand.style.gap = '12px';
+        brand.style.flexWrap = 'wrap';
       }
     }
 
