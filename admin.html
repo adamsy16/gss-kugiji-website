@@ -252,7 +252,7 @@ const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
-const $=id=>document.getElementById(id);let classes=[],students=[],activeGrade="ALL";
+let classes=[],students=[],activeGrade="ALL";
 async function loadAcademicSettings(){
  const {data,error}=await db.from("academic_settings").select("academic_year,term,term_start_date,term_end_date").eq("id",true).single();
  if(error)throw error;
