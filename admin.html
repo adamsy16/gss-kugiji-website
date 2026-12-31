@@ -112,10 +112,17 @@ button{border-radius:9px;min-height:44px}
 
 
 /* Organised administrator management categories */
-.admin-management-groups{display:grid;gap:18px}
-.admin-category{min-width:0}
-.admin-category h3{font:800 13px Manrope,Arial,sans-serif;color:var(--navy);margin:0 0 9px;padding-left:10px;border-left:3px solid var(--green)}
-.admin-category-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-management-groups{display:grid;gap:9px}
+.admin-category{min-width:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.admin-category>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:13px 15px;cursor:pointer;list-style:none;font:800 13px Manrope,Arial,sans-serif;color:var(--navy)}
+.admin-category>summary::-webkit-details-marker{display:none}
+.admin-category>summary::before{content:"";width:4px;height:20px;border-radius:3px;background:var(--green);margin-right:2px}
+.admin-category>summary .category-toggle{margin-left:auto;color:var(--green);font-size:18px}
+.admin-category[open]>summary{border-bottom:1px solid var(--line);background:#f8fbfd}
+.admin-category[open]>summary .category-toggle{transform:rotate(45deg)}
+.admin-category-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px}
+.admin-category .admin-card{box-shadow:none;min-height:76px}
+
 @media(max-width:760px){.admin-category-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.admin-category-cards{gap:8px}}
 </style>
@@ -143,38 +150,30 @@ button{border-radius:9px;min-height:44px}
 <section id="adminTools" class="panel admin-shortcuts" aria-label="Administrator management areas">
 <h2>Management Areas</h2>
 <p class="section-note">Select a category to access the school's management services.</p>
-<div class="admin-management-groups">
-<div class="admin-category"><h3>Academic Affairs</h3><div class="admin-category-cards">
+<div class="admin-management-groups"><details class="admin-category" open><summary>Academic Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
 <a class="admin-card" href="#academicSettingsPanel"><span class="admin-card-icon" aria-hidden="true">◷</span><span class="admin-card-copy"><strong>Academic Session &amp; Term</strong><small>Set the active school year and term</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#academicCalendarPanel"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>Academic Calendar</strong><small>Manage resumption, examinations, holidays and school events</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="subjects-admin.html"><span class="admin-card-icon" aria-hidden="true">▣</span><span class="admin-card-copy"><strong>Classes &amp; Subjects</strong><small>Manage school subjects and class assignments</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="timetable-admin.html"><span class="admin-card-icon" aria-hidden="true">▦</span><span class="admin-card-copy"><strong>Class Timetable</strong><small>Manage class schedules</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="results-admin.html"><span class="admin-card-icon" aria-hidden="true">▥</span><span class="admin-card-copy"><strong>Examinations &amp; Report Cards</strong><small>Manage student results and report cards</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</div></div>
-<div class="admin-category"><h3>Admissions &amp; Student Records</h3><div class="admin-category-cards">
+</div></details><details class="admin-category"><summary>Student Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
 <a class="admin-card" href="admission-admin.html"><span class="admin-card-icon" aria-hidden="true">⇥</span><span class="admin-card-copy"><strong>Admissions</strong><small>Review applications and admission decisions</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#studentRegistration"><span class="admin-card-icon" aria-hidden="true">＋</span><span class="admin-card-copy"><strong>Student Enrolment</strong><small>Register learners and assign classes</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#registeredStudents"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>Student Register</strong><small>Search and manage registered student records</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#accountRequestsPanel"><span class="admin-card-icon" aria-hidden="true">◷</span><span class="admin-card-copy"><strong>Student Account Requests</strong><small>Review student portal account requests</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</div></div>
-<div class="admin-category"><h3>Staff &amp; School Leadership</h3><div class="admin-category-cards">
+</div></details><details class="admin-category"><summary>Staff Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
 <a class="admin-card" href="teacher-management.html"><span class="admin-card-icon" aria-hidden="true">♧</span><span class="admin-card-copy"><strong>Teacher &amp; Staff Accounts</strong><small>Manage teacher accounts, class and subject assignments</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="teacher-portal.html"><span class="admin-card-icon" aria-hidden="true">▣</span><span class="admin-card-copy"><strong>Teacher Workspace</strong><small>Teacher attendance and academic duties</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="principal-portal.html"><span class="admin-card-icon" aria-hidden="true">♙</span><span class="admin-card-copy"><strong>Principal's Office</strong><small>School oversight and management reports</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</div></div>
-<div class="admin-category"><h3>Student Welfare &amp; Attendance</h3><div class="admin-category-cards">
-<a class="admin-card" href="attendance-admin.html"><span class="admin-card-icon" aria-hidden="true">✓</span><span class="admin-card-copy"><strong>Attendance &amp; Registers</strong><small>Review student attendance records and reports</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</div></div>
-<div class="admin-category"><h3>Finance &amp; Accounts</h3><div class="admin-category-cards">
+</div></details><details class="admin-category"><summary>Finance Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
 <a class="admin-card" href="fees-admin.html"><span class="admin-card-icon" aria-hidden="true">₦</span><span class="admin-card-copy"><strong>School Fees &amp; PTA Accounts</strong><small>Manage school fees, PTA levies, receipts and balances</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</div></div>
-<div class="admin-category"><h3>School Communications</h3><div class="admin-category-cards">
+</div></details><details class="admin-category"><summary>School Administration<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
+<a class="admin-card" href="attendance-admin.html"><span class="admin-card-icon" aria-hidden="true">✓</span><span class="admin-card-copy"><strong>Attendance &amp; Registers</strong><small>Review student attendance records and reports</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+
 <a class="admin-card" href="announcements-admin.html"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>Notices &amp; Announcements</strong><small>Publish and manage official school notices</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</div></div>
-<div class="admin-category"><h3>System Administration</h3><div class="admin-category-cards">
+
 <a class="admin-card" href="school-settings.html"><span class="admin-card-icon" aria-hidden="true">⚙</span><span class="admin-card-copy"><strong>School Configuration</strong><small>Manage school identity, contact details and principal information</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-</div></div>
-</div>
+</div></details></div>
 </section>
 <section class="panel" id="academicSettingsPanel">
 <h2>Academic Session &amp; Term Settings</h2>
