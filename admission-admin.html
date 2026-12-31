@@ -9,7 +9,7 @@
 <script>
 const db=window.supabase.createClient("https://xbdhfrxfylqaxukgjvew.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});const $=id=>document.getElementById(id);let selected=null,applicationsCache=[];
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){$("loginMsg").textContent=error.message;return;}const {data:p,error:pe}=await db.from("profiles").select("role").eq("id",data.user.id).single();if(pe||p.role!=="admin"){await db.auth.signOut();$("loginMsg").textContent="This account is not an authorised administrator.";return;}$("login").classList.add("hidden");$("workspace").classList.remove("hidden");load();});
-async function load(){const {data,error}=await db.from("admission_applications").select("application_number,admission_number,first_name,middle_name,surname,class_applied_for,pathway,selected_subjects,phone_number,previous_result_path,status,created_at").order("created_at",{ascending:false});if(error){$("msg").textContent=error.message;return;}const applications=data||[];const admitted=applications.filter(a=>String(a.status||"").trim().toLowerCase()==="admitted").length;const notAdmitted=applications.filter(a=>String(a.status||"").trim().toLowerCase()==="not admitted").length;const pending=applications.length-admitted-notAdmitted;$("totalApplications").textContent=applications.length.toLocaleString();$("pendingApplications").textContent=pending.toLocaleString();$("admittedApplications").textContent=admitted.toLocaleString();$("notAdmittedApplications").textContent=notAdmitted.toLocaleString();applicationsCache=applications;renderApplications();}
+async function load(){const {data,error}=await db.from("admission_applications").select("application_number,admission_number,first_name,middle_name,surname,class_applied_for,admitted_class,reporting_date,pathway,selected_subjects,phone_number,previous_result_path,status,created_at").order("created_at",{ascending:false});if(error){$("msg").textContent=error.message;return;}const applications=data||[];const admitted=applications.filter(a=>String(a.status||"").trim().toLowerCase()==="admitted").length;const notAdmitted=applications.filter(a=>String(a.status||"").trim().toLowerCase()==="not admitted").length;const pending=applications.length-admitted-notAdmitted;$("totalApplications").textContent=applications.length.toLocaleString();$("pendingApplications").textContent=pending.toLocaleString();$("admittedApplications").textContent=admitted.toLocaleString();$("notAdmittedApplications").textContent=notAdmitted.toLocaleString();applicationsCache=applications;renderApplications();}
 function getFilteredApplications(){
  const term=$("appSearch").value.trim().toLowerCase(),status=$("statusFilter").value,klass=$("classFilter").value;
  return applicationsCache.filter(a=>{
@@ -61,7 +61,7 @@ $("status").addEventListener("change",updateDecisionRequirements);\n
 function exportAdmissionsCSV(){
  const records=getFilteredApplications();
  if(!records.length){$("msg").textContent="There are no admission records to export for the selected filters.";return;}
- const columns=["Application number","Admission number","Applicant name","Phone number","Class applied for","Admitted class","Senior secondary pathway","Selected subjects","Admission status","Previous result uploaded","Application date"];
+ const columns=["Application number","Admission number","Applicant name","Phone number","Class applied for","Admitted class","Reporting date","Senior secondary pathway","Selected subjects","Admission status","Previous result uploaded","Application date"];
  const csvCell=value=>{
   let s=String(value??"");
   if(/^[=+@\\-\\t\\r]/.test(s))s="'"+s;
@@ -69,7 +69,7 @@ function exportAdmissionsCSV(){
  };
  const rows=[columns,...records.map(a=>[
   a.application_number,a.admission_number,[a.first_name,a.middle_name,a.surname].filter(Boolean).join(" "),
-  a.phone_number,a.class_applied_for,a.admitted_class,a.pathway,
+  a.phone_number,a.class_applied_for,a.admitted_class,a.reporting_date,a.pathway,
   Array.isArray(a.selected_subjects)?a.selected_subjects.join("; "):a.selected_subjects,
   a.status||"Admission in Progress",a.previous_result_path?"Yes":"No",
   a.created_at?new Date(a.created_at).toISOString():""
