@@ -140,6 +140,12 @@ button{border-radius:9px;min-height:44px}
 <div class="actions"><button id="saveAcademicSettingsBtn" type="submit">Activate New Term</button></div>
 <div id="academicSettingsMsg" class="notice" role="status">Loading current academic settings…</div>
 </form>
+<div class="section-note" style="margin-top:14px">Previous academic sessions and terms are kept below for reference. Activating a different session or term will archive the settings that were active before the change.</div>
+</section>
+<section class="panel" id="academicHistoryPanel">
+<div class="section-heading"><div><h2>Academic Session History</h2><p class="section-note">A read-only record of previous active sessions and terms.</p></div><button type="button" class="secondary" id="refreshAcademicHistoryBtn">Refresh history</button></div>
+<div class="table-wrap"><table><thead><tr><th>Academic session</th><th>Term</th><th>Opening date</th><th>Closing date</th><th>Archived on</th><th>Record</th></tr></thead><tbody id="academicHistoryRows"><tr><td colspan="6">Loading academic history…</td></tr></tbody></table></div>
+<div id="academicHistoryMsg" class="muted" role="status"></div>
 </section>
 <section class="panel dashboard-overview" id="dashboardOverview" aria-label="School dashboard overview">
 <h2>School at a glance</h2>
@@ -234,10 +240,21 @@ $("academicSettingsForm").addEventListener("submit",async e=>{
   const {error}=await db.from("academic_settings").update(update).eq("id",true);
   if(error)throw error;
   await loadAcademicSettings();
+  await loadAcademicHistory();
   $("academicSettingsMsg").textContent="New academic term activated successfully. School portals will now use "+update.academic_year+" · "+update.term+".";
  }catch(error){$("academicSettingsMsg").textContent=error.message||"Could not update academic settings.";$("academicSettingsMsg").className="notice error";}
  finally{btn.disabled=false;}
 });
+function formatAcademicDate(value){if(!value)return "—";const d=new Date(value+"T00:00:00");return Number.isNaN(d.getTime())?value:d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});}
+async function loadAcademicHistory(){
+ const body=$("academicHistoryRows");body.replaceChildren();
+ const {data,error}=await db.from("academic_settings_history").select("academic_year,term,term_start_date,term_end_date,change_type,changed_at").order("changed_at",{ascending:false}).limit(30);
+ if(error){body.innerHTML='<tr><td colspan="6">Could not load academic history.</td></tr>';$("academicHistoryMsg").textContent=error.message;return;}
+ if(!data?.length){body.innerHTML='<tr><td colspan="6">No previous session changes have been recorded yet.</td></tr>';$("academicHistoryMsg").textContent="";return;}
+ data.forEach(row=>{const tr=document.createElement("tr");const values=[row.academic_year,row.term,formatAcademicDate(row.term_start_date),formatAcademicDate(row.term_end_date),row.changed_at?new Date(row.changed_at).toLocaleString("en-GB"):"—",row.change_type==="initial"?"Starting record":"Previous active settings"];values.forEach(value=>{const td=document.createElement("td");td.textContent=String(value??"—");tr.append(td);});body.append(tr);});
+ $("academicHistoryMsg").textContent="Showing the latest "+data.length+" archived record(s). This history is read-only.";
+}
+$("refreshAcademicHistoryBtn").addEventListener("click",loadAcademicHistory);
 function note(el,msg,type="success"){el.textContent=msg;el.className="notice "+type;}
 async function loadDashboardStats(){
  const msg=$("dashboardStatsMsg");
@@ -368,7 +385,7 @@ function renderStudents(){
 $("search").addEventListener("input",renderStudents);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await startWorkspace();}catch(err){note($("loginMsg"),err.message,"error");}finally{$("loginBtn").disabled=false;}});
 async function startWorkspace(){
- await verifyAdmin();await loadAcademicSettings();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
+ await verifyAdmin();await loadAcademicSettings();await loadAcademicHistory();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
 }
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
