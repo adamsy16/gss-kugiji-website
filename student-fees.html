@@ -22,6 +22,7 @@ button:hover{filter:brightness(.96)}
 
 </style><link rel="stylesheet" href="assets/loading.css">
 <link rel="stylesheet" href="assets/portal-theme.css?v=1">
+  <link rel="stylesheet" href="compact-layout.css?v=20261231-1">
 </head><body><div class="top"><b>GOVERNMENT SECONDARY SCHOOL KUGIJI</b><div>MY FEES & PAYMENT HISTORY</div></div><main><section class="card"><h1>My school fees</h1><p id="studentName" class="muted">Loading student account…</p><div id="msg" class="msg">Loading fee information…</div></section><section class="card"><h2>Fee schedule & balance</h2><div style="overflow:auto"><table><thead><tr><th>Fee</th><th>Session</th><th>Term</th><th>Amount</th><th>Paid</th><th>Balance</th></tr></thead><tbody id="fees"></tbody></table></div></section><section class="card"><h2>My payment history</h2><div style="overflow:auto"><table><thead><tr><th>Receipt</th><th>Fee</th><th>Amount</th><th>Method</th><th>Date</th><th>Receipt</th></tr></thead><tbody id="payments"></tbody></table></div></section><p><a href="student-portal.html">← Back to Student Portal</a></p></main><script>
 let currentStudent=null,activeAcademicSettings=null;const db=supabase.createClient("https://xbdhfrxfylqaxukgjvew.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhiZGhmcnhmeWxxYXh1a2dqdmV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTI0MzQsImV4cCI6MjExMjc2ODQzNH0.G9SSoQO4AX3-nGsHEFheHlNV4eIJ_N3sZP5_8if8__8");const $=id=>document.getElementById(id);const money=n=>"₦"+Number(n||0).toLocaleString("en-NG",{minimumFractionDigits:2});
 function printReceipt(p){
