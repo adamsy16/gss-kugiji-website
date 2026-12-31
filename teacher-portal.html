@@ -135,7 +135,7 @@ button,.button{border-radius:9px;min-height:45px}
 <div class="panel hidden" id="myClassHeadPanel"><div class="section-head"><div><span class="eyebrow">CLASS LEADERSHIP</span><h2>My Class — Student Demography</h2><p class="sub">Confidential student information for the class assigned to you by the school administrator.</p></div></div><div id="classHeadDemography" aria-live="polite"><p class="status">Loading your class records…</p></div></div>
 <div id="staffNoticesPanel" class="panel"><div class="section-head"><div><h2>School Notices</h2><p class="sub">Official school updates and notices addressed to staff.</p></div></div><div id="staffNoticeList" class="notice-list" aria-live="polite"><div class="empty">Loading school notices…</div></div></div>
 <div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
-<div id="studentAttendancePanel" class="panel hidden"><div class="section-head"><div><span class="eyebrow">FORM MASTER DUTIES</span><h2>Student Attendance Management</h2><p class="sub">Only the class(es) officially allocated to you as Form Master are available here.</p></div></div><div class="two"><div><label for="attendanceClass">Allocated class</label><select id="attendanceClass"><option value="">Select your allocated class</option></select></div><div><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div></div><div class="actions"><button id="loadStudentAttendance" type="button">Load class register</button><button id="markAllPresent" class="secondary" type="button">Mark all present</button></div><p id="studentAttendanceMsg" class="status" role="status">Select an allocated class and date to load its attendance register.</p><div class="table-wrap"><table><thead><tr><th>S/N</th><th>Admission No.</th><th>Student name</th><th>Attendance status</th><th>Note (optional)</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="5">No class register loaded.</td></tr></tbody></table></div><div class="actions"><button id="saveStudentAttendance" type="button">Save attendance</button></div></div>
+<div id="studentAttendancePanel" class="panel hidden"><div class="section-head"><div><span class="eyebrow">FORM MASTER DUTIES</span><h2>Student Attendance Management</h2><p class="sub">Traditional weekly school attendance register. Mark each day from Monday to Friday, then calculate the Week Ending summary.</p></div></div><div class="two"><div><label for="attendanceClass">Allocated class</label><select id="attendanceClass"><option value="">Select your allocated class</option></select></div><div><label for="attendanceWeek">School week</label><select id="attendanceWeek"><option value="">Select week</option><option>Week One</option><option>Week Two</option><option>Week Three</option><option>Week Four</option><option>Week Five</option><option>Week Six</option><option>Week Seven</option><option>Week Eight</option><option>Week Nine</option><option>Week Ten</option><option>Week Eleven</option><option>Week Twelve</option></select></div><div><label for="attendanceWeekEnding">Week Ending (Friday date)</label><input id="attendanceWeekEnding" type="date"></div><div><label for="attendanceDay">Day of the week</label><select id="attendanceDay"><option value="">Select day</option><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option><option value="4">Friday</option></select></div></div><div class="actions"><button id="loadStudentAttendance" type="button">Load daily register</button><button id="markAllPresent" class="secondary" type="button">Mark all present</button></div><p id="studentAttendanceMsg" class="status" role="status">Select class, week, Week Ending date and day to load the register.</p><div class="table-wrap"><table><thead><tr><th>S/N</th><th>Admission No.</th><th>Student name</th><th>Attendance status</th><th>Note (optional)</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="5">No class register loaded.</td></tr></tbody></table></div><div class="actions"><button id="saveStudentAttendance" type="button">Save daily attendance</button><button id="calculateWeeklyAttendance" class="secondary" type="button">Calculate weekly summary</button></div><h3 style="margin:22px 0 8px;color:var(--navy);font:800 16px Manrope">Weekly Attendance Summary</h3><p id="weeklyAttendanceMsg" class="status">Select a class and Week Ending date, then calculate the summary after marking Monday to Friday.</p><div class="table-wrap"><table><thead><tr><th>Particulars</th><th>Boys</th><th>Girls</th><th>Total</th></tr></thead><tbody id="weeklyAttendanceSummary"><tr><td>Number on Roll</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Present</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Absent</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Percentage (%)</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div>
 <div class="panel"><div class="section-head"><div><span class="eyebrow">WELCOME</span><h2 id="teacherName">Teacher</h2><p class="sub" id="teacherMeta">Your assigned teaching duties appear below.</p></div><button id="logoutBtn" class="secondary" type="button">Sign out</button></div>
 <div class="tiles"><div class="tile"><small>ASSIGNED CLASSES</small><strong id="classCount">0</strong></div><div class="tile"><small>ASSIGNED SUBJECTS</small><strong id="subjectCount">0</strong></div></div>
 </div>
@@ -291,6 +291,21 @@ $("teacherPassportFile").addEventListener("change",async()=>{
 });
 
 
+function attendanceWeekDates(){
+ const ending=$("attendanceWeekEnding").value;
+ if(!ending)throw new Error("Enter the Week Ending date (Friday).");
+ const endDate=new Date(ending+"T00:00:00Z");
+ if(Number.isNaN(endDate.getTime())||endDate.getUTCDay()!==5)throw new Error("The Week Ending date must be a Friday.");
+ const startDate=new Date(endDate);startDate.setUTCDate(startDate.getUTCDate()-4);
+ const iso=d=>d.toISOString().slice(0,10);
+ return {start:iso(startDate),end:iso(endDate)};
+}
+function selectedAttendanceDate(){
+ const dates=attendanceWeekDates(),day=$("attendanceDay").value;
+ if(day==="")throw new Error("Select Monday, Tuesday, Wednesday, Thursday or Friday.");
+ const date=new Date(dates.start+"T00:00:00Z");date.setUTCDate(date.getUTCDate()+Number(day));
+ return date.toISOString().slice(0,10);
+}
 async function loadFormMasterAttendancePanel(){
  const panel=$("studentAttendancePanel");panel.classList.add("hidden");
  if(!teacher?.id||!user?.id||isAdmin)return;
@@ -300,16 +315,17 @@ async function loadFormMasterAttendancePanel(){
   formMasterClasses=data||[];
   if(!formMasterClasses.length)return;
   $("attendanceClass").innerHTML='<option value="">Select your allocated class</option>'+formMasterClasses.map(x=>{const c=x.classes||{};return '<option value="'+esc(x.class_id)+'">'+esc((c.class_name||"Class")+(c.arm?" "+c.arm:"")+(c.academic_year?" · "+c.academic_year:""))+'</option>';}).join("");
-  $("attendanceDate").value=schoolAttendanceDate();panel.classList.remove("hidden");
+  panel.classList.remove("hidden");
   message("studentAttendanceMsg","You can manage attendance only for classes allocated to you as Form Master.");
  }catch(error){message("studentAttendanceMsg","Could not load your Form Master allocation: "+(error.message||"Please try again."),"error");panel.classList.remove("hidden");}
 }
 async function loadStudentAttendanceRegister(){
- const classId=$("attendanceClass").value,date=$("attendanceDate").value,body=$("studentAttendanceRows");
+ const classId=$("attendanceClass").value,date=selectedAttendanceDate(),body=$("studentAttendanceRows");
  body.innerHTML='<tr><td colspan="5">Loading class register…</td></tr>';
- if(!classId||!date)throw new Error("Select your allocated class and an attendance date.");
+ if(!$("attendanceWeek").value)throw new Error("Select the school week.");
+ if(!classId)throw new Error("Select your allocated class.");
  if(!formMasterClasses.some(x=>String(x.class_id)===String(classId)))throw new Error("You are not allocated as Form Master for this class.");
- const {data:students,error:studentError}=await db.from("students").select("id,admission_number,first_name,middle_name,surname").eq("class_id",classId).eq("status","active").order("surname");
+ const {data:students,error:studentError}=await db.from("students").select("id,admission_number,first_name,middle_name,surname,gender").eq("class_id",classId).eq("status","active").order("surname");
  if(studentError)throw studentError;
  const rows=students||[];let saved={};
  if(rows.length){
@@ -321,11 +337,37 @@ async function loadStudentAttendanceRegister(){
   const opts=["present","absent","late","excused"].map(v=>'<option value="'+v+'" '+(old.status===v?"selected":"")+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>').join("");
   return '<tr data-student="'+esc(s.id)+'"><td>'+(i+1)+'</td><td>'+esc(s.admission_number||"—")+'</td><td>'+esc(name)+'</td><td><select class="attendance-status" aria-label="Attendance status"><option value="">Select status</option>'+opts+'</select></td><td><input class="attendance-note" type="text" maxlength="250" value="'+esc(old.note||"")+'" placeholder="Optional note"></td></tr>';
  }).join("")||'<tr><td colspan="5">No active students are registered in this class.</td></tr>';
- message("studentAttendanceMsg",rows.length+" active student(s) loaded for "+$("attendanceClass").selectedOptions[0].textContent+" on "+date+".");
+ message("studentAttendanceMsg",rows.length+" active student(s) loaded for "+$("attendanceClass").selectedOptions[0].textContent+" · "+$("attendanceWeek").value+" · "+$("attendanceDay").selectedOptions[0].textContent+" ("+date+").");
+}
+async function calculateWeeklyAttendance(){
+ const classId=$("attendanceClass").value,dates=attendanceWeekDates();
+ if(!$("attendanceWeek").value)throw new Error("Select the school week.");
+ if(!classId||!formMasterClasses.some(x=>String(x.class_id)===String(classId)))throw new Error("Select a class allocated to you as Form Master.");
+ const {data:students,error:studentError}=await db.from("students").select("id,gender").eq("class_id",classId).eq("status","active");
+ if(studentError)throw studentError;
+ const roster=students||[],ids=roster.map(s=>s.id);
+ if(!ids.length){$("weeklyAttendanceSummary").innerHTML='<tr><td colspan="4">No active students on roll.</td></tr>';message("weeklyAttendanceMsg","No active students are registered in this class.","error");return;}
+ const {data:records,error:attendanceError}=await db.from("attendance").select("student_id,status,attendance_date").gte("attendance_date",dates.start).lte("attendance_date",dates.end).in("student_id",ids);
+ if(attendanceError)throw attendanceError;
+ const saved=records||[],boys=roster.filter(s=>String(s.gender||"").toLowerCase()==="male"),girls=roster.filter(s=>String(s.gender||"").toLowerCase()==="female");
+ const calc=group=>{
+  const groupIds=new Set(group.map(s=>s.id)),entries=saved.filter(r=>groupIds.has(r.student_id));
+  const present=entries.filter(r=>["present","late"].includes(String(r.status||"").toLowerCase())).length;
+  const absent=entries.filter(r=>["absent","excused"].includes(String(r.status||"").toLowerCase())).length;
+  const complete=entries.length>=group.length*5;
+  const percentage=complete&&group.length?((present/(group.length*5))*100).toFixed(1)+"%":"Pending";
+  return {roll:group.length,present,absent,percentage,complete};
+ };
+ const b=calc(boys),g=calc(girls),t=calc(roster),fmt=(v)=>v===undefined?"—":v;
+ $("weeklyAttendanceSummary").innerHTML='<tr><td>Number on Roll</td><td>'+fmt(b.roll)+'</td><td>'+fmt(g.roll)+'</td><td>'+fmt(t.roll)+'</td></tr><tr><td>Present (Monday–Friday)</td><td>'+b.present+'</td><td>'+g.present+'</td><td>'+t.present+'</td></tr><tr><td>Absent (Monday–Friday)</td><td>'+b.absent+'</td><td>'+g.absent+'</td><td>'+t.absent+'</td></tr><tr><td>Percentage (%)</td><td>'+b.percentage+'</td><td>'+g.percentage+'</td><td>'+t.percentage+'</td></tr>';
+ const complete=t.complete;
+ message("weeklyAttendanceMsg",$("attendanceWeek").value+" · Week Ending "+dates.end+". "+(complete?"All five school days have been recorded. Percentage = present student-days ÷ (number on roll × 5) × 100.":"Weekly percentage will appear when all five days have been recorded for every student. Recorded attendance so far: "+saved.length+" of "+(roster.length*5)+" student-days."));
 }
 $("loadStudentAttendance").addEventListener("click",()=>loadStudentAttendanceRegister().catch(e=>message("studentAttendanceMsg",e.message||"Could not load attendance.","error")));
-$("attendanceClass").addEventListener("change",()=>{$("studentAttendanceRows").innerHTML='<tr><td colspan="5">Click Load class register.</td></tr>';});
-$("attendanceDate").addEventListener("change",()=>{$("studentAttendanceRows").innerHTML='<tr><td colspan="5">Click Load class register.</td></tr>';});
+["attendanceClass","attendanceWeek","attendanceWeekEnding","attendanceDay"].forEach(id=>$(id).addEventListener("change",()=>{
+ $("studentAttendanceRows").innerHTML='<tr><td colspan="5">Select Load daily register to view attendance.</td></tr>';
+ $("weeklyAttendanceSummary").innerHTML='<tr><td>Number on Roll</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Present</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Absent</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Percentage (%)</td><td>—</td><td>—</td><td>—</td></tr>';
+}));
 $("markAllPresent").addEventListener("click",()=>{
  const selects=[...document.querySelectorAll("#studentAttendanceRows .attendance-status")];
  if(!selects.length){message("studentAttendanceMsg","Load a class register first.","error");return;}
@@ -333,8 +375,9 @@ $("markAllPresent").addEventListener("click",()=>{
  message("studentAttendanceMsg","All students are marked Present. Change any student who is absent, late or excused before saving.");
 });
 $("saveStudentAttendance").addEventListener("click",async()=>{
- const btn=$("saveStudentAttendance"),classId=$("attendanceClass").value,date=$("attendanceDate").value;
- if(!classId||!date||!formMasterClasses.some(x=>String(x.class_id)===String(classId))){message("studentAttendanceMsg","Select a valid allocated class and date.","error");return;}
+ const btn=$("saveStudentAttendance"),classId=$("attendanceClass").value;
+ let date;try{date=selectedAttendanceDate();}catch(error){message("studentAttendanceMsg",error.message,"error");return;}
+ if(!$("attendanceWeek").value||!classId||!formMasterClasses.some(x=>String(x.class_id)===String(classId))){message("studentAttendanceMsg","Select a school week and a valid allocated class.","error");return;}
  const trs=[...document.querySelectorAll("#studentAttendanceRows tr[data-student]")];
  if(!trs.length){message("studentAttendanceMsg","Load the class register first.","error");return;}
  if(trs.some(tr=>!tr.querySelector(".attendance-status").value)){message("studentAttendanceMsg","Select a status for every student before saving.","error");return;}
@@ -343,10 +386,12 @@ $("saveStudentAttendance").addEventListener("click",async()=>{
  try{
   const {error}=await db.from("attendance").upsert(records,{onConflict:"student_id,attendance_date"});
   if(error)throw error;
-  message("studentAttendanceMsg","Attendance saved successfully for "+records.length+" student(s).");
+  message("studentAttendanceMsg","Attendance saved successfully for "+records.length+" student(s) on "+$("attendanceDay").selectedOptions[0].textContent+" ("+date+").");
+  await calculateWeeklyAttendance();
  }catch(error){message("studentAttendanceMsg","Attendance was not saved: "+(error.message||"Please try again."),"error");}
  finally{btn.disabled=false;}
 });
+$("calculateWeeklyAttendance").addEventListener("click",()=>calculateWeeklyAttendance().catch(e=>message("weeklyAttendanceMsg",e.message||"Could not calculate weekly summary.","error")));
 
 async function loadMyClassHeadPanel(){
  const panel=$("myClassHeadPanel"),root=$("classHeadDemography");
