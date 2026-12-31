@@ -290,11 +290,7 @@ $("teacherPassportFile").addEventListener("change",async()=>{
  finally{btn.disabled=false;$("teacherPassportFile").value="";}
 });
 
-function schoolAttendanceDate(){
- const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const part=type=>parts.find(x=>x.type===type)?.value||"";
- return part("year")+"-"+part("month")+"-"+part("day");
-}
+
 async function loadFormMasterAttendancePanel(){
  const panel=$("studentAttendancePanel");panel.classList.add("hidden");
  if(!teacher?.id||!user?.id||isAdmin)return;
