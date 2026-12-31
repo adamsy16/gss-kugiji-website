@@ -41,4 +41,5 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBt
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();$("saveBtn").disabled=true;try{await verifyAdmin();const {data:{user}}=await db.auth.getUser();const row={id:true,school_name:$("schoolName").value.trim(),motto:$("motto").value.trim(),school_type:$("schoolType").value.trim(),address:$("address").value.trim(),phone:$("phone").value.trim(),email:$("schoolEmail").value.trim(),principal_name:$("principalName").value.trim(),logo_url:$("logoUrl").value.trim()||null,updated_by:user.id,updated_at:new Date().toISOString()};const {error}=await db.from("school_profile_settings").upsert(row,{onConflict:"id"});if(error)throw error;message("saveMsg","School configuration saved successfully.");}catch(err){message("saveMsg",err.message||"Could not save school details.",true);}finally{$("saveBtn").disabled=false;}});
 $("reloadBtn").addEventListener("click",async()=>{try{await loadSettings();}catch(err){message("saveMsg",err.message,true);}});
 </script>
+  <script src="assets/brand-logo.js?v=20261231"></script>
 </body></html>
