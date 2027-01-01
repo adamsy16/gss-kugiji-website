@@ -45,7 +45,7 @@ button,.button{min-width:112px;transition:background .15s ease,transform .15s ea
 button:not(:disabled):hover,.button:hover{filter:brightness(.96);box-shadow:0 4px 10px rgba(15,43,75,.12);transform:translateY(-1px)}
 button:active,.button:active{transform:translateY(0)}
 .table-wrap{border:1px solid var(--line);border-radius:8px;overscroll-behavior-x:contain;scrollbar-width:thin}
-table{min-width:640px}.weekly-roll{min-width:1120px}.weekly-roll th{text-align:center}.weekly-roll td:first-child,.weekly-roll td:nth-child(2),.weekly-roll td:nth-child(3){white-space:nowrap}.weekly-roll td select{min-width:34px;width:34px;text-align:center;padding:2px;font-weight:800}.ma-marks{display:flex;justify-content:center;align-items:center;gap:5px}.ma-marks label{display:inline-flex;align-items:center;gap:2px;margin:0;font-size:9px;font-weight:800}.ma-marks select{min-width:32px!important;width:32px!important;min-height:29px;padding:1px!important;font-size:13px!important;font-weight:900}
+table{min-width:640px}.weekly-roll{min-width:1120px}.weekly-roll th{text-align:center}.weekly-roll td:first-child,.weekly-roll td:nth-child(2),.weekly-roll td:nth-child(3){white-space:nowrap}.weekly-roll td select{min-width:34px;width:34px;text-align:center;padding:2px;font-weight:800}.ma-marks{display:flex;justify-content:center;align-items:center;gap:5px}.ma-marks label{display:inline-flex;align-items:center;gap:2px;margin:0;font-size:9px;font-weight:800}.ma-marks select{min-width:32px!important;width:32px!important;min-height:29px;padding:1px!important;font-size:13px!important;font-weight:900}.midterm-break-cell{background:#f1f3f5;color:#374151;text-align:center;font-size:10px;font-weight:900;letter-spacing:.3px;min-width:90px}
 th{position:sticky;top:0;z-index:1}
 td{vertical-align:middle}
 td input,td select{font-size:13px}
@@ -324,6 +324,13 @@ function attendanceMarkOptions(status){
 function attendanceDateLabel(iso){
  return new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",timeZone:"UTC"}).format(new Date(iso+"T00:00:00Z"));
 }
+function isMidtermBreakDate(iso,week){
+ const day=new Date(iso+"T00:00:00Z").getUTCDay();
+ return String(week)==="7"&&(day===4||day===5);
+}
+function weeklyPossibleSessions(){
+ return monthlyAttendanceDates.filter(date=>!isMidtermBreakDate(date,$("attendanceWeek").value)).length*2;
+}
 async function loadStudentAttendanceRegister(){
  const classId=$("attendanceClass").value,week=$("attendanceWeek").value,weekEnding=$("attendanceWeekEnding").value,body=$("studentAttendanceRows");
  if(!classId)throw new Error("Select your allocated class.");
@@ -340,13 +347,14 @@ async function loadStudentAttendanceRegister(){
   (attendance||[]).forEach(r=>{saved[r.student_id+"_"+r.attendance_date+"_"+(r.attendance_session||"morning")]=r.status;});
  }
  let top='<tr><th>S/N</th><th>Admission No.</th><th>Student Name</th>';
- monthlyAttendanceDates.forEach(date=>{const day=new Intl.DateTimeFormat("en-GB",{weekday:"short",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));top+='<th>'+day+' '+attendanceDateLabel(date)+'<br>M/A</th>';});
+ monthlyAttendanceDates.forEach(date=>{const dayDate=new Date(date+"T00:00:00Z"),day=new Intl.DateTimeFormat("en-GB",{weekday:"short",timeZone:"UTC"}).format(dayDate);top+='<th>'+day+' '+attendanceDateLabel(date)+'<br>'+(isMidtermBreakDate(date,week)?"MIDTERM BREAK":"M/A")+'</th>';});
  top+='<th>Present /10</th><th>Absent</th><th>%</th></tr>';
  $("monthlyAttendanceHead").innerHTML=top;
  body.innerHTML=monthlyAttendanceRoster.map((student,index)=>{
   const name=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
   let cells="";
   monthlyAttendanceDates.forEach(date=>{
+   if(isMidtermBreakDate(date,week)){cells+='<td class="mark-cell midterm-break-cell"><strong>MIDTERM BREAK</strong></td>';return;}
    const morning=saved[student.id+"_"+date+"_morning"]||"present";
    const afternoon=saved[student.id+"_"+date+"_afternoon"]||"present";
    cells+='<td class="mark-cell"><span class="ma-marks"><label>M <select class="roll-mark" data-date="'+date+'" data-session="morning" aria-label="'+date+' Morning '+esc(name)+'">'+attendanceMarkOptions(morning)+'</select></label><label>A <select class="roll-mark" data-date="'+date+'" data-session="afternoon" aria-label="'+date+' Afternoon '+esc(name)+'">'+attendanceMarkOptions(afternoon)+'</select></label></span></td>';
@@ -362,20 +370,20 @@ async function loadStudentAttendanceRegister(){
  message("studentAttendanceMsg",monthlyAttendanceRoster.length+" student(s) loaded for Week "+week+". Use ✓ for Present and O for Absent in each Morning and Afternoon box, then save.");
 }
 function calculateMonthlyAttendanceSummary(){
- const trs=[...document.querySelectorAll("#studentAttendanceRows tr[data-student]")],summary=[];
+ const trs=[...document.querySelectorAll("#studentAttendanceRows tr[data-student]")],summary=[],possible=weeklyPossibleSessions();
  trs.forEach((tr,index)=>{
-  const marks=[...tr.querySelectorAll(".roll-mark")].map(x=>x.value),present=marks.filter(x=>x==="present").length,absent=marks.filter(x=>x==="absent").length,complete=marks.length===10,pct=complete?(present/10*100).toFixed(0)+"%":"Pending";
+  const marks=[...tr.querySelectorAll(".roll-mark")].map(x=>x.value),present=marks.filter(x=>x==="present").length,absent=marks.filter(x=>x==="absent").length,complete=marks.length===possible,pct=complete?(present/(possible||1)*100).toFixed(0)+"%":"Pending";
   tr.querySelector(".month-present").textContent=complete?present+"/10":"—";
   tr.querySelector(".month-absent").textContent=complete?absent:"—";
   tr.querySelector(".month-percent").textContent=pct;
   const gender=String(tr.dataset.gender||"").toLowerCase();
-  summary.push({index:index+1,name:tr.querySelector(".student-name")?.textContent||"",gender,present,absent,possible:10,complete,pct});
+  summary.push({index:index+1,name:tr.querySelector(".student-name")?.textContent||"",gender,present,absent,possible,complete,pct});
  });
- $("monthlyAttendanceSummary").innerHTML=summary.map(x=>'<tr><td>'+x.index+'</td><td>'+esc(x.name)+'</td><td>'+(/^(male|m|boy|boys)$/.test(x.gender)?"Boy":/^(female|f|girl|girls)$/.test(x.gender)?"Girl":"—")+'</td><td>'+(x.complete?x.present:"—")+'</td><td>'+(x.complete?x.absent:"—")+'</td><td>10</td><td>'+x.pct+'</td></tr>').join("")||'<tr><td colspan="7">No students loaded.</td></tr>';
+ $("monthlyAttendanceSummary").innerHTML=summary.map(x=>'<tr><td>'+x.index+'</td><td>'+esc(x.name)+'</td><td>'+(/^(male|m|boy|boys)$/.test(x.gender)?"Boy":/^(female|f|girl|girls)$/.test(x.gender)?"Girl":"—")+'</td><td>'+(x.complete?x.present:"—")+'</td><td>'+(x.complete?x.absent:"—")+'</td><td>'+possible+'</td><td>'+x.pct+'</td></tr>').join("")||'<tr><td colspan="7">No students loaded.</td></tr>';
  const boys=summary.filter(x=>/^(male|m|boy|boys)$/.test(x.gender)),girls=summary.filter(x=>/^(female|f|girl|girls)$/.test(x.gender));
  const totals=list=>({students:list.length,present:list.reduce((n,x)=>n+x.present,0),complete:list.every(x=>x.complete)});
- const b=totals(boys),g=totals(girls),fmt=x=>x.complete?(x.present/(x.students*10||1)*100).toFixed(1)+"%":"Pending";
- $("monthlyGenderSummary").textContent="Boys: "+b.students+" · Present sessions "+b.present+"/"+(b.students*10)+" · "+fmt(b)+" | Girls: "+g.students+" · Present sessions "+g.present+"/"+(g.students*10)+" · "+fmt(g);
+ const b=totals(boys),g=totals(girls),fmt=x=>x.complete?(x.present/(x.students*possible||1)*100).toFixed(1)+"%":"Pending";
+ $("monthlyGenderSummary").textContent="Boys: "+b.students+" · Present sessions "+b.present+"/"+(b.students*possible)+" · "+fmt(b)+" | Girls: "+g.students+" · Present sessions "+g.present+"/"+(g.students*possible)+" · "+fmt(g);
 }
 $("loadStudentAttendance").addEventListener("click",()=>loadStudentAttendanceRegister().catch(e=>message("studentAttendanceMsg",e.message||"Could not load weekly attendance.","error")));
 ["attendanceClass","attendanceTerm","attendanceWeek","attendanceWeekEnding"].forEach(id=>$(id).addEventListener("change",()=>{
@@ -393,14 +401,15 @@ $("saveStudentAttendance").addEventListener("click",async()=>{
  const btn=$("saveStudentAttendance"),classId=$("attendanceClass").value,trs=[...document.querySelectorAll("#studentAttendanceRows tr[data-student]")];
  if(!classId||!formMasterClasses.some(x=>String(x.class_id)===String(classId))){message("studentAttendanceMsg","Select a valid class allocated to you as Form Master.","error");return;}
  if(!trs.length){message("studentAttendanceMsg","Load the weekly register first.","error");return;}
- if(trs.some(tr=>tr.querySelectorAll(".roll-mark").length!==10)){message("studentAttendanceMsg","Make sure all Morning and Afternoon marks are present for every student.","error");return;}
+ const expected=weeklyPossibleSessions();
+ if(trs.some(tr=>tr.querySelectorAll(".roll-mark").length!==expected)){message("studentAttendanceMsg","Make sure all available Morning and Afternoon marks are present for every student.","error");return;}
  const records=[];trs.forEach(tr=>tr.querySelectorAll(".roll-mark").forEach(sel=>records.push({student_id:tr.dataset.student,attendance_date:sel.dataset.date,attendance_session:sel.dataset.session,status:sel.value,note:null,marked_by:user.id})));
  btn.disabled=true;message("studentAttendanceMsg","Saving weekly attendance securely…");
  try{
   const {error}=await db.from("attendance").upsert(records,{onConflict:"student_id,attendance_date,attendance_session"});
   if(error)throw error;
   calculateMonthlyAttendanceSummary();
-  message("studentAttendanceMsg",$("attendanceTerm").value+" · Week "+$("attendanceWeek").value+" saved: "+trs.length+" students and "+records.length+" Morning/Afternoon marks.");
+  message("studentAttendanceMsg",$("attendanceTerm").value+" · Week "+$("attendanceWeek").value+" saved: "+trs.length+" students and "+records.length+" attendance marks. Thursday and Friday are excluded as Midterm Break in Week 7.");
  }catch(error){message("studentAttendanceMsg","Attendance was not saved: "+(error.message||"Check the attendance database setup."),"error");}
  finally{btn.disabled=false;}
 });
