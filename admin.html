@@ -140,7 +140,7 @@ button{border-radius:9px;min-height:44px}
 <body class="gss-portal"><div class="top"><div class="topin"><div class="top-brand"><img src="assets/gss-kugiji-badge.webp" alt="Government Secondary School Kugiji badge" width="42" height="42"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b></div><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <main>
 <div class="head"><div class="brand"></div><span id="signedBadge" class="tag hidden">ADMINISTRATOR</span></div>
-<section id="adminWelcome" class="admin-welcome" aria-label="Administration dashboard welcome">
+<section id="adminWelcome" class="admin-welcome hidden" aria-label="Administration dashboard welcome">
   <div class="admin-welcome-copy"><span class="admin-eyebrow">GSS KUGIJI · ADMINISTRATION</span><h1>Administration Dashboard</h1><p>Manage students, staff, academics, finance and school operations from one organised workspace.</p></div>
   <div class="admin-quick-actions" aria-label="Quick actions">
     <a class="admin-quick-link primary" href="#studentRegistration"><span aria-hidden="true">＋</span> Register Students</a>
@@ -540,9 +540,9 @@ function renderStudents(){
 $("search").addEventListener("input",renderStudents);
 
 async function startWorkspace(){
- await verifyAdmin();await loadAcademicSettings();await loadAcademicHistory();await loadCalendarEvents();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
+ await verifyAdmin();await loadAcademicSettings();await loadAcademicHistory();await loadCalendarEvents();await loadClasses();setActiveGrade("ALL");await loadStudents();await loadAccountRequests();await loadDashboardStats();$("loginPanel").classList.add("hidden");$("workspace").classList.remove("hidden");$("adminWelcome").classList.remove("hidden");$("signedBadge").classList.remove("hidden");$("adminTools").classList.remove("hidden");
 }
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut({scope:"local"});$("workspace").classList.add("hidden");$("adminWelcome").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("signedBadge").classList.add("hidden");$("adminTools").classList.add("hidden");});
 $("refreshBtn").addEventListener("click",async()=>{try{await loadStudents();}catch(e){$("listMsg").textContent=e.message;}});
 $("resetBtn").addEventListener("click",()=>{$("studentForm").reset();$("studentId").value="";$("nationality").value="Nigerian";updatePathway();$("formMsg").classList.add("hidden");});
 $("studentForm").addEventListener("submit",async e=>{
