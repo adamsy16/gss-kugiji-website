@@ -276,7 +276,7 @@ input{border-radius:9px}
 <section id="profile" class="panel section"><h2>My profile &amp; biodata</h2><div class="passport-box"><div id="passportPreview" class="passport-placeholder">Passport photograph<br>not uploaded</div><div class="passport-actions"><strong style="color:#123b72;font-size:13px">Passport photograph</strong><p>Upload a clear JPG, PNG or WEBP photo. Maximum file size: 2 MB.</p><input id="passportInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button id="passportUploadButton" type="button">Upload passport</button></div><div id="passportMessage" class="notice hidden" role="status"></div></div></div><div id="profileData" class="data-grid"><div class="empty">Loading your profile…</div></div></section>
 <section id="studentQrPanel" class="panel section"><h2>My Student QR Code</h2><p class="sub">Show this QR code to an authorised teacher for attendance check-in. Keep your student admission number private.</p><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div id="studentQrCode" style="width:190px;min-height:190px;display:grid;place-items:center;background:#fff;border:1px solid #e4ebf2;border-radius:10px;padding:12px"><span class="empty">Your QR code will appear here after sign-in.</span></div><div><strong id="studentQrAdmission" style="color:#123b72"></strong><p class="sub">Present the QR code at the school attendance desk or to your class teacher.</p><button id="downloadStudentQr" type="button" class="secondary">Download QR code</button></div></div></section>
 <section id="classes" class="panel section"><h2>My Subjects</h2><div id="classData" class="empty">Loading class information…</div><div id="subjectData" style="margin-top:12px"></div></section>
-<section id="attendance" class="panel section"><h2>My Attendance</h2><p class="sub">Your attendance records entered by your teachers. The summary below covers all records available to your account.</p><div class="tiles"><div class="tile"><small>PRESENT</small><strong id="attendancePresent">0</strong></div><div class="tile"><small>ABSENT</small><strong id="attendanceAbsent">0</strong></div><div class="tile"><small>LATE</small><strong id="attendanceLate">0</strong></div><div class="tile"><small>EXCUSED</small><strong id="attendanceExcused">0</strong></div></div><div id="attendanceRate" class="notice" role="status">Loading your attendance…</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Status</th><th>Teacher's note</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="3">Loading attendance records…</td></tr></tbody></table></div></section>
+<section id="attendance" class="panel section"><h2>My Weekly Attendance</h2><p class="sub">View your school attendance in the traditional weekly register. Each week runs from Monday to Friday, with separate morning and afternoon marks. Week Ending and month are shown for every week.</p><div class="tiles"><div class="tile"><small>PRESENT SESSIONS</small><strong id="attendancePresent">0</strong></div><div class="tile"><small>ABSENT SESSIONS</small><strong id="attendanceAbsent">0</strong></div><div class="tile"><small>LATE SESSIONS</small><strong id="attendanceLate">0</strong></div><div class="tile"><small>EXCUSED SESSIONS</small><strong id="attendanceExcused">0</strong></div></div><div id="attendanceRate" class="notice" role="status">Loading your attendance…</div><div class="table-wrap"><table style="min-width:1120px"><thead><tr><th rowspan="2">Week Ending</th><th rowspan="2">Month</th><th colspan="2">Monday</th><th colspan="2">Tuesday</th><th colspan="2">Wednesday</th><th colspan="2">Thursday</th><th colspan="2">Friday</th><th rowspan="2">Total /10</th><th rowspan="2">Percentage</th></tr><tr><th>AM</th><th>PM</th><th>AM</th><th>PM</th><th>AM</th><th>PM</th><th>AM</th><th>PM</th><th>AM</th><th>PM</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="14">Loading weekly attendance…</td></tr></tbody></table></div><p class="sub" style="margin-top:10px">P = Present · A = Absent · L = Late · E = Excused · — = No mark recorded.</p></section>
 <section id="results" class="panel section"><h2>My Results</h2><div id="resultsData" class="empty">Loading your results…</div></section>
 <section id="reports" class="panel section"><h2>Report Card</h2><p class="sub">Choose a term's published results and print or save the report as PDF.</p><div id="reportData" class="empty">Your available report cards will appear here when results are published.</div><div class="actions no-print"><button id="printReport" class="secondary" type="button">Print / Save report card</button></div></section>
 <section id="schoolFees" class="panel section"><h2>School Fees</h2><p id="studentFeeTerm" class="sub">Loading the current academic session and term…</p><div id="studentFeeSummary" class="empty">Loading the current term fee schedule…</div><div class="notice" style="margin-top:14px">For payment instructions and confirmation, contact the school office. View your full fee schedule and payment history below.</div></section><section id="admission" class="panel section"><h2>Admission Letter</h2><p class="sub">Your official admission letter will appear here after the school uploads and links it to your student account.</p><div id="admissionLetterContent" class="empty">Checking your admission letter…</div></section>
@@ -482,14 +482,41 @@ async function loadStudentNotices(){
  }catch(error){const empty=document.createElement("div");empty.className="empty";empty.textContent="School notices are temporarily unavailable. Please try again later.";root.append(empty);}
 }
 async function loadStudentAttendance(studentId){
-  const body=$("studentAttendanceRows");body.innerHTML='<tr><td colspan="3">Loading attendance records…</td></tr>';
-  const {data,error}=await db.from("attendance").select("attendance_date,status,note").eq("student_id",studentId).order("attendance_date",{ascending:false}).limit(5000);
-  if(error){body.innerHTML='<tr><td colspan="3">Attendance records are temporarily unavailable. Please contact the school.</td></tr>';$("attendanceRate").textContent=error.message;return;}
+  const body=$("studentAttendanceRows");body.innerHTML='<tr><td colspan="14">Loading weekly attendance…</td></tr>';
+  const {data,error}=await db.from("attendance").select("attendance_date,attendance_session,status,note").eq("student_id",studentId).order("attendance_date",{ascending:false}).limit(5000);
+  if(error){body.innerHTML='<tr><td colspan="14">Attendance records are temporarily unavailable. Please contact the school office.</td></tr>';$("attendanceRate").textContent="Your attendance could not be loaded. Please contact the school office.";return;}
   const rows=data||[],count=status=>rows.filter(r=>r.status===status).length;
   $("attendancePresent").textContent=count("present");$("attendanceAbsent").textContent=count("absent");$("attendanceLate").textContent=count("late");$("attendanceExcused").textContent=count("excused");
-  const rate=rows.length?((count("present")+count("late"))/rows.length*100):0;
-  $("attendanceRate").textContent=rows.length?("Attendance rate: "+rate.toFixed(1)+"% · "+rows.length+" recorded school day(s)."):"No attendance records have been entered for you yet.";
-  body.innerHTML=rows.map(r=>'<tr><td>'+escapeHTML(r.attendance_date)+'</td><td style="font-weight:800;text-transform:capitalize">'+escapeHTML(r.status)+'</td><td>'+escapeHTML(r.note||"—")+'</td></tr>').join("")||'<tr><td colspan="3">No attendance records found.</td></tr>';
+  const weeks={};
+  rows.forEach(r=>{
+    if(!r.attendance_date)return;
+    const parts=r.attendance_date.split("-").map(Number),date=new Date(Date.UTC(parts[0],parts[1]-1,parts[2]));
+    if(Number.isNaN(date.getTime()))return;
+    const weekday=date.getUTCDay(),daysToFriday=(5-weekday+7)%7;
+    date.setUTCDate(date.getUTCDate()+daysToFriday);
+    const ending=date.toISOString().slice(0,10);
+    if(!weeks[ending])weeks[ending]={ending,marks:{}};
+    const dayIndex=(weekday+6)%7;
+    if(dayIndex<5){
+      const session=r.attendance_session==="afternoon"?"afternoon":"morning";
+      weeks[ending].marks[dayIndex+"_"+session]=r.status;
+    }
+  });
+  const weekList=Object.values(weeks).sort((a,b)=>b.ending.localeCompare(a.ending));
+  const monthName=date=>new Date(date+"T00:00:00Z").toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"});
+  const markLabel=status=>status?({present:"P",absent:"A",late:"L",excused:"E"}[status]||String(status).slice(0,1).toUpperCase()):"—";
+  body.innerHTML=weekList.map(week=>{
+    const marks=[];let present=0,recorded=0;
+    for(let day=0;day<5;day++)for(const session of ["morning","afternoon"]){
+      const status=week.marks[day+"_"+session];if(status){recorded++;if(status==="present"||status==="late")present++;}
+      marks.push("<td style='text-align:center;font-weight:800'>"+markLabel(status)+"</td>");
+    }
+    const percentage=(present/10*100).toFixed(0)+"%";
+    const endingLabel=new Date(week.ending+"T00:00:00Z").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
+    return "<tr><td>"+endingLabel+"</td><td>"+monthName(week.ending)+"</td>"+marks.join("")+"<td style='text-align:center;font-weight:800'>"+present+"/10</td><td style='text-align:center;font-weight:800'>"+(recorded===10?percentage:percentage+"*")+"</td></tr>";
+  }).join("")||'<tr><td colspan="14">No attendance records have been entered for you yet.</td></tr>';
+  const totalPresent=count("present")+count("late"),overall=rows.length?(totalPresent/rows.length*100).toFixed(1):"0.0";
+  $("attendanceRate").textContent=rows.length?("You have "+weekList.length+" weekly register(s). Recorded attendance: "+totalPresent+" present/late session(s) out of "+rows.length+" marked session(s). Overall recorded rate: "+overall+"%. *Weekly percentages are provisional until all 10 marks are entered."):"No attendance records have been entered for you yet. Your weekly register will appear here after your teacher records attendance.";
 }
 
 
