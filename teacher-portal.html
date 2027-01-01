@@ -139,10 +139,10 @@ button,.button{border-radius:9px;min-height:45px}
 
 <div id="staffAttendancePanel" class="panel"><div class="section-head"><div><h2>My staff attendance</h2><p class="sub">Check in once each school day. Your principal will verify your attendance.</p></div></div><p id="staffAttendanceState" class="status" role="status">Checking today's attendance…</p><div class="actions"><button id="staffCheckInBtn" type="button">Check in for today</button></div></div>
 <div id="studentAttendancePanel" class="panel hidden monthly-register-panel">
- <div class="section-head"><div><span class="eyebrow">FORM MASTER DUTIES</span><h2>Weekly Student Attendance Register</h2><p class="sub">Mark attendance each school day from Monday to Friday. Keep updating the same weekly register, then save once at Week Ending (Friday). ✓ = Present · O = Absent. Morning (M) and Afternoon (A) are recorded separately.</p></div></div>
- <div class="two"><div><label for="attendanceClass">Allocated class</label><select id="attendanceClass"><option value="">Select your allocated class</option></select></div><div><label for="attendanceTerm">School term</label><select id="attendanceTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label for="attendanceWeek">School week</label><select id="attendanceWeek"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option><option value="9">Week 9</option><option value="10">Week 10</option><option value="11">Week 11</option><option value="12">Week 12</option><option value="13">Week 13</option></select></div><div><label for="attendanceWeekEnding">Week Ending (Friday)</label><input id="attendanceWeekEnding" type="date"></div></div>
- <div class="actions"><button id="loadStudentAttendance" type="button">Load weekly register</button><button id="markAllPresent" class="secondary" type="button">Mark all present</button><button id="saveStudentAttendance" type="button">Save Week Ending Attendance</button><button id="printStudentAttendance" class="secondary" type="button">Print register</button></div>
- <p id="studentAttendanceMsg" class="status" role="status">Select your allocated class, term, week and Week Ending date.</p>
+ <div class="section-head"><div><span class="eyebrow">FORM MASTER DUTIES</span><h2>Weekly Student Attendance Register</h2><p class="sub">Enter the register every school day. Select today’s date, mark Morning (M) and Afternoon (A), then save that day’s attendance. Return each school day to mark the next date. The weekly summary updates automatically. ✓ = Present · O = Absent.</p></div></div>
+ <div class="two"><div><label for="attendanceClass">Allocated class</label><select id="attendanceClass"><option value="">Select your allocated class</option></select></div><div><label for="attendanceTerm">School term</label><select id="attendanceTerm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div><div><label for="attendanceWeek">School week</label><select id="attendanceWeek"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option><option value="6">Week 6</option><option value="7">Week 7</option><option value="8">Week 8</option><option value="9">Week 9</option><option value="10">Week 10</option><option value="11">Week 11</option><option value="12">Week 12</option><option value="13">Week 13</option></select></div><div><label for="attendanceWeekEnding">Week Ending (Friday)</label><input id="attendanceWeekEnding" type="date"></div><div><label for="attendanceDailyDate">Attendance date (today)</label><input id="attendanceDailyDate" type="date"></div></div>
+ <div class="actions"><button id="loadStudentAttendance" type="button">Load weekly register</button><button id="markAllPresent" class="secondary" type="button">Mark selected day present</button><button id="saveStudentAttendance" type="button">Save Daily Attendance</button><button id="printStudentAttendance" class="secondary" type="button">Print register</button></div>
+ <p id="studentAttendanceMsg" class="status" role="status">Select your allocated class, term, week and Week Ending date, then choose the attendance date.</p>
  <div class="register-print-heading"><h2>GOVERNMENT SECONDARY SCHOOL KUGIJI</h2><p>STUDENT ATTENDANCE REGISTER · <span id="registerTermLabel">FIRST TERM</span> · <span id="registerWeekLabel">WEEK —</span></p><p>Week Ending: <span id="registerWeekEndingLabel">—</span> · Class: <span id="registerClassLabel">—</span></p></div>
  <div class="table-wrap monthly-register-wrap"><table class="monthly-roll"><thead id="monthlyAttendanceHead"><tr><th>S/N</th><th>Admission No.</th><th>Student Name</th><th>Load a week to display the register</th></tr></thead><tbody id="studentAttendanceRows"><tr><td colspan="16">No weekly register loaded.</td></tr></tbody><tfoot id="monthlyAttendanceFoot"></tfoot></table></div>
  <h3 class="register-summary-title">Weekly Attendance Summary</h3><div class="table-wrap"><table class="monthly-summary"><thead><tr><th>S/N</th><th>Student Name</th><th>Gender</th><th>Present</th><th>Absent</th><th>Possible Sessions</th><th>Attendance %</th></tr></thead><tbody id="monthlyAttendanceSummary"><tr><td colspan="7">Load a weekly register to calculate totals.</td></tr></tbody></table></div>
@@ -313,11 +313,20 @@ function isMidtermBreakDate(iso,week){
 function weeklyPossibleSessions(){
  return monthlyAttendanceDates.filter(date=>!isMidtermBreakDate(date,$("attendanceWeek").value)).length*2;
 }
+function updateDailyAttendanceControls(){
+ const selected=$("attendanceDailyDate").value;
+ document.querySelectorAll("#studentAttendanceRows .roll-mark").forEach(sel=>{sel.disabled=sel.dataset.date!==selected;});
+ const day=monthlyAttendanceDates.findIndex(date=>date===selected);
+ $("saveStudentAttendance").disabled=day<0||monthlyAttendanceDates.length===0;
+}
 async function loadStudentAttendanceRegister(){
  const classId=$("attendanceClass").value,week=$("attendanceWeek").value,weekEnding=$("attendanceWeekEnding").value,body=$("studentAttendanceRows");
  if(!classId)throw new Error("Select your allocated class.");
  if(!formMasterClasses.some(x=>String(x.class_id)===String(classId)))throw new Error("You are not allocated as Form Master for this class.");
  monthlyAttendanceDates=weeklyAttendanceDates(weekEnding);monthlyAttendanceWeeks=[monthlyAttendanceDates];
+ const today=new Date().toISOString().slice(0,10);
+ $("attendanceDailyDate").min=monthlyAttendanceDates[0];$("attendanceDailyDate").max=monthlyAttendanceDates[4];
+ $("attendanceDailyDate").value=monthlyAttendanceDates.includes(today)?today:monthlyAttendanceDates[0];
  body.innerHTML='<tr><td colspan="11">Loading weekly register…</td></tr>';
  const {data:students,error:studentError}=await db.from("students").select("id,admission_number,first_name,middle_name,surname,gender").eq("class_id",classId).eq("status","active").order("surname");
  if(studentError)throw studentError;
@@ -348,8 +357,8 @@ async function loadStudentAttendanceRegister(){
  $("registerWeekLabel").textContent="WEEK "+week;
  $("registerWeekEndingLabel").textContent=attendanceDateLabel(weekEnding);
  $("registerClassLabel").textContent=formMasterClasses.find(x=>String(x.class_id)===String(classId))?.class_name||"";
- calculateMonthlyAttendanceSummary();
- message("studentAttendanceMsg",monthlyAttendanceRoster.length+" student(s) loaded for Week "+week+". Mark each day as it happens; on Friday, confirm the Week Ending date and save the whole week.");
+ calculateMonthlyAttendanceSummary();updateDailyAttendanceControls();
+ message("studentAttendanceMsg",monthlyAttendanceRoster.length+" student(s) loaded. Select each school date, mark its Morning and Afternoon attendance, and save that day. Previously saved dates will remain recorded.");
 }
 function calculateMonthlyAttendanceSummary(){
  const trs=[...document.querySelectorAll("#studentAttendanceRows tr[data-student]")],summary=[],possible=weeklyPossibleSessions();
@@ -368,6 +377,10 @@ function calculateMonthlyAttendanceSummary(){
  $("monthlyGenderSummary").textContent="Boys: "+b.students+" · Present sessions "+b.present+"/"+(b.students*possible)+" · "+fmt(b)+" | Girls: "+g.students+" · Present sessions "+g.present+"/"+(g.students*possible)+" · "+fmt(g);
 }
 $("loadStudentAttendance").addEventListener("click",()=>loadStudentAttendanceRegister().catch(e=>message("studentAttendanceMsg",e.message||"Could not load weekly attendance.","error")));
+$("attendanceDailyDate").addEventListener("change",()=>{
+ if(!monthlyAttendanceDates.includes($("attendanceDailyDate").value)){message("studentAttendanceMsg","Choose a date within the selected school week.","error");updateDailyAttendanceControls();return;}
+ updateDailyAttendanceControls();message("studentAttendanceMsg","You are marking "+attendanceDateLabel($("attendanceDailyDate").value)+". Only this date can be edited and saved.");
+});
 ["attendanceClass","attendanceTerm","attendanceWeek","attendanceWeekEnding"].forEach(id=>$(id).addEventListener("change",()=>{
  $("studentAttendanceRows").innerHTML='<tr><td colspan="11">Select Load weekly register to view attendance.</td></tr>';
  $("monthlyAttendanceSummary").innerHTML='<tr><td colspan="7">Load the weekly register to view totals.</td></tr>';
@@ -375,23 +388,26 @@ $("loadStudentAttendance").addEventListener("click",()=>loadStudentAttendanceReg
 $("markAllPresent").addEventListener("click",()=>{
  const selects=[...document.querySelectorAll("#studentAttendanceRows .roll-mark")];
  if(!selects.length){message("studentAttendanceMsg","Load a weekly class register first.","error");return;}
- selects.forEach(x=>x.value="present");calculateMonthlyAttendanceSummary();
- message("studentAttendanceMsg","All Morning and Afternoon boxes are marked ✓ (Present). Change any absent session to O before saving.");
+ const selected=$("attendanceDailyDate").value,daily=selects.filter(x=>x.dataset.date===selected);
+ if(!daily.length){message("studentAttendanceMsg","Select a date within the loaded week first.","error");return;}
+ daily.forEach(x=>x.value="present");calculateMonthlyAttendanceSummary();
+ message("studentAttendanceMsg","All Morning and Afternoon marks for "+attendanceDateLabel(selected)+" are set to ✓ (Present). Change any absent session to O, then save this day.");
 });
 $("studentAttendanceRows").addEventListener("change",e=>{if(e.target.matches(".roll-mark"))calculateMonthlyAttendanceSummary();});
 $("saveStudentAttendance").addEventListener("click",async()=>{
  const btn=$("saveStudentAttendance"),classId=$("attendanceClass").value,trs=[...document.querySelectorAll("#studentAttendanceRows tr[data-student]")];
  if(!classId||!formMasterClasses.some(x=>String(x.class_id)===String(classId))){message("studentAttendanceMsg","Select a valid class allocated to you as Form Master.","error");return;}
  if(!trs.length){message("studentAttendanceMsg","Load the weekly register first.","error");return;}
- const expected=weeklyPossibleSessions();
- if(trs.some(tr=>tr.querySelectorAll(".roll-mark").length!==expected)){message("studentAttendanceMsg","Make sure all available Morning and Afternoon marks are present for every student.","error");return;}
- const records=[];trs.forEach(tr=>tr.querySelectorAll(".roll-mark").forEach(sel=>records.push({student_id:tr.dataset.student,attendance_date:sel.dataset.date,attendance_session:sel.dataset.session,status:sel.value,note:null,marked_by:user.id})));
- btn.disabled=true;message("studentAttendanceMsg","Saving weekly attendance securely…");
+ const selectedDate=$("attendanceDailyDate").value;
+ if(!monthlyAttendanceDates.includes(selectedDate)||isMidtermBreakDate(selectedDate,$("attendanceWeek").value)){message("studentAttendanceMsg","Select a valid school day in the loaded week.","error");return;}
+ const records=[];trs.forEach(tr=>tr.querySelectorAll(".roll-mark").forEach(sel=>{if(sel.dataset.date===selectedDate)records.push({student_id:tr.dataset.student,attendance_date:sel.dataset.date,attendance_session:sel.dataset.session,status:sel.value,note:null,marked_by:user.id});}));
+ if(records.length!==trs.length*2){message("studentAttendanceMsg","Make sure every student has both Morning and Afternoon marks for this date.","error");return;}
+ btn.disabled=true;message("studentAttendanceMsg","Saving daily attendance securely…");
  try{
   const {error}=await db.from("attendance").upsert(records,{onConflict:"student_id,attendance_date,attendance_session"});
   if(error)throw error;
   calculateMonthlyAttendanceSummary();
-  message("studentAttendanceMsg",$("attendanceTerm").value+" · Week "+$("attendanceWeek").value+" saved successfully for Week Ending "+attendanceDateLabel($("attendanceWeekEnding").value)+": "+trs.length+" students and "+records.length+" attendance marks. You can load this week again to review the saved marks.");
+  message("studentAttendanceMsg",$("attendanceTerm").value+" · Week "+$("attendanceWeek").value+" attendance saved for "+attendanceDateLabel(selectedDate)+": "+trs.length+" students and "+records.length+" Morning/Afternoon marks. Return tomorrow, select the next date and save again. Previously saved days are preserved.");
  }catch(error){message("studentAttendanceMsg","Attendance was not saved: "+(error.message||"Check the attendance database setup."),"error");}
  finally{btn.disabled=false;}
 });
