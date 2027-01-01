@@ -125,7 +125,14 @@ button{border-radius:9px;min-height:44px}
 
 @media(max-width:760px){.admin-category-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.admin-category-cards{gap:8px}}
-.topin{align-items:center}.top-brand{display:flex;align-items:center;gap:10px;min-width:0}.top-brand img{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px;padding:2px}.top-brand b{font-size:11px;letter-spacing:.04em}.topin>span{margin-left:auto;text-align:right}@media(max-width:480px){.top-brand{gap:8px}.top-brand img{flex-basis:36px;width:36px;height:36px}.top-brand b{font-size:10px}.topin>span{margin-left:0;text-align:left}}</style>
+.topin{align-items:center}.top-brand{display:flex;align-items:center;gap:10px;min-width:0}.top-brand img{display:block;flex:0 0 42px;width:42px;height:42px;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:7px;padding:2px}.top-brand b{font-size:11px;letter-spacing:.04em}.topin>span{margin-left:auto;text-align:right}@media(max-width:480px){.top-brand{gap:8px}.top-brand img{flex-basis:36px;width:36px;height:36px}.top-brand b{font-size:10px}.topin>span{margin-left:0;text-align:left}}
+/* Clear dashboard welcome area and direct administrative actions */
+.admin-welcome{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 16px;padding:22px 24px;border:1px solid #dce7f0;border-left:5px solid var(--green);border-radius:14px;background:linear-gradient(115deg,#fff 0%,#f4f9fd 72%,#edf7f0 100%);box-shadow:0 8px 24px rgba(25,57,92,.045)}
+.admin-welcome-copy{min-width:0}.admin-eyebrow{display:block;margin-bottom:7px;color:var(--green);font-size:9px;font-weight:800;letter-spacing:.13em}.admin-welcome h1{margin:0 0 6px;color:var(--navy);font:800 24px Manrope,Arial,sans-serif}.admin-welcome p{margin:0;color:var(--muted);font-size:12px;line-height:1.6;max-width:560px}
+.admin-quick-actions{display:flex;flex-wrap:wrap;gap:9px;flex:0 0 auto}.admin-quick-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 14px;border:1px solid #d8e3ec;border-radius:9px;background:#fff;color:var(--navy);font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}.admin-quick-link span{font-size:16px;color:var(--green)}.admin-quick-link.primary{background:var(--navy);border-color:var(--navy);color:#fff}.admin-quick-link.primary span{color:#fff}.admin-quick-link:hover{box-shadow:0 4px 12px #123b7218;transform:translateY(-1px)}
+@media(max-width:760px){.admin-welcome{align-items:flex-start;flex-direction:column;padding:19px;gap:14px}.admin-quick-actions{width:100%}.admin-quick-link{flex:1 1 190px}}
+@media(max-width:420px){.admin-welcome{padding:16px}.admin-welcome h1{font-size:20px}.admin-quick-actions{display:grid;grid-template-columns:1fr}.admin-quick-link{width:100%;white-space:normal}}
+</style>
 <link rel="stylesheet" href="assets/portal-theme.css?v=20261231">
   <link rel="stylesheet" href="compact-layout.css?v=20261231-1">
   <link rel="stylesheet" href="compact-layout.css">
@@ -133,6 +140,13 @@ button{border-radius:9px;min-height:44px}
 <body class="gss-portal"><div class="top"><div class="topin"><div class="top-brand"><img src="assets/gss-kugiji-badge.webp" alt="Government Secondary School Kugiji badge" width="42" height="42"><b>GSS KUGIJI · SCHOOL MANAGEMENT</b></div><span>Kugiji, Kaiama LGA, Kwara State · Self Help Is The Best</span></div></div>
 <main>
 <div class="head"><div class="brand"></div><span id="signedBadge" class="tag hidden">ADMINISTRATOR</span></div>
+<section id="adminWelcome" class="admin-welcome" aria-label="Administration dashboard welcome">
+  <div class="admin-welcome-copy"><span class="admin-eyebrow">GSS KUGIJI · ADMINISTRATION</span><h1>Administration Dashboard</h1><p>Manage students, staff, academics, finance and school operations from one organised workspace.</p></div>
+  <div class="admin-quick-actions" aria-label="Quick actions">
+    <a class="admin-quick-link primary" href="#studentRegistration"><span aria-hidden="true">＋</span> Register Students</a>
+    <a class="admin-quick-link" href="teacher-management.html"><span aria-hidden="true">♧</span> Teacher Management</a>
+  </div>
+</section>
 <section id="loginPanel" class="panel" style="max-width:520px;margin:35px auto"><h1>Administrator sign in</h1><p class="muted">Sign in with the administrator email and password you created in Supabase Authentication.</p>
 <form id="loginForm" autocomplete="off"><div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="off" required></div><div class="field" style="margin-top:12px"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="new-password" required></div><div class="actions"><button id="loginBtn">Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
 <div id="workspace" class="hidden">
@@ -158,11 +172,11 @@ button{border-radius:9px;min-height:44px}
 <a class="admin-card" href="results-admin.html"><span class="admin-card-icon" aria-hidden="true">▥</span><span class="admin-card-copy"><strong>Examinations &amp; Report Cards</strong><small>Manage student results and report cards</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 </div></details><details class="admin-category"><summary>Student Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
 <a class="admin-card" href="admission-admin.html"><span class="admin-card-icon" aria-hidden="true">⇥</span><span class="admin-card-copy"><strong>Admissions</strong><small>Review applications and admission decisions</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
-<a class="admin-card" href="#studentRegistration"><span class="admin-card-icon" aria-hidden="true">＋</span><span class="admin-card-copy"><strong>Student Enrolment</strong><small>Register learners and assign classes</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="#studentRegistration"><span class="admin-card-icon" aria-hidden="true">＋</span><span class="admin-card-copy"><strong>Register Students</strong><small>Add learners, create admission records and assign classes</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#registeredStudents"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>Student Register</strong><small>Search and manage registered student records</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#accountRequestsPanel"><span class="admin-card-icon" aria-hidden="true">◷</span><span class="admin-card-copy"><strong>Student Account Requests</strong><small>Review student portal account requests</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 </div></details><details class="admin-category"><summary>Staff Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
-<a class="admin-card" href="teacher-management.html"><span class="admin-card-icon" aria-hidden="true">♧</span><span class="admin-card-copy"><strong>Teacher &amp; Staff Accounts</strong><small>Manage teacher accounts, class and subject assignments</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="teacher-management.html"><span class="admin-card-icon" aria-hidden="true">♧</span><span class="admin-card-copy"><strong>Teacher Management</strong><small>Register teachers and manage Form Master, class and subject assignments</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="principal-portal.html"><span class="admin-card-icon" aria-hidden="true">♙</span><span class="admin-card-copy"><strong>Principal's Office</strong><small>School oversight and management reports</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 </div></details><details class="admin-category"><summary>Finance Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
 <a class="admin-card" href="fees-admin.html"><span class="admin-card-icon" aria-hidden="true">₦</span><span class="admin-card-copy"><strong>School Fees &amp; PTA Accounts</strong><small>Manage school fees, PTA levies, receipts and balances</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
