@@ -436,32 +436,36 @@ function printTermReport(student,className,period,rows,positionText) {
   const fullName=[student.first_name,student.middle_name,student.surname].filter(Boolean).join(" ");
   const parts=period.split(" | ");
   const total=rows.reduce((n,r)=>n+(Number(r.ca_score)||0)+(Number(r.exam_score)||0),0);
-  const body=rows.map(r=>"<tr><td>"+escapeHTML(r.subject)+"</td><td>"+(Number(r.ca_score)||0).toFixed(1)+"</td><td>"+(Number(r.exam_score)||0).toFixed(1)+"</td><td>"+((Number(r.ca_score)||0)+(Number(r.exam_score)||0)).toFixed(1)+"</td><td>"+escapeHTML(r.teacher_comment||"-")+"</td></tr>").join("");
+  const gradeFor=score=>score>=75?["A","Excellent"]:score>=60?["B","Very Good"]:score>=50?["C","Good"]:score>=45?["D","Fair"]:score>=40?["E","Pass"]:["F","Fail"];
+  const body=rows.map(r=>{
+    const ca=Number(r.ca_score)||0,exam=Number(r.exam_score)||0,sum=ca+exam,grade=gradeFor(sum);
+    return "<tr><td>"+escapeHTML(r.subject)+"</td><td>"+ca.toFixed(1)+"</td><td>"+exam.toFixed(1)+"</td><td class='score'>"+sum.toFixed(1)+"</td><td class='grade'>"+grade[0]+"</td><td>"+grade[1]+"</td><td>"+escapeHTML(r.teacher_comment||"-")+"</td></tr>";
+  }).join("");
+  const badgeUrl=new URL("assets/gss-kugiji-badge.webp",window.location.href).href;
+  const average=rows.length?total/rows.length:0,overall=gradeFor(average);
   const html=[
-    "<!doctype html><html><head><meta charset='utf-8'><title>GSS Kugiji Report Card</title>",
-    "<style>body{font:14px Arial;color:#172b43;padding:25px}h1,h2{text-align:center;color:#123b72}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #bbb;padding:9px;text-align:left}th{background:#edf3f8}.summary{font-weight:bold;margin-top:18px}</style>",
-    "</head><body><h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1><h2>STUDENT REPORT CARD</h2>",
-    "<p style='text-align:center'>Kugiji, Kaiama LGA, Kwara State - Self Help Is The Best</p>",
-    "<div class='meta'><div><b>Student:</b> ",escapeHTML(fullName),"</div>",
-    "<div><b>Student ID:</b> ",escapeHTML(student.student_id),"</div>",
-    "<div><b>Admission No.:</b> ",escapeHTML(student.admission_number),"</div>",
-    "<div><b>Class:</b> ",escapeHTML(className),"</div>",
-    "<div><b>Academic year:</b> ",escapeHTML(parts[0]||""),"</div>",
-    "<div><b>Term:</b> ",escapeHTML(parts[1]||""),"</div>",
-    "<div><b>Class position:</b> ",escapeHTML(positionText||"Not available"),"</div></div>",
-    "<table><thead><tr><th>Subject</th><th>CA / 40</th><th>Exam / 60</th><th>Total / 100</th><th>Teacher comment</th></tr></thead><tbody>",
+    "<!doctype html><html><head><meta charset='utf-8'><title>GSS Kugiji - Student Report Card</title>",
+    "<style>@page{size:A4 portrait;margin:13mm}*{box-sizing:border-box}body{font:11px Arial,sans-serif;color:#172b43;margin:0;background:#fff}.sheet{border:2px solid #123b72;padding:15px 17px;min-height:265mm;position:relative}.school-head{display:flex;align-items:center;justify-content:center;gap:16px;border-bottom:4px double #17834b;padding:4px 0 13px}.crest{width:82px;height:82px;object-fit:contain}.school-name{text-align:center}.school-name h1{font-size:19px;line-height:1.25;margin:0;color:#123b72;letter-spacing:.3px}.school-name p{margin:5px 0 0;color:#17834b;font-weight:bold;font-size:11px}.school-name small{display:block;margin-top:4px;color:#52657a;font-size:10px}.report-title{text-align:center;margin:13px 0 10px}.report-title span{display:inline-block;background:#123b72;color:white;padding:7px 28px;font-size:14px;font-weight:bold;letter-spacing:1.2px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border:1px solid #cbd5df;padding:10px 12px;margin:12px 0}.meta div{padding:5px 0;border-bottom:1px dotted #d6dee7}.meta b{color:#123b72}.photo{float:right;width:72px;height:82px;object-fit:cover;border:1px solid #b8c4d0;margin-left:10px}table{width:100%;border-collapse:collapse;margin-top:13px;font-size:9.5px}th,td{border:1px solid #aebdca;padding:7px 5px;text-align:left}th{background:#eaf1f8;color:#123b72;font-weight:bold}td.score,td.grade{text-align:center;font-weight:bold}.grade{text-align:center}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:13px}.stat{border:1px solid #cbd5df;padding:9px 6px;text-align:center}.stat b{display:block;color:#123b72;font-size:15px;margin-top:4px}.stat small{color:#64758a;font-size:9px;text-transform:uppercase;letter-spacing:.4px}.overall{margin-top:10px;padding:9px 11px;background:#f1f6fa;border-left:4px solid #17834b}.remarks{margin-top:12px;font-size:9px;color:#52657a}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:48px}.sign{text-align:center;border-top:1px solid #536579;padding-top:6px;font-weight:bold}.footer{position:absolute;bottom:12px;left:17px;right:17px;border-top:1px solid #d3dce5;padding-top:7px;text-align:center;color:#718196;font-size:8px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.sheet{min-height:265mm}}</style>",
+    "</head><body><main class='sheet'><header class='school-head'><img class='crest' src='",badgeUrl,"' alt='GSS Kugiji school badge'><div class='school-name'><h1>GOVERNMENT SECONDARY SCHOOL KUGIJI</h1><p>SELF HELP IS THE BEST</p><small>Kugiji, Kaiama LGA, Kwara State, Nigeria</small></div></header>",
+    "<div class='report-title'><span>STUDENT ACADEMIC REPORT CARD</span></div>",
+    "<section class='meta'><div><b>Student Name:</b> ",escapeHTML(fullName),"</div><div><b>Student ID:</b> ",escapeHTML(student.student_id||"-"),"</div>",
+    "<div><b>Admission Number:</b> ",escapeHTML(student.admission_number||"-"),"</div><div><b>Class:</b> ",escapeHTML(className||"-"),"</div>",
+    "<div><b>Academic Year:</b> ",escapeHTML(parts[0]||"-"),"</div><div><b>Term:</b> ",escapeHTML(parts[1]||"-"),"</div>",
+    "<div><b>Class Position:</b> ",escapeHTML(positionText||"Not available"),"</div><div><b>Subjects Offered:</b> ",String(rows.length),"</div></section>",
+    "<table><thead><tr><th>Subject</th><th>CA<br>/ 40</th><th>Exam<br>/ 60</th><th>Total<br>/ 100</th><th>Grade</th><th>Remark</th><th>Teacher's Comment</th></tr></thead><tbody>",
     body,"</tbody></table>",
-    "<p class='summary'>Subjects: ",String(rows.length)," - Total score: ",total.toFixed(1),
-    " - Average: ",(rows.length?total/rows.length:0).toFixed(1),"% · Class position: ",escapeHTML(positionText||"Not available"),"</p>",
-    "<p style='margin-top:45px'>Class Teacher: ____________________ &nbsp;&nbsp; Principal: ____________________</p>",
-    "<\/body><\/html>"
+    "<section class='summary'><div class='stat'><small>Total Score</small><b>",total.toFixed(1),"</b></div><div class='stat'><small>Average</small><b>",average.toFixed(1),"%</b></div><div class='stat'><small>Overall Grade</small><b>",overall[0],"</b></div><div class='stat'><small>Class Position</small><b>",escapeHTML(positionText||"-"),"</b></div></section>",
+    "<div class='overall'><b>Overall Remark:</b> ",overall[1],"</div>",
+    "<p class='remarks'><b>Grading scale:</b> A: 75–100 Excellent · B: 60–74 Very Good · C: 50–59 Good · D: 45–49 Fair · E: 40–44 Pass · F: 0–39 Fail</p>",
+    "<section class='signatures'><div class='sign'>Class Teacher's Signature</div><div class='sign'>Principal's Signature / School Stamp</div></section>",
+    "<footer class='footer'>GOVERNMENT SECONDARY SCHOOL KUGIJI · OFFICIAL STUDENT ACADEMIC RECORD</footer></main></body></html>"
   ].join("");
   const popup=window.open("","_blank");
   if(!popup){alert("Please allow pop-ups to print or save your report card.");return;}
   popup.document.open();
   popup.document.write(html);
   popup.document.close();
-  setTimeout(()=>{popup.focus();popup.print();},300);
+  setTimeout(()=>{popup.focus();popup.print();},700);
 }
 async function loadStudentNotices(){
  const root=$("studentNoticeList");root.replaceChildren();
