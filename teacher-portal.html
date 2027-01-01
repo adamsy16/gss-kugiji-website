@@ -414,6 +414,45 @@ async function loadMyClassHeadPanel(){
  }
 }
 
+
+async function loadFormMasterAttendancePanel(){
+ const panel=$("studentAttendancePanel"),select=$("attendanceClass");
+ formMasterClasses=[];
+ if(!teacher?.id||!user?.id||isAdmin){panel.classList.add("hidden");return;}
+ panel.classList.remove("hidden");
+ select.innerHTML='<option value="">Loading your allocated classes…</option>';
+ ["loadStudentAttendance","markAllPresent","saveStudentAttendance","calculateWeeklyAttendance"].forEach(id=>$(id).disabled=true);
+ try{
+  const {data:rows,error}=await db.from("class_teacher_assignments")
+   .select("class_id,classes(class_name,arm,academic_year)")
+   .eq("teacher_id",teacher.id);
+  if(error)throw error;
+  const unique=new Map();
+  (rows||[]).forEach(row=>{
+   if(row.class_id&&!unique.has(String(row.class_id))){
+    const c=row.classes||{};
+    unique.set(String(row.class_id),{
+     class_id:String(row.class_id),
+     class_name:(c.class_name||"Class")+(c.arm?" "+c.arm:""),
+     academic_year:c.academic_year||""
+    });
+   }
+  });
+  formMasterClasses=[...unique.values()];
+  select.innerHTML='<option value="">Select your allocated class</option>'+
+   formMasterClasses.map(c=>'<option value="'+esc(c.class_id)+'">'+esc(c.class_name)+(c.academic_year?' · '+esc(c.academic_year):'')+'</option>').join("");
+  if(!formMasterClasses.length){
+   message("studentAttendanceMsg","No Form Master class is assigned to your teacher account yet. Ask the administrator to assign your class in Teacher Management.","error");
+   return;
+  }
+  ["loadStudentAttendance","markAllPresent","saveStudentAttendance","calculateWeeklyAttendance"].forEach(id=>$(id).disabled=false);
+  message("studentAttendanceMsg","Your Form Master class assignment is ready. Select your class, school week and Friday Week Ending date.");
+ }catch(error){
+  select.innerHTML='<option value="">Could not load allocated classes</option>';
+  message("studentAttendanceMsg","Could not load your Form Master class assignment: "+(error.message||"Please try again."),"error");
+ }
+}
+
 function schoolAttendanceDate(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const part=type=>parts.find(x=>x.type===type)?.value||"";
