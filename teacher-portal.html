@@ -205,7 +205,7 @@ async function start(){
  user=u;
  const {data:p,error:pe}=await db.from("profiles").select("full_name,role").eq("id",u.id).single();
  if(pe)throw new Error("Could not verify your school account: "+pe.message);
- if(!p||!["teacher","admin"].includes(p.role))throw new Error("This portal is available to active teacher and administrator accounts. Principal accounts must use the Principal Management.");
+ if(!p||p.role!=="teacher")throw new Error("Teacher Portal access is restricted to authorised teacher accounts. Administrator accounts must use the Admin Portal.");
  activeAcademicSettings=await window.GSSAcademicSettings.load(db);
  window.GSSAcademicSettings.applyDefaults(activeAcademicSettings);
  let staffId="GSS-STAFF",qualification="";
