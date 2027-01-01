@@ -498,7 +498,7 @@ async function loadFormMasterAttendancePanel(){
    return;
   }
   ["loadStudentAttendance","markAllPresent","saveStudentAttendance","printStudentAttendance"].forEach(id=>$(id).disabled=false);
-  message("studentAttendanceMsg","Your Form Master class assignment is ready. Select your class, school week and Friday Week Ending date.");
+  message("studentAttendanceMsg","Your Form Master class assignment is ready. Select your class and attendance month.");
  }catch(error){
   select.innerHTML='<option value="">Could not load allocated classes</option>';
   message("studentAttendanceMsg","Could not load your Form Master class assignment: "+(error.message||"Please try again."),"error");
