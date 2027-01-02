@@ -281,7 +281,7 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=
 let classes=[],students=[],activeGrade="ALL";
 let promotionPlan=null;
 function nextAcademicYear(year){
- const m=String(year||"").match(/^(\\d{4})\\/(\\d{4})$/);
+ const m=String(year||"").match(/^(\d{4})\/(\d{4})$/);
  return m?(Number(m[1])+1)+"/"+(Number(m[2])+1):null;
 }
 async function buildPromotionPreview(){
