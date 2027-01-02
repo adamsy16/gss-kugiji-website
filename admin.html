@@ -166,6 +166,7 @@ button{border-radius:9px;min-height:44px}
 <p class="section-note">Select a category to access the school's management services.</p>
 <div class="admin-management-groups"><details class="admin-category" open><summary>Academic Management<span class="category-toggle" aria-hidden="true">＋</span></summary><div class="admin-category-cards">
 <a class="admin-card" href="#academicSettingsPanel"><span class="admin-card-icon" aria-hidden="true">◷</span><span class="admin-card-copy"><strong>Academic Session &amp; Term</strong><small>Set the active school year and term</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
+<a class="admin-card" href="#studentPromotionPanel"><span class="admin-card-icon" aria-hidden="true">⇧</span><span class="admin-card-copy"><strong>Student Promotion</strong><small>Promote active students at the end of the academic session</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="#academicCalendarPanel"><span class="admin-card-icon" aria-hidden="true">▤</span><span class="admin-card-copy"><strong>Academic Calendar</strong><small>Manage resumption, examinations, holidays and school events</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="subjects-admin.html"><span class="admin-card-icon" aria-hidden="true">▣</span><span class="admin-card-copy"><strong>Classes &amp; Subjects</strong><small>Manage school subjects and class assignments</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
 <a class="admin-card" href="timetable-admin.html"><span class="admin-card-icon" aria-hidden="true">▦</span><span class="admin-card-copy"><strong>Class Timetable</strong><small>Manage class schedules</small></span><span class="admin-card-arrow" aria-hidden="true">›</span></a>
@@ -203,6 +204,17 @@ button{border-radius:9px;min-height:44px}
 <div id="academicSettingsMsg" class="notice" role="status">Loading current academic settings…</div>
 </form>
 <div class="section-note" style="margin-top:14px">Previous academic sessions and terms are kept below for reference. Activating a different session or term will archive the settings that were active before the change.</div>
+</section>
+<section class="panel" id="studentPromotionPanel">
+<h2>Automatic Student Promotion</h2>
+<p class="muted">At the end of the academic session, promote every active student to the next class. SSS3 students will be marked as graduated. Student admission numbers and previous results will not be changed.</p>
+<div id="promotionStatus" class="notice" role="status">Promotion is available only when Third Term is active.</div>
+<div class="actions"><button type="button" id="previewPromotionBtn">Preview student promotion</button><button type="button" id="confirmPromotionBtn" class="secondary" disabled>Confirm and promote students</button></div>
+<div id="promotionPreview" class="hidden">
+<div id="promotionSummary" class="notice" role="status"></div>
+<div class="tablewrap"><table style="min-width:620px"><thead><tr><th>Current class</th><th>Next class / outcome</th><th>Students</th></tr></thead><tbody id="promotionRows"></tbody></table></div>
+<p class="section-note">The preview checks the next academic session's class records before making any changes. If a destination class is missing, create it under Classes &amp; Subjects and preview again. No student will be moved while any required class is missing.</p>
+</div>
 </section>
 <section class="panel" id="academicHistoryPanel">
 <div class="section-heading"><div><h2>Academic Session History</h2><p class="section-note">A read-only record of previous active sessions and terms.</p></div><button type="button" class="secondary" id="refreshAcademicHistoryBtn">Refresh history</button></div>
@@ -267,6 +279,75 @@ let db=null;
 const $=id=>document.getElementById(id);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("loginBtn"),msg=$("loginMsg");btn.disabled=true;btn.textContent="Signing in...";note(msg,"Connecting securely to the school account...","info");try{if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("The secure sign-in service could not load. Check your internet connection, then refresh this page.");if(!db)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password)throw new Error("Enter your administrator email and password.");const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(!data.session)throw new Error("Sign-in did not create a session. Please try again.");note(msg,"Login successful. Opening administrator workspace...","success");await startWorkspace();}catch(err){console.error("Administrator sign-in failed:",err);note(msg,err?.message||"Sign-in failed. Please try again.","error");}finally{btn.disabled=false;btn.textContent="Sign in";}});
 let classes=[],students=[],activeGrade="ALL";
+let promotionPlan=null;
+function nextAcademicYear(year){
+ const m=String(year||"").match(/^(\\d{4})\\/(\\d{4})$/);
+ return m?(Number(m[1])+1)+"/"+(Number(m[2])+1):null;
+}
+async function buildPromotionPreview(){
+ const status=$("promotionStatus"),preview=$("promotionPreview"),rows=$("promotionRows"),summary=$("promotionSummary"),confirm=$("confirmPromotionBtn");
+ confirm.disabled=true;promotionPlan=null;preview.classList.remove("hidden");rows.replaceChildren();
+ status.className="notice";status.textContent="Checking the active academic session and student records…";
+ const {data:settings,error:settingsError}=await db.from("academic_settings").select("academic_year,term").eq("id",true).single();
+ if(settingsError)throw settingsError;
+ if(settings.term!=="Third Term"){status.textContent="Promotion is locked. The active term is "+settings.term+". It will be available when Third Term is active.";summary.textContent="No students have been changed.";return;}
+ const targetYear=nextAcademicYear(settings.academic_year);
+ if(!targetYear)throw new Error("The academic session must use the format 2026/2027 before promotion can be prepared.");
+ const {data:classRows,error:classError}=await db.from("classes").select("id,class_name,arm,academic_year");
+ if(classError)throw classError;
+ const {data:studentRows,error:studentError}=await db.from("students").select("id,student_id,admission_number,first_name,middle_name,surname,status,pathway,class_id,classes(class_name,arm,academic_year)").eq("status","active").range(0,999);
+ if(studentError)throw studentError;
+ const progression={"JSS 1":"JSS 2","JSS 2":"JSS 3","JSS 3":"SSS 1","SSS 1":"SSS 2","SSS 2":"SSS 3"};
+ const plan=[],counts={};let graduates=0,blocked=0,notInSession=0;
+ for(const student of studentRows||[]){
+  const current=Array.isArray(student.classes)?student.classes[0]:student.classes;
+  if(!current||current.academic_year!==settings.academic_year){notInSession++;continue;}
+  if(current.class_name==="SSS 3"){plan.push({id:student.id,kind:"graduate",from:current.class_name+" "+(current.arm||""),to:"Graduated"});graduates++;continue;}
+  const nextClass=progression[current.class_name];
+  if(!nextClass){blocked++;continue;}
+  const destination=(classRows||[]).find(c=>c.class_name===nextClass&&(c.arm||"")===(current.arm||"")&&c.academic_year===targetYear);
+  if(!destination){blocked++;const key=current.class_name+" "+(current.arm||"")+" → "+nextClass+" "+(current.arm||"");counts[key]=(counts[key]||0)+1;continue;}
+  plan.push({id:student.id,kind:"move",from:current.class_name+" "+(current.arm||""),to:destination.class_name+" "+(destination.arm||""),class_id:destination.id});
+  const key=current.class_name+" "+(current.arm||"")+" → "+destination.class_name+" "+(destination.arm||"");
+  counts[key]=(counts[key]||0)+1;
+ }
+ const grouped={};
+ for(const item of plan){const key=item.from+" → "+item.to;grouped[key]=(grouped[key]||0)+1;}
+ for(const [key,count] of Object.entries({...counts,...grouped})){
+  const tr=document.createElement("tr");const a=document.createElement("td"),b=document.createElement("td"),c=document.createElement("td");
+  const parts=key.split(" → ");a.textContent=parts[0];b.textContent=parts[1];c.textContent=String(count);tr.append(a,b,c);rows.append(tr);
+ }
+ const missingCount=Object.values(counts).reduce((a,b)=>a+b,0);
+ summary.textContent=plan.length+" student(s) ready: "+(plan.filter(x=>x.kind==="move").length)+" to promote and "+graduates+" SSS3 student(s) to graduate. "+blocked+" student(s) blocked by missing or unsupported class mapping. "+notInSession+" active student(s) are not assigned to a class in "+settings.academic_year+".";
+ if(missingCount||blocked){status.className="notice";status.textContent="Promotion cannot proceed yet. Set up all required classes for "+targetYear+" (same class arms) and check unsupported class records, then preview again.";}
+ else if(!plan.length){status.className="notice";status.textContent="There are no active students ready for promotion in "+settings.academic_year+".";}
+ else{status.className="notice success";status.textContent="Preview ready. Check the class movements below before confirming.";confirm.disabled=false;}
+ promotionPlan={sourceYear:settings.academic_year,targetYear,items:plan};
+}
+$("previewPromotionBtn").addEventListener("click",async()=>{
+ const btn=$("previewPromotionBtn");btn.disabled=true;
+ try{await buildPromotionPreview();}catch(e){$("promotionStatus").className="notice";$("promotionStatus").textContent=e.message||"Could not prepare promotion preview.";}
+ finally{btn.disabled=false;}
+});
+$("confirmPromotionBtn").addEventListener("click",async()=>{
+ const btn=$("confirmPromotionBtn");
+ if(!promotionPlan||!promotionPlan.items.length)return;
+ const ready=promotionPlan.items;
+ if(!window.confirm("Confirm promotion from "+promotionPlan.sourceYear+" to "+promotionPlan.targetYear+"? This will update active student class assignments and mark SSS3 students as graduated."))return;
+ btn.disabled=true;$("promotionStatus").textContent="Applying student promotions. Please do not close this page…";
+ let moved=0,graduated=0;
+ try{
+  const groups=new Map();
+  for(const item of ready){if(item.kind==="move"){if(!groups.has(item.class_id))groups.set(item.class_id,[]);groups.get(item.class_id).push(item.id);}}
+  for(const [classId,ids] of groups){const {error}=await db.from("students").update({class_id:classId}).in("id",ids).eq("status","active");if(error)throw error;moved+=ids.length;}
+  const gradIds=ready.filter(x=>x.kind==="graduate").map(x=>x.id);
+  if(gradIds.length){const {error}=await db.from("students").update({status:"graduated"}).in("id",gradIds).eq("status","active");if(error)throw error;graduated=gradIds.length;}
+  $("promotionStatus").className="notice success";$("promotionStatus").textContent="Promotion completed for "+moved+" student(s). "+graduated+" SSS3 student(s) marked as graduated. Previous results and admission numbers were left unchanged.";
+  await loadStudents();await loadClasses();await buildPromotionPreview();
+ }catch(e){$("promotionStatus").className="notice";$("promotionStatus").textContent="Promotion was partly completed or could not finish: "+(e.message||"Unknown error")+". Preview again to see which students still need promotion.";}
+ finally{btn.disabled=true;}
+});
+
 async function loadAcademicSettings(){
  const {data,error}=await db.from("academic_settings").select("academic_year,term,term_start_date,term_end_date").eq("id",true).single();
  if(error)throw error;
