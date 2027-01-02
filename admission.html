@@ -61,7 +61,6 @@ function show(id){["applyPanel","trackPanel"].forEach(x=>$(x).classList.add("hid
 $("showApply").addEventListener("click",()=>show("applyPanel"));
 $("showTrack").addEventListener("click",()=>show("trackPanel"));
 const db=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 $("year").textContent=new Date().getFullYear();
 
 const form=$("applicationForm"), submit=$("submitButton");
